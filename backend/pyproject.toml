@@ -1,0 +1,25 @@
+[project]
+name = "secondlook"
+version = "1.0.0"
+description = "A drone security analyst that checks before it alerts"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "pydantic-settings>=2.4",
+    "google-genai>=1.30",
+    "groq>=0.30",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "httpx>=0.27", "pip-audit>=2.7"]
+# Only needed on the computer that analyses videos, not on the server
+video = ["numpy", "onnxruntime", "opencv-python-headless", "scipy", "imageio-ffmpeg"]
+
+[tool.uv]
+system-certs = true
+default-groups = ["dev", "video"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

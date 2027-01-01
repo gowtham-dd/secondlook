@@ -6,6 +6,7 @@ credentials/
 
 # Private notes
 HANDOFF.md
+/SPEC_AND_ARCHITECTURE.md
 
 # Python
 .venv/
@@ -14,12 +15,9 @@ __pycache__/
 
 # Website
 node_modules/
-.next/
-out/
+dist/
 *.tsbuildinfo
-next-env.d.ts
 
 # Large files, fetched with a script
-data/videos/
-data/models/
+data/
 *.onnx

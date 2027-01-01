@@ -1,0 +1,65 @@
+import { useState } from 'react'
+import { call, place } from './api'
+import { Alerts, Log, Looks, Panel } from './parts'
+import type { Report } from './types'
+
+type Row = { time: string; zone: string; description: string; clear: boolean; closer: string; battery: number }
+const row = (time: string, zone: string, description: string, more: Partial<Row> = {}): Row => ({ time, zone, description, clear: true, closer: 'real', battery: 80, ...more })
+const EXAMPLES: [string, Row[]][] = [
+  ['Midnight visitor', [row('23:58', 'main_gate', 'A person in dark clothing at the gate', { clear: false }), row('23:59', 'main_gate', 'A person in dark clothing at the gate'), row('00:00', 'main_gate', 'A person in dark clothing at the gate')]],
+  ['Only a shadow', [row('16:30', 'fence', 'Maybe a person at the fence', { clear: false, closer: 'harmless' })]],
+  ['Low battery', [row('18:00', 'fence', 'Maybe a person at the fence', { clear: false, closer: 'still unclear', battery: 20 })]],
+  ['Smoke', [row('14:10', 'storage', 'Smoke behind the storage hall')]],
+  ['Late van', [row('23:10', 'garage', 'White van drives in')]],
+]
+const PLACES = ['main_gate', 'garage', 'fence', 'storage']
+
+export function TryIt({ rest: _ }: { rest: string[] }) {
+  const [rows, setRows] = useState(EXAMPLES[0][1])
+  const [report, setReport] = useState<Report>()
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const change = (i: number, more: Partial<Row>) => setRows(rows.map((r, n) => (n === i ? { ...r, ...more } : r)))
+
+  async function run() {
+    setBusy(true)
+    setError('')
+    await call<Report>('/api/try', { frames: rows }).then(setReport, (e: Error) => { setReport(undefined); setError(e.message) })
+    setBusy(false)
+  }
+
+  return (
+    <>
+      <h1>Test the agent</h1>
+      <p className="lead">Write what the drone sees, and the agent handles it live. Nothing you write is kept.</p>
+      <div className="chips">{EXAMPLES.map(([name, r]) => <button key={name} aria-pressed={rows === r} onClick={() => { setRows(r); setReport(undefined) }}>{name}</button>)}</div>
+      <form className="panel" onSubmit={(e) => { e.preventDefault(); run() }}>
+        <ol className="rows">
+          {rows.map((r, i) => (
+            <li key={i}>
+              <label>Time<input type="time" required value={r.time} onChange={(e) => change(i, { time: e.target.value })} /></label>
+              <label>Place<select value={r.zone} onChange={(e) => change(i, { zone: e.target.value })}>{PLACES.map((p) => <option key={p} value={p}>{place(p)}{p === 'fence' || p === 'storage' ? ' (restricted)' : ''}</option>)}</select></label>
+              <label className="grow">What the drone sees<input required minLength={3} maxLength={200} value={r.description} onChange={(e) => change(i, { description: e.target.value })} /></label>
+              <label>Battery %<input type="number" required min={0} max={100} value={r.battery} onChange={(e) => change(i, { battery: Number(e.target.value) })} /></label>
+              <label>First view<select value={r.clear ? 'clear' : 'unclear'} onChange={(e) => change(i, { clear: e.target.value === 'clear' })}><option value="clear">clear</option><option value="unclear">unclear</option></select></label>
+              {!r.clear && <label>A closer look shows<select value={r.closer} onChange={(e) => change(i, { closer: e.target.value })}><option value="real">it is real</option><option value="harmless">only a shadow</option><option value="still unclear">still unclear</option></select></label>}
+              {rows.length > 1 && <button type="button" className="link" onClick={() => setRows(rows.filter((_, n) => n !== i))}>Remove</button>}
+            </li>
+          ))}
+        </ol>
+        <p className="actions">
+          <button className="main" disabled={busy}>{busy ? 'Running...' : 'Run the agent'}</button>
+          {rows.length < 12 && <button type="button" onClick={() => setRows([...rows, { ...rows[rows.length - 1] }])}>Add a frame</button>}
+        </p>
+      </form>
+      {error && <p className="note bad" role="alert">{error}</p>}
+      {report && (
+        <div className="three" aria-live="polite">
+          <Panel title="Alerts"><Alerts alerts={report.alerts} /></Panel>
+          <Panel title="Second looks"><Looks looks={report.looks} /></Panel>
+          <Panel title="Log"><Log events={report.events} /></Panel>
+        </div>
+      )}
+    </>
+  )
+}

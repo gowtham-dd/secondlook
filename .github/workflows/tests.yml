@@ -1,0 +1,62 @@
+name: Tests
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: uv sync --frozen --no-group video
+      - run: uv run --no-sync pytest -q
+      - name: Known security problems in packages
+        run: uv run --no-sync pip-audit
+
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm audit
+
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t secondlook .
+      - name: Start it and open the website and the API
+        run: |
+          docker run -d --name app -m 512m -p 8000:8000 secondlook
+          curl --fail --silent --show-error --retry 20 --retry-delay 2 --retry-all-errors localhost:8000/api/health
+          curl --fail --silent --show-error localhost:8000/ | grep -q SecondLook
+          docker stats --no-stream app
+      - if: failure()
+        run: docker logs app
