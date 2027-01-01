@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { clock, percent, place, useData, watch } from './api'
 import { Icon, type IconName } from './icons'
 import { ALERT_ICONS, Bar } from './parts'
-import type { Alert, Frame, LogEvent, Look, SourceCard } from './types'
+import type { Alert, Frame, LogEvent, Look, Option, SourceCard } from './types'
 import { useWorld } from './useWorld'
 import type { Flight } from './world'
 
@@ -16,9 +16,9 @@ export function Live({ rest: [wanted] }: { rest: string[] }) {
   const [round, setRound] = useState(0)
   return (
     <div className="page live">
-      <header className="title"><h1>Live</h1><p>The agent works right now, one frame at a time. Nothing is decided in advance.</p></header>
+      <header className="title"><h1>Live</h1><p>One agent leads three drones, one frame at a time. Nothing is decided in advance.</p></header>
       <div className="tabs">
-        <button aria-pressed={id === 'patrol'} onClick={() => { location.hash = '/live' }}><Icon name="drone" size={22} />Night patrol in 3D</button>
+        <button aria-pressed={id === 'patrol'} onClick={() => { location.hash = '/live' }}><Icon name="drone" size={22} />Night patrol, three drones</button>
         {videos.map((v) => <button key={v.id} aria-pressed={id === v.id} onClick={() => { location.hash = `/live/${v.id}` }}><Icon name="play" size={22} />{v.title}</button>)}
       </div>
       <Run key={id + round} id={id} again={() => setRound(round + 1)} />
@@ -42,15 +42,16 @@ function Run({ id, again }: { id: string; again: () => void }) {
     return [...s.events.map((e) => ({ key: `e${e.id}`, at: e.time, kind: 'log' as const, event: e })), ...cases(s.looks).map((c) => ({ key: `l${c[0].id}`, at: s.frame.time, kind: 'look' as const, looks: c })),
       ...s.alerts.filter((a) => !old.has(a.id + a.status)).map((a) => ({ key: `a${a.id}${a.status}`, at: a.time, kind: 'alert' as const, alert: a }))]
   }).reverse()
+  const fleet = useMemo(() => crew(steps), [steps])
   const looks = steps.reduce((n, s) => n + cases(s.looks).length, 0), alerts = now?.alerts.length ?? 0
   return (
     <>
       <div className="wide">
         <section className="card screen">
-          {patrol ? <Site steps={steps} /> : <Picture frame={now?.frame} />}
+          {patrol ? <Site steps={steps} fleet={fleet} /> : <Picture frame={now?.frame} />}
           <p className={`rec ${state}`}><i />{state === 'on' ? 'LIVE' : state === 'done' ? 'FINISHED' : 'LOST'}</p>
           {now && <dl className="hud">
-            <div><dt>Time</dt><dd>{clock(now.frame.time, !patrol)}</dd></div><div><dt>Place</dt><dd>{place(now.frame.zone)}</dd></div>
+            {patrol && <div><dt>Drone</dt><dd>{now.frame.drone}</dd></div>}<div><dt>Time</dt><dd>{clock(now.frame.time, !patrol)}</dd></div><div><dt>Place</dt><dd>{place(now.frame.zone)}</dd></div>
             <div><dt>Height</dt><dd>{Math.round(now.frame.altitude)} m</dd></div>
             <div className={now.frame.battery <= 30 ? 'low' : ''}><dt>Battery</dt><dd><i className="cell"><u style={{ width: percent(now.frame.battery / 100) }} /></i>{Math.round(now.frame.battery)}%</dd></div>
           </dl>}
@@ -71,6 +72,7 @@ function Run({ id, again }: { id: string; again: () => void }) {
           </ul>
         </section>
       </div>
+      {patrol && <Fleet fleet={fleet} active={now?.frame.drone} last={[...steps].reverse().flatMap((s) => s.looks).find((l) => l.action === 'fly_closer' && l.options)} />}
       <ol className="track" aria-label="Frames">
         {Array.from({ length: now?.total ?? 12 }, (_, i) => { const s = steps[i]; return <li key={i} className={!s ? '' : s.alerts.length > (steps[i - 1]?.alerts.length ?? 0) ? 'hot' : s.looks.length ? 'look' : 'seen'} /> })}
       </ol>
@@ -98,9 +100,47 @@ function Thought({ step }: { step: Step }) {
   )
 }
 
-/** The drone flies to the place of each frame, and people, truck and smoke appear as the agent finds them. */
-function Site({ steps }: { steps: Step[] }) {
+type Unit = { id: string; zone: string; battery: number; job: string }
+
+/** The drone that acts now: the one that was sent, or else the one that reports. */
+const lead = (steps: Step[]) => { const s = steps[steps.length - 1]; return s?.looks.find((l) => l.action === 'fly_closer')?.drone ?? s?.frame.drone ?? 'D1' }
+
+/** Where every drone is now and what it does. */
+function crew(steps: Step[]): Unit[] {
+  const all: Record<string, Unit> = { D1: { id: 'D1', zone: 'garage', battery: 66, job: 'Ready' }, D2: { id: 'D2', zone: 'main_gate', battery: 95, job: 'Ready' }, D3: { id: 'D3', zone: 'storage', battery: 84, job: 'Ready' } }
+  steps.forEach(({ frame, looks, alerts }, i) => {
+    const fire = alerts.some((a) => a.level === 'critical' && a.drone === frame.drone && a.zone === frame.zone && a.last_time === frame.time)
+    all[frame.drone] = { id: frame.drone, zone: frame.zone, battery: frame.battery, job: fire ? 'Watching the danger' : 'On patrol' }
+    for (const l of looks) if (l.action === 'fly_closer' && l.drone !== frame.drone && all[l.drone]) {
+      const o = (JSON.parse(l.options ?? '[]') as Option[]).find((x) => x.drone === l.drone)
+      all[l.drone] = { id: l.drone, zone: l.zone, battery: o?.battery ?? all[l.drone].battery, job: i === steps.length - 1 ? 'Flying closer' : 'On patrol' }
+    }
+  })
+  return Object.values(all)
+}
+
+/** The crew at a glance, and the last time one of them was sent: who was asked, who was blocked and why. */
+const Fleet = ({ fleet, active, last }: { fleet: Unit[]; active?: string; last?: Look }) => (
+  <section className="card crew">
+    <Bar icon="drone" title="The crew" tone="blue" />
+    <ul>
+      {fleet.map((d) => <li key={d.id} className={d.id === active ? 'on' : ''}><Icon name="drone" size={48} /><b>{d.id}</b><span>{place(d.zone)}</span><i className={d.battery <= 30 ? 'cell low' : 'cell'}><u style={{ width: percent(d.battery / 100) }} /></i><small>{Math.round(d.battery)}%, {d.job.toLowerCase()}</small></li>)}
+    </ul>
+    {last ? <div className="sent"><h3>Who should fly closer to the {place(last.zone)}?</h3><ul>{(JSON.parse(last.options!) as Option[]).map((o) => <li key={o.drone} className={o.drone === last.drone ? 'goes' : 'stays'}><Icon name={o.drone === last.drone ? 'check' : o.blocked ? 'lock' : 'clock'} size={30} /><b>{o.drone}</b><span>{o.metres ? `${o.metres} m away, ${o.seconds} s` : 'already there'}. {o.drone === last.drone ? 'Sent.' : o.blocked ? `Blocked: ${o.blocked}.` : 'Another one is better.'}</span></li>)}</ul></div>
+      : <p className="hint">When a zoom is not enough, one drone is sent closer. Here you will see who and why.</p>}
+  </section>
+)
+
+/** The drones fly to the place of each frame, and people, truck and smoke appear as the agent finds them. */
+function Site({ steps, fleet }: { steps: Step[]; fleet: Unit[] }) {
   const [canvas, world, failed] = useWorld(true)
+  const tags = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    world?.onDraw(() => world.drones().forEach((at, i) => {
+      const tag = tags.current?.children[i] as HTMLElement | undefined, p = world.place(at)
+      if (tag) tag.style.transform = `translate(${p.x * tags.current!.clientWidth}px, ${p.y * tags.current!.clientHeight}px) translate(-50%, -100%)`
+    }))
+  }, [world])
   useEffect(() => {
     if (!world) return
     const there: Flight['there'] = { truck: false, visitor: false, intruder: false, guard: false, smoke: false }
@@ -115,9 +155,9 @@ function Site({ steps }: { steps: Step[] }) {
       alarm = told ? frame.zone : null
     }
     const now = steps[steps.length - 1]?.frame, hour = now ? +now.time.slice(11, 13) : 12
-    world.fly({ zone: now?.zone ?? 'garage', night: hour >= 22 || hour < 6, there, alarm })
-  }, [world, steps])
-  return failed ? <img src="/world.jpg" alt="The example site" /> : <canvas ref={canvas} role="img" aria-label="The drone flies over the example site in 3D" />
+    world.fly({ drones: fleet.map(({ id, zone }) => ({ id, zone })), active: Math.max(0, fleet.findIndex((d) => d.id === lead(steps))), night: hour >= 22 || hour < 6, there, alarm })
+  }, [world, steps, fleet])
+  return failed ? <img src="/world.jpg" alt="The example site" /> : <><canvas ref={canvas} role="img" aria-label="Three drones fly over the example site in 3D" /><div className="callsigns" ref={tags} aria-hidden="true">{fleet.map((d) => <b key={d.id} className={d.id === lead(steps) ? 'on' : ''}>{d.id}</b>)}</div></>
 }
 
 function Picture({ frame }: { frame?: Frame }) {

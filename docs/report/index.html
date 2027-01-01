@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SecondLook: the drone that looks twice</title>
+<style>
+:root { --ink: #2f2620; --brown: #3c1c11; --soft: #645748; --paper: #fffaf0; --page: #f6ecd2; --line: #dccba0; --yellow: #f2c202; --orange: #b85500; --blue: #00659a; --green: #00602b; --red: #b3261e; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.6 'DM Sans', 'Segoe UI', system-ui, sans-serif; }
+main { max-width: 860px; margin: 32px auto; padding: 48px 56px; background: var(--paper); border: 3px solid var(--brown); }
+h1 { font-size: 36px; line-height: 1.15; margin: 0 0 8px; color: var(--brown); } h2 { font-size: 25px; margin: 48px 0 12px; color: var(--orange); border-top: 2px solid var(--line); padding-top: 26px; } h3 { font-size: 18px; margin: 28px 0 8px; color: var(--brown); }
+p, ul, ol { margin: 0 0 14px; } li { margin-bottom: 6px; } a { color: var(--blue); } .by { color: var(--soft); margin-bottom: 26px; }
+table { border-collapse: collapse; width: 100%; margin: 14px 0 20px; font-size: 14.5px; line-height: 1.45; } th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); } th { background: #f3e6c6; } td.n, th.n { text-align: right; white-space: nowrap; }
+.key { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 20px 0; } .key div { background: #f6ecd2; padding: 14px; border-top: 5px solid var(--yellow); } .key b { display: block; font-size: 25px; line-height: 1.2; color: var(--brown); } .key span { font-size: 13.5px; line-height: 1.4; display: block; }
+figure { margin: 20px 0; } figcaption { font-size: 13.5px; color: var(--soft); margin-top: 6px; } img { display: block; width: 100%; border: 2px solid var(--brown); }
+svg { display: block; width: 100%; height: auto; } svg text { font-family: inherit; fill: var(--ink); } svg .q { fill: var(--soft); font-size: 11.5px; } svg .b { font-weight: 700; font-size: 13.5px; } svg rect.p { fill: #fff; stroke: var(--brown); stroke-width: 1.3; } svg rect.a { fill: #d6ebf5; stroke: var(--blue); stroke-width: 2; } svg .l { fill: none; stroke: var(--brown); stroke-width: 1.3; marker-end: url(#arrow); }
+.bars { display: grid; gap: 9px; margin: 16px 0; } .bars div { display: grid; grid-template-columns: 210px 1fr 44px; gap: 12px; align-items: center; font-size: 14.5px; } .bars i { display: block; height: 20px; background: #efe2bd; } .bars u { display: block; height: 100%; background: #e9a13b; } .bars .good u { background: var(--green); } .bars b { text-align: right; }
+@media (max-width: 700px) { main { margin: 0; padding: 26px 18px; border: 0; } .key { grid-template-columns: 1fr 1fr; } .bars div { grid-template-columns: 1fr 40px; } .bars i { grid-column: 1 / -1; grid-row: 2; } table { display: block; overflow-x: auto; } }
+@page { size: A4; margin: 15mm 14mm; }
+@media print { body { background: #fff; font-size: 10.5pt; } main { margin: 0; padding: 0; border: 0; max-width: none; background: #fff; } h2 { break-after: avoid; margin-top: 26px; padding-top: 16px; } h3 { break-after: avoid; } figure, tr, .key, .bars { break-inside: avoid; } table { font-size: 9.5pt; } * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+</style>
+</head>
+<body>
+<main>
+<h1>SecondLook: the drone that looks twice</h1>
+<p class="by">Gowtham, January 2027. Code: <a href="https://github.com/gowtham-dd/secondlook">github.com/gowtham-dd/secondlook</a></p>
+
+<p><b>SecondLook is a drone security analyst that checks before it alerts.</b> When a sighting is unclear and would matter, the agent looks again: it zooms, sends the best placed drone closer, or asks a human. Real dangers are reported at once. AI sees and reads. Fixed rules decide every alert.</p>
+<div class="key">
+<div><b>29 → 4</b><span>reports of people became 4 alerts, on 90 seconds of real 4K drone video. One of the 4 is wrong</span></div>
+<div><b>60 of 60</b><span>written cases right that the system had never seen. Another AI wrote them</span></div>
+<div><b>58% → 90%</b><span>of closer looks possible when the best of three drones goes, in a simulation</span></div>
+<div><b>240</b><span>automatic tests, run before every merge</span></div>
+</div>
+<p>What is not solved: no live drone is connected, one roof alert is still wrong, and no person has yet checked the pictures that an AI judged.</p>
+
+<h2>1. The problem</h2>
+<p>From 40 metres up, a person is a few pixels tall. In one of the real frames I used, a person is 34 of 2,160 pixels high. A system that trusts every first look either wakes the owner for a roof vent or stays silent about an intruder.</p>
+<p>Most security tools analyse what the camera saw. A drone can do more, because it can choose <b>where to look next</b>. That choice is the centre of SecondLook. What the owner gets:</p>
+<ul>
+<li><b>Fewer false alarms.</b> Unclear sightings are checked before anyone is woken up.</li>
+<li><b>No delay for real danger.</b> Fire, weapons, break-ins, fights and injuries are reported first and checked afterwards.</li>
+<li><b>A memory.</b> "Blue Ford F150, 2 visits today" comes with both times and the frames that prove it.</li>
+<li><b>One watch for many drones and sites.</b> One incident gives one alert, whichever drone sees it, and one guard sees all sites in one list.</li>
+</ul>
+<p>Looking twice is not new. FlytBase and others already send drones to check alarms. What I add is the decision for each single sighting, with its cost, its safety limits and a written reason.</p>
+
+<h2>2. Approach</h2>
+<p>AI is used where seeing and reading is hard. It never decides whether to raise an alert. A guard must be able to trust that the same event gives the same alert, and a test must be able to prove it.</p>
+<figure>
+<svg viewBox="0 0 760 530" role="img" aria-label="Architecture: AI sees and reads, fixed rules decide">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3c1c11"/></marker></defs>
+<path class="l" d="M182 82V112"/><path class="l" d="M578 82V112"/><path class="l" d="M380 184V216"/><path class="l" d="M220 252H198"/><path class="l" d="M110 288V322"/><path class="l" d="M196 358H218"/><path class="l" d="M540 252H562"/><path class="l" d="M540 358H562"/><path class="l" d="M380 322V290"/><path class="l" d="M650 288V322"/><path class="l" d="M380 394V426"/>
+<g text-anchor="middle">
+<rect class="a" x="14" y="10" width="336" height="72" rx="6"/><text class="b" x="182" y="34">Detector and tracker</text><text class="q" x="182" y="52">Finds people and vehicles in 4K drone video</text><text class="q" x="182" y="68">D-FINE, runs on a laptop beforehand</text>
+<rect class="a" x="410" y="10" width="336" height="72" rx="6"/><text class="b" x="578" y="34">Reader</text><text class="q" x="578" y="52">Turns a written note into typed facts</text><text class="q" x="578" y="68">Gemini, with a word list as second reader</text>
+<rect class="p" x="14" y="114" width="732" height="70" rx="6"/><text class="b" x="380" y="138">One memory for all drones of a site</text><text class="q" x="380" y="156">Every frame by time, place and object. Who is here, since when, and who was here before.</text><text class="q" x="380" y="172">The same person seen by two drones is one visit.</text>
+<rect class="p" x="220" y="218" width="320" height="70" rx="6"/><text class="b" x="380" y="242">Unclear, and would it matter?</text><text class="q" x="380" y="260">10% to 80% sure, and a rule could be broken</text>
+<rect class="p" x="24" y="218" width="172" height="70" rx="6"/><text class="b" x="110" y="242">Safety limits</text><text class="q" x="110" y="260">Battery, height,</text><text class="q" x="110" y="276">two looks at most</text>
+<rect class="a" x="24" y="324" width="172" height="70" rx="6"/><text class="b" x="110" y="348">Trained policy</text><text class="q" x="110" y="366">Zoom, fly closer,</text><text class="q" x="110" y="382">decide or ask a human</text>
+<rect class="p" x="220" y="324" width="320" height="70" rx="6"/><text class="b" x="380" y="348">Take the look</text><text class="q" x="380" y="366">To fly closer, the best placed drone is sent.</text><text class="q" x="380" y="382">The new evidence goes back up.</text>
+<rect class="p" x="564" y="218" width="172" height="70" rx="6"/><text class="b" x="650" y="242">Fixed alert rules</text><text class="q" x="650" y="260">The same event always</text><text class="q" x="650" y="276">gives the same alert</text>
+<rect class="p" x="564" y="324" width="172" height="70" rx="6"/><text class="b" x="650" y="348">Alert, log or human</text><text class="q" x="650" y="366">With the reason and</text><text class="q" x="650" y="382">the frames behind it</text>
+<rect class="p" x="14" y="428" width="732" height="86" rx="6"/><text class="b" x="380" y="452">Dashboard, control room for many sites, live patrol, replay, search</text><text class="q" x="380" y="472">An assistant by text or voice operates all of them. For each request, Gemini writes a small program,</text><text class="q" x="380" y="488">my own safe runner carries it out, and the visitor can read that program.</text>
+</g></svg>
+<figcaption>Blue boxes use AI or learning. All others are plain code that gives the same answer every time.</figcaption>
+</figure>
+
+<h3>One sighting from start to end</h3>
+<p>This happens in the live night patrol, with three drones on one site.</p>
+<ol>
+<li><b>00:09.</b> Drone 3 sees thin smoke at the storage. Smoke is critical, so the alert goes out first. A zoom then confirms it, and drone 3 stays to watch.</li>
+<li><b>00:12.</b> Drone 1 sees a possible person at the fence, 14 pixels tall. The agent is 30% sure. A person there would break a rule, so a second look is worth it.</li>
+<li>The policy picks a zoom, which costs almost nothing. It shows a blurred shape: 32% sure.</li>
+<li>The policy picks "fly closer". Drone 1 may not, because its battery is at 24%. Drone 3 is watching the fire. <b>Drone 2 goes</b>, 83 metres away.</li>
+<li>Drone 2 sees somebody climbing over the fence: 94% sure. The rules raise "possible break-in", and the log keeps every step with its reason.</li>
+</ol>
+<figure><img src="live.jpg" alt="The live patrol with three drones over the 3D site and the log of the agent beside it"><figcaption>The live patrol. Each drone has its own light, and the list on the right shows what the agent does.</figcaption></figure>
+
+<h3>Decisions that shaped it</h3>
+<table>
+<tr><th>Decision</th><th>Why</th><th>What it costs</th></tr>
+<tr><td>Rules decide alerts, AI only says what is there</td><td>An AI that decides can be talked out of an alert by a sentence in the scene</td><td>A new kind of danger needs a new rule</td></tr>
+<tr><td>If the word list finds an urgent sign that the AI does not mention, a human is asked</td><td>Two readers that disagree must not end in silence</td><td>A few extra questions</td></tr>
+<tr><td>Learning decides <i>whether</i> to look again, a short sum decides <i>who</i> flies</td><td>Flight time and battery can be checked by hand, so there is nothing to learn</td><td>Speed and range are assumed</td></tr>
+<tr><td>"False alarm" moves alerts down the list and never removes them</td><td>A guard who clicks too fast must not switch off a danger</td><td>The list still holds everything</td></tr>
+<tr><td>Video is analysed beforehand on a laptop</td><td>The detector needs about a second a frame, too slow for a small server</td><td>The website shows recordings, not a live camera</td></tr>
+</table>
+
+<h2>3. Assumptions</h2>
+<p>The pictures are real, the flying is not. The app says so on its pages too.</p>
+<table>
+<tr><th>Part</th><th>Real or assumed</th></tr>
+<tr><td>Drone video</td><td><b>Real.</b> Three clips of about 30 seconds from the public <a href="https://mevadata.org">MEVA</a> data set, filmed in 4K from a drone</td></tr>
+<tr><td>People and vehicles found in it, zoomed pictures, answers of Gemini</td><td><b>Real</b> results on that video</td></tr>
+<tr><td>Battery, height and position</td><td>Simulated</td></tr>
+<tr><td>Text scenarios, the night with three drones, the 12 sites</td><td>Invented, and the agent really works through them</td></tr>
+<tr><td>Costs for training: a missed threat 30 or 15, a false alarm 4, asking a human 2, flying closer 1, a zoom 0.1</td><td>Assumed</td></tr>
+<tr><td>Drone speed 10 m a second, 60 m of flight for 1% of battery</td><td>Assumed</td></tr>
+<tr><td>Night from 22:00 to 06:00, loitering from 2 minutes, restricted areas</td><td>Settings of each site</td></tr>
+</table>
+<p>I read the task in two ways that matter. The property is fixed, but the drone may fly, because it has a dock. And no live drone is expected, so "fly closer" works in the patrols and is blocked in recorded video, where only a zoom is possible.</p>
+
+<h2>4. Tools, and why these</h2>
+<table>
+<tr><th>Tool</th><th>Used for</th><th>Why this one</th></tr>
+<tr><td>D-FINE-M</td><td>Finding people and vehicles</td><td>Open licence (Apache 2.0), and light enough for a laptop without a graphics card</td></tr>
+<tr><td>Gemini 3.5 Flash on Vertex AI</td><td>Judging zoomed pictures, reading notes, captions, the assistant</td><td>Agreed with the reference on 79 of 80 zoomed pictures, and reads a note in about a second</td></tr>
+<tr><td>Gemini Live</td><td>Talking with the assistant</td><td>Speech in and out over one line, and it uses the same programs as the chat</td></tr>
+<tr><td>Groq</td><td>Second choice for text</td><td>Meant to take over if Gemini is down. Built in, but not yet tried with a real key</td></tr>
+<tr><td>Q-learning with a table</td><td>Whether to look again</td><td>Every choice can be printed and read, and it trains in seconds</td></tr>
+<tr><td>SQLite</td><td>Frame index and memory</td><td>No extra server. A question by time, place or object is one query</td></tr>
+<tr><td>FastAPI, React, three.js</td><td>Server, website, 3D site</td><td>One small server carries everything. The 3D site is built from simple shapes, with no downloaded models</td></tr>
+</table>
+<p>Three things I left out on purpose. <b>A vector database:</b> time, place and object are exact fields, so an exact query is better than a similar one. <b>One large model for everything:</b> easier to build, but it cannot be tested for giving the same alert twice. <b>An agent framework:</b> the loop has four actions, and a framework would hide the part I most need to explain.</p>
+
+<h2>5. Testing and results</h2>
+<h3>Real video: what does each step do?</h3>
+<p>People in restricted areas in three real clips, with single steps switched off.</p>
+<div class="bars">
+<div><span>Every first look counts</span><i><u style="width:100%"></u></i><b>29</b></div>
+<div><span>Watch for 3 seconds first</span><i><u style="width:76%"></u></i><b>22</b></div>
+<div><span>Look again</span><i><u style="width:66%"></u></i><b>19</b></div>
+<div class="good"><span>One alert per incident</span><i><u style="width:14%"></u></i><b>4</b></div>
+</div>
+<p>Grouping makes the biggest difference to the <b>number</b> of alerts, not the second look. The second look makes them <b>right</b>: it cleared 5 of 6 "people" on a roof that were only vents, and it found one more person on the road. The sixth is still reported, and it is the one wrong alert. I do not know how many people were missed completely, because nobody has counted them by hand.</p>
+
+<h3>Can it tell a person from an object?</h3>
+<p>80 sightings, judged from enlarged pictures. 0.5 is guessing and 1 is perfect. The judging was done by an AI and is not yet checked by a person.</p>
+<table>
+<tr><th>Evidence</th><th class="n">How well it separates</th></tr>
+<tr><td>First look of the detector</td><td class="n">0.60</td></tr>
+<tr><td>After a zoom, same detector</td><td class="n">0.86</td></tr>
+<tr><td>After a zoom, Gemini</td><td class="n">0.98</td></tr>
+</table>
+
+<h3>Written notes and emergencies</h3>
+<p>60 cases were written by a separate agent that never saw the code, and were opened only after the reader was finished: fires described without the word "fire", attacks, injuries, notes in Spanish, Hindi, German and French, two notes that try to talk the system into silence, and 24 harmless ones such as a film poster or a water pistol.</p>
+<table>
+<tr><th>Reader</th><th class="n">Right</th><th class="n">Asked a human</th><th class="n">Wrong or false alarm</th><th class="n">Silent about a danger</th></tr>
+<tr><td>Word list, used when no AI answers</td><td class="n">25</td><td class="n">21</td><td class="n">5</td><td class="n">9</td></tr>
+<tr><td>Gemini with the same fixed rules</td><td class="n">60</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
+</table>
+<p>The writer knew the list of alert rules and was an AI as well. Notes from real guards will be harder, so 60 of 60 is not a promise. After a later change I ran the cases again: every case that Gemini answered was still right. When it did not answer in time, which happened when many cases were sent at once, the word list took over and was weaker. The word list row matters too, because that is the system without AI. The page always says who read the note.</p>
+
+<h3>The trained policy</h3>
+<p>40,000 simulated sightings that were not used for training.</p>
+<table>
+<tr><th>Way to decide</th><th class="n">Real threats missed</th><th class="n">False alarms</th><th class="n">Human asked</th></tr>
+<tr><td>Never look again</td><td class="n">87.6%</td><td class="n">2.6%</td><td class="n">0%</td></tr>
+<tr><td>Zoom once</td><td class="n">35.3%</td><td class="n">4.0%</td><td class="n">0%</td></tr>
+<tr><td>Handwritten rule, tuned</td><td class="n">2.5%</td><td class="n">3.6%</td><td class="n">22.5%</td></tr>
+<tr><td>Trained policy</td><td class="n">2.4%</td><td class="n">3.6%</td><td class="n">24.6%</td></tr>
+</table>
+<p>Looking again is what helps. Reinforcement learning only just beats a good handwritten rule. I keep it because its table can be trained again when costs or drones change, and because every choice stays readable.</p>
+
+<h3>Several drones</h3>
+<p>20,000 random situations with assumed batteries between 10% and 100%. How often is a closer look possible?</p>
+<table>
+<tr><th>Drones on the site</th><th class="n">Only the one that saw it may go</th><th class="n">The best one goes</th></tr>
+<tr><td>2</td><td class="n">58%</td><td class="n">79%</td></tr>
+<tr><td>3</td><td class="n">58%</td><td class="n">90%</td></tr>
+<tr><td>5</td><td class="n">58%</td><td class="n">98%</td></tr>
+</table>
+
+<h3>Many sites</h3>
+<figure><img src="control.jpg" alt="The control room with 12 sites on the left and the ranked list of alerts on the right"><figcaption>The control room: 12 invented sites with 27 drones. The list puts the alert that matters most on top and learns from "false alarm".</figcaption></figure>
+<p>The agent works through this night, 444 reports, in under a second on one processor core. In a separate test one core handled about 190 frames a second with 100 sites. That is the agent alone, without the detector. More has not been tried.</p>
+
+<h2>6. What went wrong, and what it taught me</h2>
+<table>
+<tr><th>What happened</th><th>What changed</th></tr>
+<tr><td>The first policy missed 8.7% of real threats, more than a handwritten rule</td><td>A miss was priced too low. The costs, not the learning, were the problem</td></tr>
+<tr><td>A second drone with the same frame number lost its picture, even when it showed a fire</td><td>Every frame belongs to a drone, and all drones of a site share one memory</td></tr>
+<tr><td>Fights, falls and "trying to pry it open" gave no alert, because notes were read with word lists</td><td>An AI reads, the rules still decide, and a disagreement goes to a human</td></tr>
+<tr><td>The assistant said six people were on the roof. They were vents the second look had already rejected</td><td>It may only use what was believed after the second look</td></tr>
+<tr><td>I said "69 alerts became 4", compared with a very early version</td><td>Measured again with the same code, step by step. The honest number is 29 to 4, mostly through grouping</td></tr>
+</table>
+<p>A second strict review, by a separate AI agent, gave a draft of version 3 74 of 100, after 62 for version 2.3. It found ten new faults. Three examples: a weak second view could cancel a clear fire, one drone could be sent to two places in the same minute, and the assistant invented an answer about a drone. All ten are fixed. The eight in the agent, the reader and the control room have their own tests, and the other two were checked in the running app. One of my fixes caused a new fault, which the 60 cases caught before the release.</p>
+
+<h2>7. How I used AI tools</h2>
+<p>Claude Code wrote the code, the tests and the first drafts of the documents. I gave the direction, made the product decisions and judged the result on screen. My main prompts are logged in the repository, each with the decisions that followed.</p>
+<table>
+<tr><th>What I asked</th><th>What came out of it</th></tr>
+<tr><td>"But it is said that the drone is in 1 position?"</td><td>A check of the task: the site is fixed, and flying is allowed. Without it, "fly closer" would not exist</td></tr>
+<tr><td>The agent chooses the next action and gives its reason, fixed safety rules can block it, alert rules stay fixed. Add RL</td><td>The core design, unchanged since the first day</td></tr>
+<tr><td>Rebuild the plain pages in 3D, as a story in pictures instead of text</td><td>The flight over the site that explains each step</td></tr>
+<tr><td>A chatbot that operates everything through code, with real-time voice</td><td>The assistant that writes small programs, and a safe runner for them</td></tr>
+<tr><td>Play the evaluator and attack our solution</td><td>A separate agent gave version 2.3 62 of 100 and a list of faults. Version 3 answers that list</td></tr>
+</table>
+<p><b>What worked well:</b> a second agent as an opponent, because the agent that builds something is a poor judge of it. It found faults that 190 passing tests did not. Test cases by somebody who has not seen the code are the only reading numbers I trust.</p>
+<p><b>Where I had to be careful:</b> AI praised its own results until each number was measured again, and it judged the 80 sightings that I still have to check by hand.</p>
+
+<h2>8. Limits and next steps</h2>
+<table>
+<tr><th>Limit today</th><th>Next step</th></tr>
+<tr><td>No live drone. Flights and batteries are simulated</td><td>Connect telemetry and a "look closer" command through the FlytBase platform</td></tr>
+<tr><td>Video is analysed beforehand, at about a second a frame or slower</td><td>A GPU worker, or a computer in the dock</td></tr>
+<tr><td>One roof alert is wrong, and missed people were never counted</td><td>Label a few minutes of video by hand, and remember harmless objects by place</td></tr>
+<tr><td>Fire and weapons are known from notes only, not from pictures</td><td>A detector for smoke, tested on real pictures</td></tr>
+<tr><td>People are recognised by description and place, so two people who look alike can be mixed up</td><td>Compare their pictures, without naming anyone</td></tr>
+<tr><td>Marks of the guard only change the order of the list</td><td>Learn the real costs of misses and false alarms from them</td></tr>
+<tr><td>No sign-in, because the demo is public and holds no private data</td><td>Sign-in and a history of who closed which alert</td></tr>
+</table>
+<p>To grow, frames go into a queue split by site, so each site stays in order, and workers run the same agent code. PostgreSQL replaces SQLite. At 1,000 sites with 4 hours of flying a day and one frame a second, that is an average of 167 frames a second. The agent is not the expensive part there. The detector is.</p>
+
+<h2>9. Credits</h2>
+<p>Drone video: <a href="https://mevadata.org">MEVA</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, shortened and made smaller. Detector: <a href="https://github.com/Peterande/D-FINE">D-FINE</a>, Apache 2.0. The idea of looking twice was suggested by Claude in our first planning talk. I linked it to NEXUS AI, an earlier team project that looks twice at a clip, and chose it for this task.</p>
+</main>
+</body>
+</html>
