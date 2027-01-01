@@ -21,18 +21,27 @@ A docked drone patrols a warehouse every day and records hours of video that nob
 **R3. Answer with evidence.** Every frame is indexed by time, place and object. Every alert and answer links to its frames.
 *Done when:* "show all truck events" and "what happened at the gate after midnight?" return the right frames, and a question without evidence gets "I have no record of that".
 
+## Where it fits
+FlytBase already sends drones to alarms and offers AI that detects, counts and searches. SecondLook sits between the two: it decides whether one sighting deserves another look, a human or silence. It could run after any detector, and send only checked alerts to the guard's existing screen.
+
 ## Alert rules
 
 | Rule | Condition | Level | If unclear |
 |---|---|---|---|
 | Fire or smoke | Seen anywhere | Critical | **Alert first**, then look closer |
+| Leak, flood or sparks | Seen anywhere | Critical | **Alert first**, then look closer |
 | Weapon or break-in | Seen anywhere | Critical | **Alert first**, then look closer |
 | Person in restricted area | Any time | High | Look closer first |
 | Loitering | Same person in one zone for 2 minutes, 22:00 to 06:00 | High | Look closer and hold position |
 | Vehicle after hours | Vehicle enters, 22:00 to 06:00 | Medium | Look closer first |
 | Person on the ground | Lying for 10 seconds or more | High | Look closer first |
 | Large group | 12 or more people in one place | Medium | Not applicable |
+| Not understood | A note the agent cannot read | Medium | A human reads it |
 | Repeated visits | Same vehicle enters 2 or more times in a day | Log only | Report as "likely" |
+
+**Two special cases**
+- Someone who looks like security is logged but does not raise the area or loitering alerts. A uniform proves nothing, so weapons and injuries still alert.
+- If the drone was elsewhere and nobody was seen leaving, the same person at night goes to a human as possible loitering, for up to an hour.
 
 Times and limits are settings for each property, not fixed in code.
 

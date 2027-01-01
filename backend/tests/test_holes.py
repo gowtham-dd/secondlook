@@ -161,6 +161,12 @@ def test_owners_words_find_the_right_records(library, question, expected):
     assert expected in answer(library.store, library.ai, question)["answer"]
 
 
+@pytest.mark.parametrize("text, plain", [("It came twice (E1, E2).", "It came twice."), ("Twice (likely the same, E1, E2).", "Twice (likely the same)."), ("A Blue Ford F150 came at 09:10.", "A Blue Ford F150 came at 09:10.")])
+def test_record_ids_never_reach_the_owner(text, plain):
+    from secondlook.analyst import _plain
+    assert _plain(text) == plain
+
+
 def test_the_live_patrol_decides_step_by_step():
     from secondlook.live import steps
     said = list(steps("patrol"))

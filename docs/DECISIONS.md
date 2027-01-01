@@ -182,3 +182,34 @@ RL is 2% cheaper here and 5% cheaper in the harder world. The big win comes from
 - With "reduce motion" on, all labels sat in one corner.
 - Rounded bars made the learned policy look better than it is (3% against 2%). They now show 2.5% and 2.4%, and say that it only just beats the tuned rule.
 - "False alarms avoided" claimed more than we know, so it is now "judged harmless".
+
+## Version 2.1, 1 January 2027
+
+**Gowtham's prompts, shortened**
+11. What is still missing for the assignment, and which holes are left?
+12. Close the seven holes. Check that it fits as a product. Furnish the 3D site more, and design every card and small detail.
+
+**Holes found by trying the running app**
+
+| What happened | Now |
+|---|---|
+| Text that was not understood disappeared in silence | Common typing mistakes are read, leaks and floods are a danger, and everything else goes to a human |
+| The same man at the gate at 23:50 and 00:20 gave no alert | A human is asked, because nobody watched in between |
+| One person at the fence, seen every 15 minutes, gave 6 alerts | One alert, until someone is seen leaving or an hour passes unseen |
+| A guard on patrol was reported as an intruder | Logged as "looks like security". Weapons and injuries still alert |
+| "Man in black at spotted at main gate" | Only clothes are read as clothes |
+| "Which car came twice?" found nothing, because it was a truck | The answer says "No car, but a Blue Ford F150 came twice" |
+| A visitor with a faked address could avoid the limit | All visitors together have a limit too |
+
+**Decisions**
+
+| Decision | Why |
+|---|---|
+| Live mode runs a fresh agent for each viewer | The brief asks for data "as it arrives". Nothing is known in advance, and a viewer can start again |
+| In live video, only the agent is live | The detector is too slow for a small server, so its finds are replayed. The page says so |
+| Small parts of the 3D site are joined by colour | The many single shapes are drawn together, and it still runs at about 140 pictures a second on the laptop |
+
+**Still open**
+- Someone dressed as a guard is logged, but does not alert. A real product would check the guard plan or a badge.
+- Typing mistakes are only understood for a few important words in English. Other languages go to a human.
+- Alerts are shown on our pages only. The next step is to send them to the system that the guard already uses.

@@ -15,7 +15,7 @@ TOPICS = {"weapon|gun|knife|rifle": "weapon", "loiter|waiting|hanging around": "
 CHECKED = r"\b(false alarms?|harmless|second looks?|looked (again|twice)|checked|shadows?|mistakes?)\b"
 TIME = r"(midnight|noon|\d{1,2}(?::\d{2})?\s*(?:am|pm)?)"
 ANSWER = """You are the analyst of a security drone. Answer the owner's question in one to three short, plain sentences, using only the records.
-Each record has an id. In "used", list the ids that prove your answer. If the records do not answer the question, set found to false.
+Each record has an id. In "used", list the ids that prove your answer, and never write ids in the answer itself. If the records do not answer the question, set found to false.
 Name single objects first, such as "Blue Ford F150", then counts. Never guess who a person is. Say "likely the same" about returning people or vehicles. Times are written as in the records.
 Owners often say "car" for any vehicle, or "who" when a vehicle came: answer with what the records show, and say so, for example "No car, but a Blue Ford F150 came twice"."""
 SUMMARY = """You are the analyst of a security drone. Write one plain sentence of at most 35 words that tells the property owner what happened, the most important thing first.
@@ -121,6 +121,12 @@ def relevant(store: Store, question: str, site: str | None) -> tuple[list[dict],
     return found, bool(types or zones or checked or alerts_only or topics or colours or hours)
 
 
+def _plain(text: str) -> str:
+    """Ids are for us, not for the owner: "came twice (E1, E2)" becomes "came twice"."""
+    text = re.sub(r"(,|\band\b)?\s*\b[AEC]\d+\b", "", text)
+    return re.sub(r"\s+([.,)])", r"\1", re.sub(r"\s*\([\s,;]*\)", "", text)).strip()
+
+
 def answer(store: Store, ai: AI, question: str, site: str | None = None, history: list[dict] = ()) -> dict:
     """Search first, then let the AI write the answer from what was found. Ids that were not found are thrown away."""
     found, named = relevant(store, question, site)
@@ -139,7 +145,7 @@ def answer(store: Store, ai: AI, question: str, site: str | None = None, history
             if text.found and used:
                 if found and re.match(r"\W*(show|list|give)\b.*\b(all|every)\b", question.lower()):
                     used = found[:30]  # "show all" means all, whatever the AI picked
-                return {"answer": text.answer, "records": used, "by": by}
+                return {"answer": _plain(text.answer), "records": used, "by": by}
             return {"answer": NOTHING, "records": [], "by": by}
     if not named and re.search(r"\b(objects?|things?|what (was|were|is|can|did))\b", question.lower()):
         return objects(store, site)
