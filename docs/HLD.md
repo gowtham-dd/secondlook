@@ -29,8 +29,9 @@ flowchart LR
         AG --> R[Alert rules]
         AG --> DB[(Frame index<br/>and memory)]
         R --> DB
-        DB --> Q[Search and questions]
+        DB --> Q[Search and assistant]
         Q <--> AI[Gemini, then Groq]
+        Q <--> LV[Gemini Live<br/>for voice]
     end
     O --> F
     C --> F
@@ -46,6 +47,7 @@ flowchart LR
 | Safety limits | Removes actions that are not allowed, before the policy chooses | **No** |
 | Second opinion | Says what a zoomed picture shows, as evidence | Yes, Gemini |
 | Alert rules | Decide when to alert | **No** |
+| Assistant | Operates the website and answers, by text or voice, through small programs | Yes, Gemini |
 | Analyst | Describes, summarises and answers from the records | Yes, Gemini or Groq |
 
 ## Main decisions
@@ -58,13 +60,17 @@ flowchart LR
 | SQLite in memory, rebuilt at start | Small servers lose local files on restart, and the demo data never changes | Not for real use, see below |
 | One server for the API and the website | One address, one deployment, strict browser policy | They scale together |
 | The story is told in 3D, drawn in the browser | A moving picture explains "look again" faster than text, and the server does no extra work | About 140 KB more to load, only on two pages, and a still picture for browsers without 3D |
+| The assistant writes one program instead of calling tools one by one ("code mode") | "Which recording has the most alerts?" needs reading, counting and comparing. One program does that in one step, and counts exactly | We need our own safe runner for the programs |
+| Voice goes through our server, not from the browser to Google | The key stays on the server, and limits apply | The server passes the sound on, so only 3 people can talk at once |
 | AI is optional everywhere | The site keeps working if an AI service is down | Plainer sentences without it |
 
 ## When something fails
 
 | Failure | What happens |
 |---|---|
-| Gemini does not answer | Groq answers text questions. If it fails too, plain search results are shown |
+| Gemini does not answer | A stuck call is given up after 12 seconds and tried once more. Then Groq, then plain search results and simple orders |
+| The AI writes a program with a mistake | The error goes back to it, up to four rounds. A failed program never moves the screen |
+| Voice is lost or the microphone is refused | The reason is shown, and typing still works |
 | A closer look gives no picture | A human is asked |
 | Battery at 30% or lower | No flying closer. Zoom is still allowed |
 | The same danger is seen again and again | One alert, updated |

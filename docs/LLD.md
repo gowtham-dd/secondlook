@@ -14,6 +14,10 @@ The details of each part. The overall picture is in [HLD.md](HLD.md).
 | `reading.py` | Reads objects from a text frame |
 | `store.py` | Tables and frame search |
 | `analyst.py`, `ai.py` | Answers, summaries and captions. AI services and their limits |
+| `finder.py` | The search bar: understands plain words, hours and typing mistakes, without AI |
+| `assistant.py` | The functions of the assistant, its rules and the chat |
+| `script.py` | Runs the programs that the AI writes, safely |
+| `voice.py` | Connects the microphone with the Gemini Live API |
 | `live.py` | Runs a patrol or recording frame by frame and sends each decision at once |
 | `library.py`, `api.py` | Loads all recordings. Web server and security |
 | `video/` | Fetch, detect, track, build and ask for a second opinion. Runs on a laptop only |
@@ -27,6 +31,8 @@ The website is in `frontend/src`, with one file for each page.
 | `useWorld.tsx` | Loads the 3D code only on pages that need it, and reports when the browser cannot show it |
 | `Live.tsx` | Follows the live stream. In the patrol, the 3D drone flies to the place of each frame |
 | `Dashboard.tsx` | Key numbers, 3D map, charts |
+| `Chat.tsx` | The assistant on every page |
+| `voice.ts`, `public/mic.js` | Microphone, sound and the line to our server |
 | `icons.tsx` | Pixel pictures drawn from small letter maps |
 
 **When 3D is not wanted:** without WebGL a still picture is shown and everything else works. If the visitor asked for less motion, nothing moves on its own. The picture also stops drawing when it is off the screen.
@@ -122,21 +128,56 @@ The strength of a zoom in the simulator was set from the 80 judged finds. The co
 | Request | Answer |
 |---|---|
 | `GET /api/sources`, `/api/sources/{id}` | Recordings, and everything about one |
-| `GET /api/search?type&zone&source&start&end` | Frames, by object, place and hours |
-| `POST /api/ask` | An answer with the records that prove it |
+| `GET /api/search?text&type&zone&source&start&end` | Frames, by free words, object, place and hours, and how the words were understood |
+| `POST /api/chat` | The assistant: answer, proof, where to move the screen, and the programs it ran |
+| `WS /api/voice` | The same assistant as a conversation, 3 minutes at most |
+| `POST /api/ask` | One question, answered only from search results. Not used by the website |
 | `POST /api/try` | Runs up to 12 frames of the visitor, and keeps nothing |
 | `GET /api/overview` | All numbers of the dashboard, counted once from the recordings |
 | `GET /api/live/{id}` | A stream of decisions, at most 30 viewers at once |
 | `GET /api/results`, `/api/health` | Experiment results. Which AI services are set up |
 
-**How a question is answered:** search the records, give only those to the AI, and accept the answer only if it names records that were really given. Otherwise the reply is "I have no record of that".
+**How `/api/ask` answers:** search the records, give only those to the AI, and accept the answer only if it names records that were really given. Otherwise the reply is "I have no record of that".
+
+## The assistant
+
+```mermaid
+sequenceDiagram
+    participant V as Visitor
+    participant C as Chat or voice
+    participant G as Gemini
+    participant R as Safe runner
+    V->>C: "Open the most serious alert"
+    C->>G: the request, the open page, the list of functions
+    G->>R: one small program
+    R->>R: alerts(), sort, open_recording()
+    R->>G: the result, or the error
+    G->>C: answer and ids of the proof
+    C->>V: the screen moves, answer, proof, program
+```
+
+| The program can | Functions |
+|---|---|
+| Read | `recordings` `recording` `search` `alerts` `second_looks` `log` `overview` `results` |
+| Try the agent | `test_agent` |
+| Move the screen | `open_page` `show_search` `open_recording` `start_live` `show_test` |
+| Show proof | `proof` |
+
+- **Safe runner:** the program is read as a tree, and our own code carries out only the allowed parts. Python never runs it. There is no import, file, network, attribute or endless loop. At most 4,000 characters, 200,000 steps and 25 function calls.
+- **No facts in advance:** if a program read something, its first answer is thrown away. The AI must see the result first.
+- **Proof:** only records that a program really read can be shown as proof.
+- **Checked facts only:** who was where comes from the log after the second look. Counts of the detector are called `raw` and are not given for a place.
+- **Voice:** sound goes up with 16,000 and comes back with 24,000 samples a second. The Live API calls the same runner as a tool. When the visitor speaks, the assistant stops.
 
 ## Security
 
 | Risk | Protection |
 |---|---|
 | Keys leak | Only on the server, in files that git ignores. Error messages of AI services are never logged or shown |
-| High AI bill | 10 questions a minute for each address, and a limit a day for everybody together |
+| High AI bill | 15 messages and 5 voice calls a minute for each address, and a limit a day for everybody together. A voice call counts as one, lasts 3 minutes at most, and 3 run at once |
+| A program of the AI does harm | It can only call the functions above, and none of them changes anything |
+| Another website uses the voice line | The address of the page must be ours |
+| Listening in secret | The microphone is on only after a click, a moving bar shows it, and closing the window ends it. We store no sound |
 | Instructions hidden in text or pictures | Marked as data, cannot close the data block, and AI cannot raise or stop an alert |
 | Invented answers | Must name real records |
 | Harmful input | Every field has a type, a length and a list of allowed values. Requests over 32 KB are refused |
