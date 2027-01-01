@@ -1,6 +1,7 @@
 """The web server: a read-only view of the results, a search, questions, and a try-out that keeps nothing."""
 
 import os
+import re
 import threading
 import time
 from collections import defaultdict, deque
@@ -21,14 +22,15 @@ from .assistant import CLOCK, Strict, TryFrame, Type, chat
 from .library import MEDIA, PLACES, Library, report
 from .rules import Site
 from .store import Store
+from .usage import VISITOR
 
 WEBSITE = Path(__file__).parents[2] / "frontend" / "dist"
 MAX_BODY = 32_000
-LIMITS = {"/api/ask": 10, "/api/chat": 15, "/api/voice": 5, "/api/try": 20}  # requests a minute for one address
+LIMITS = {"/api/ask": 10, "/api/find": 15, "/api/chat": 15, "/api/voice": 5, "/api/try": 20}  # requests a minute for one address
 OTHER_LIMIT = 240
 VIEWERS = 30  # live streams at the same time
 SPEAKERS = 3  # voice conversations at the same time
-ALL_VISITORS = {"/api/ask": 40, "/api/chat": 60, "/api/voice": 10, "/api/try": 200}  # together, so that a faked address does not help
+ALL_VISITORS = {"/api/ask": 40, "/api/find": 60, "/api/chat": 60, "/api/voice": 10, "/api/try": 200}  # together, so that a faked address does not help
 HEADERS = {
     "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer",
@@ -51,6 +53,15 @@ class Message(Strict):
     message: str = Field(min_length=1, max_length=500)
     at: str = Field("", max_length=200)  # the page the visitor is on
     history: list[Turn] = Field([], max_length=6)
+
+
+class Find(Strict):
+    text: str = Field(min_length=2, max_length=200)
+    type: Type | None = None
+    zone: str | None = Field(None, max_length=40)
+    source: str | None = Field(None, max_length=60)
+    start: str = Field("00:00", pattern=CLOCK)
+    end: str = Field("23:59", pattern=CLOCK)
 
 
 class Mark(Strict):
@@ -89,6 +100,11 @@ def try_out(frames: list[TryFrame], ai: AI | None = None) -> dict:
     return {**report(store, "try"), "read_by": reader_name}
 
 
+def name_of(visitor: str) -> str:
+    """The random name of a browser. Only to count its own AI use, never to let somebody in."""
+    return visitor if re.fullmatch(r"[a-z0-9-]{8,40}", visitor) else ""
+
+
 def create_app(ai: AI | None = None, website: Path = WEBSITE) -> FastAPI:
     app = FastAPI(title="SecondLook", docs_url=None, redoc_url=None, openapi_url=None)
     ai = ai or AI()
@@ -119,6 +135,7 @@ def create_app(ai: AI | None = None, website: Path = WEBSITE) -> FastAPI:
     @app.middleware("http")
     async def protect(request: Request, call_next):
         answer = None
+        VISITOR.set(name_of(request.headers.get("x-visitor", "")))
         if busy(request):
             answer = JSONResponse({"detail": "Too many requests. Please wait a minute."}, 429)
         elif request.method == "POST":
@@ -160,6 +177,17 @@ def create_app(ai: AI | None = None, website: Path = WEBSITE) -> FastAPI:
         known(source)
         return library.search(text, source, type, zone, (start, end))
 
+    @app.post("/api/find")
+    def hybrid(body: Find):
+        """Facts, words and meaning together, checked by the AI."""
+        known(body.source)
+        clock = None if (body.start, body.end) == ("00:00", "23:59") else (body.start, body.end)
+        return library.entries.search(ai, body.text, body.source, body.type, body.zone, clock)
+
+    @app.get("/api/usage")
+    def usage():
+        return ai.usage.report(ai.settings.ai_calls_a_day)
+
     @app.post("/api/ask")
     def ask(body: Question):
         known(body.source)
@@ -172,25 +200,27 @@ def create_app(ai: AI | None = None, website: Path = WEBSITE) -> FastAPI:
     speakers: set[object] = set()
 
     @app.websocket("/api/voice")
-    async def speak(ws: WebSocket, at: str = Query("", max_length=200)):
+    async def speak(ws: WebSocket, at: str = Query("", max_length=200), me: str = Query("", max_length=40)):
         """The rules above only see normal requests, so the same checks are made here."""
         who, host = address(ws), ws.headers.get("host", "")
         if ws.headers.get("origin", "").partition("://")[2] != host or not host:  # another website must not use a visitor's browser to come in
             return await ws.close(1008)
         await ws.accept()
+        VISITOR.set(name_of(me))
         reason = ("Too many requests. Please wait a minute." if too_many(who, "/api/voice") or too_many("everyone", "/api/voice") else
                   "Voice is not set up on this server. You can still type." if not ai.speaker() else
                   "Too many people are talking right now. Please try again soon." if len(speakers) >= SPEAKERS else
-                  "The AI has reached its limit for today. You can still type." if not ai.may_call() else "")
+                  "The AI has reached its limit for today. You can still type." if not (call := ai.may_call("voice")) else "")
         if reason:
             await ws.send_json({"type": "end", "why": reason})
             return await ws.close()
-        me = object()
-        speakers.add(me)
+        speaker, began, used = object(), time.monotonic(), {"read": 0, "written": 0}
+        speakers.add(speaker)
         try:
-            await voice.talk(ws, ai.speaker(), library, test, at)
+            await voice.talk(ws, ai.speaker(), library, test, at, used)
         finally:
-            speakers.discard(me)
+            speakers.discard(speaker)
+            ai.usage.finish(call, ai.speaker().name if used["read"] or used["written"] else "", used["read"], used["written"], began)
 
     @app.post("/api/try")
     def try_frames(body: Try):

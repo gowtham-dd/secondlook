@@ -21,3 +21,6 @@ dist/
 # Large files, fetched with a script
 data/
 *.onnx
+
+# How much AI was used on this computer
+usage.db*

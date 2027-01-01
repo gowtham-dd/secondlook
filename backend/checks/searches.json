@@ -1,0 +1,356 @@
+[
+ {
+  "text": "guy in a white tee",
+  "type": "clothes",
+  "right": [
+   76,
+   179,
+   221,
+   278,
+   283,
+   293,
+   301
+  ],
+  "maybe": []
+ },
+ {
+  "text": "dude in a navy tee",
+  "type": "clothes",
+  "right": [
+   45
+  ],
+  "maybe": []
+ },
+ {
+  "text": "someone wearing shorts",
+  "type": "clothes",
+  "right": [
+   301
+  ],
+  "maybe": []
+ },
+ {
+  "text": "woman in a skirt",
+  "type": "clothes",
+  "right": [
+   17
+  ],
+  "maybe": []
+ },
+ {
+  "text": "man in a blue coat",
+  "type": "clothes",
+  "right": [
+   55,
+   58,
+   69,
+   219,
+   252,
+   262
+  ],
+  "maybe": []
+ },
+ {
+  "text": "dude in a grey hoodie with a backpack",
+  "type": "clothes",
+  "right": [
+   63,
+   264
+  ],
+  "maybe": []
+ },
+ {
+  "text": "black jacket and blue jeans",
+  "type": "clothes",
+  "right": [
+   32,
+   238,
+   284,
+   297,
+   299
+  ],
+  "maybe": []
+ },
+ {
+  "text": "someone carrying a white bag",
+  "type": "clothes",
+  "right": [
+   21,
+   24,
+   32,
+   44,
+   237
+  ],
+  "maybe": [
+   91,
+   219
+  ]
+ },
+ {
+  "text": "green suv",
+  "type": "vehicle",
+  "right": [
+   126,
+   192
+  ],
+  "maybe": []
+ },
+ {
+  "text": "red pickup",
+  "type": "vehicle",
+  "right": [
+   107,
+   125,
+   167
+  ],
+  "maybe": []
+ },
+ {
+  "text": "blue truck",
+  "type": "vehicle",
+  "right": [
+   185,
+   314
+  ],
+  "maybe": []
+ },
+ {
+  "text": "purple car",
+  "type": "vehicle",
+  "right": [
+   8
+  ],
+  "maybe": []
+ },
+ {
+  "text": "any vans",
+  "type": "vehicle",
+  "right": [
+   310,
+   311,
+   312
+  ],
+  "maybe": []
+ },
+ {
+  "text": "white pickup truck",
+  "type": "vehicle",
+  "right": [
+   109,
+   190,
+   305
+  ],
+  "maybe": []
+ },
+ {
+  "text": "something burning",
+  "type": "meaning",
+  "right": [
+   313,
+   316
+  ],
+  "maybe": []
+ },
+ {
+  "text": "someone hanging around the gate late at night",
+  "type": "meaning",
+  "right": [
+   315
+  ],
+  "maybe": [
+   102
+  ]
+ },
+ {
+  "text": "big gathering of people",
+  "type": "meaning",
+  "right": [
+   318,
+   320
+  ],
+  "maybe": [
+   321
+  ]
+ },
+ {
+  "text": "trespassers where nobody is allowed",
+  "type": "meaning",
+  "right": [
+   319,
+   321
+  ],
+  "maybe": [
+   317
+  ]
+ },
+ {
+  "text": "any animals spotted",
+  "type": "meaning",
+  "right": [
+   327
+  ],
+  "maybe": []
+ },
+ {
+  "text": "garbage cans mistaken for something",
+  "type": "meaning",
+  "right": [
+   336,
+   337,
+   338
+  ],
+  "maybe": []
+ },
+ {
+  "text": "red jacket on the service road",
+  "type": "place",
+  "right": [
+   232,
+   235,
+   265,
+   268,
+   290,
+   291
+  ],
+  "maybe": []
+ },
+ {
+  "text": "guy in white shirt at the bus stop",
+  "type": "place",
+  "right": [
+   278
+  ],
+  "maybe": []
+ },
+ {
+  "text": "red car at the drop off",
+  "type": "place",
+  "right": [
+   155
+  ],
+  "maybe": []
+ },
+ {
+  "text": "black suv in the car park in the morning",
+  "type": "place",
+  "right": [
+   113
+  ],
+  "maybe": []
+ },
+ {
+  "text": "oragne car",
+  "type": "typo",
+  "right": [
+   6
+  ],
+  "maybe": []
+ },
+ {
+  "text": "persn in pink shrt",
+  "type": "typo",
+  "right": [
+   230
+  ],
+  "maybe": []
+ },
+ {
+  "text": "gray picup truk",
+  "type": "typo",
+  "right": [
+   124,
+   137,
+   165,
+   183,
+   188
+  ],
+  "maybe": []
+ },
+ {
+  "text": "persona con chaqueta marrón",
+  "type": "language",
+  "right": [
+   65,
+   90,
+   288
+  ],
+  "maybe": []
+ },
+ {
+  "text": "homme avec un sac à dos bleu",
+  "type": "language",
+  "right": [
+   264,
+   284
+  ],
+  "maybe": []
+ },
+ {
+  "text": "लाल पैंट वाला आदमी",
+  "type": "language",
+  "right": [
+   93
+  ],
+  "maybe": []
+ },
+ {
+  "text": "guy in a yellow jacket",
+  "type": "nothing",
+  "right": [],
+  "maybe": []
+ },
+ {
+  "text": "lady in a green hoodie",
+  "type": "nothing",
+  "right": [],
+  "maybe": []
+ },
+ {
+  "text": "worker in an orange vest",
+  "type": "nothing",
+  "right": [],
+  "maybe": []
+ },
+ {
+  "text": "yellow school bus",
+  "type": "nothing",
+  "right": [],
+  "maybe": []
+ },
+ {
+  "text": "motorbike",
+  "type": "nothing",
+  "right": [],
+  "maybe": []
+ },
+ {
+  "text": "someone walking a dog",
+  "type": "nothing",
+  "right": [],
+  "maybe": []
+ },
+ {
+  "text": "fire at the main gate",
+  "type": "nothing",
+  "right": [],
+  "maybe": []
+ },
+ {
+  "text": "blue pickup at the drop off",
+  "type": "nothing",
+  "right": [],
+  "maybe": []
+ },
+ {
+  "text": "green pickup truck",
+  "type": "nothing",
+  "right": [],
+  "maybe": []
+ },
+ {
+  "text": "purple jacket in the car park",
+  "type": "nothing",
+  "right": [],
+  "maybe": []
+ }
+]

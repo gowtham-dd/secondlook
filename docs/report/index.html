@@ -31,7 +31,7 @@ svg { display: block; width: 100%; height: auto; } svg text { font-family: inher
 <div><b>29 → 4</b><span>reports of people became 4 alerts, on 90 seconds of real 4K drone video. One of the 4 is wrong</span></div>
 <div><b>60 of 60</b><span>written cases right that the system had never seen. Another AI wrote them</span></div>
 <div><b>58% → 90%</b><span>of closer looks possible when the best of three drones goes, in a simulation</span></div>
-<div><b>240</b><span>automatic tests, run before every merge</span></div>
+<div><b>273</b><span>automatic tests, run before every merge</span></div>
 </div>
 <p>What is not solved: no live drone is connected, one roof alert is still wrong, and no person has yet checked the pictures that an AI judged.</p>
 
@@ -113,7 +113,7 @@ svg { display: block; width: 100%; height: auto; } svg text { font-family: inher
 <tr><td>SQLite</td><td>Frame index and memory</td><td>No extra server. A question by time, place or object is one query</td></tr>
 <tr><td>FastAPI, React, three.js</td><td>Server, website, 3D site</td><td>One small server carries everything. The 3D site is built from simple shapes, with no downloaded models</td></tr>
 </table>
-<p>Three things I left out on purpose. <b>A vector database:</b> time, place and object are exact fields, so an exact query is better than a similar one. <b>One large model for everything:</b> easier to build, but it cannot be tested for giving the same alert twice. <b>An agent framework:</b> the loop has four actions, and a framework would hide the part I most need to explain.</p>
+<p>Three things I left out on purpose. <b>A separate vector database:</b> there are 339 records, so their vectors fit into SQLite. Time, place and object stay exact filters. <b>One large model for everything:</b> easier to build, but it cannot be tested for giving the same alert twice. <b>An agent framework:</b> the loop has four actions, and a framework would hide the part I most need to explain.</p>
 
 <h2>5. Testing and results</h2>
 <h3>Real video: what does each step do?</h3>
@@ -143,6 +143,18 @@ svg { display: block; width: 100%; height: auto; } svg text { font-family: inher
 <tr><td>Gemini with the same fixed rules</td><td class="n">60</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
 </table>
 <p>The writer knew the list of alert rules and was an AI as well. Notes from real guards will be harder, so 60 of 60 is not a promise. After a later change I ran the cases again: every case that Gemini answered was still right. When it did not answer in time, which happened when many cases were sent at once, the word list took over and was weaker. The word list row matters too, because that is the system without AI. The page always says who read the note.</p>
+
+<h3>Search: "guy in a blue shirt"</h3>
+<p>A detector only says "person", so clothes cannot be found unless somebody writes them down. Gemini describes each person and vehicle once, from their largest pictures. The search then combines stored facts, words and meaning (vectors), and Gemini checks the candidates. 40 searches came from a separate agent that never saw the code. For 10 of them, the right answer is "nothing".</p>
+<table>
+<tr><th>Steps switched on</th><th class="n">Right ones found</th><th class="n">Shown ones that are right</th><th class="n">Rightly empty</th></tr>
+<tr><td>Words alone</td><td class="n">8%</td><td class="n">9%</td><td class="n">10 of 10</td></tr>
+<tr><td>+ stored clothes and colours</td><td class="n">50%</td><td class="n">47%</td><td class="n">10 of 10</td></tr>
+<tr><td>+ meaning, the best 10</td><td class="n">89%</td><td class="n">26%</td><td class="n">0 of 10</td></tr>
+<tr><td>+ checked by Gemini</td><td class="n">100%</td><td class="n">100%</td><td class="n">10 of 10</td></tr>
+</table>
+<figure><img src="search.jpg" alt="The search for a red car: the steps from 339 records to 14, with pictures of the cars"><figcaption>Every search shows how it got from all records to those that fit.</figcaption></figure>
+<p>Vectors alone always return something. The check is what makes them useful. The perfect score covers the search only, on records that an AI wrote: in 30 descriptions compared with their pictures by an AI, one colour was wrong. The same pictures showed a weakness of the detector: 60 of its 234 "people" are really roof equipment, shadows or bins. The search leaves them out, but the counts in the dashboard do not yet.</p>
 
 <h3>The trained policy</h3>
 <p>40,000 simulated sightings that were not used for training.</p>
@@ -187,6 +199,7 @@ svg { display: block; width: 100%; height: auto; } svg text { font-family: inher
 <tr><td>The agent chooses the next action and gives its reason, fixed safety rules can block it, alert rules stay fixed. Add RL</td><td>The core design, unchanged since the first day</td></tr>
 <tr><td>Rebuild the plain pages in 3D, as a story in pictures instead of text</td><td>The flight over the site that explains each step</td></tr>
 <tr><td>A chatbot that operates everything through code, with real-time voice</td><td>The assistant that writes small programs, and a safe runner for them</td></tr>
+<tr><td>If a user searches "blue shirt guy", how do we match it? Would a vector store with rerank help?</td><td>The hybrid search, measured step by step</td></tr>
 <tr><td>Play the evaluator and attack our solution</td><td>A separate agent gave version 2.3 62 of 100 and a list of faults. Version 3 answers that list</td></tr>
 </table>
 <p><b>What worked well:</b> a second agent as an opponent, because the agent that builds something is a poor judge of it. It found faults that 190 passing tests did not. Test cases by somebody who has not seen the code are the only reading numbers I trust.</p>
