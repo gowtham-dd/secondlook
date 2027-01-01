@@ -1,19 +1,77 @@
 {
-  "zoom": [
-    {"clip": "Crowd at the entrance", "frames": 31, "people_whole": 8.5, "people_parts": 39.8, "vehicles_whole": 9.6, "vehicles_parts": 11.7},
-    {"clip": "People on the service road", "frames": 31, "people_whole": 0.3, "people_parts": 19.3, "vehicles_whole": 16.3, "vehicles_parts": 21.5},
-    {"clip": "Morning drop-off", "frames": 31, "people_whole": 2.1, "people_parts": 6.9, "vehicles_whole": 18.9, "vehicles_parts": 47.3}
-  ],
   "check": {
-    "looked_at": 80, "right": 54,
-    "note": "Not every find is right. We judged 80 finds by eye: 54 were people, the rest mostly roof equipment, bins and signs. At first sight the detector could hardly tell them apart (0.60, where 0.5 is guessing and 1 is perfect). After zooming in it reached 0.86. Gemini, looking at the same zoomed pictures, was right on 79 of 80. The eye check was done by another AI."
+    "looked_at": 80,
+    "gemini": 79
   },
-  "alerts": {"before": 69, "after": 4, "wrong": 1},
+  "alerts": {
+    "before": 69,
+    "after": 4,
+    "wrong": 1
+  },
   "policies": [
-    {"name": "Never looks again", "missed": 0.876, "false_alarms": 0.026, "asked": 0},
-    {"name": "Zooms once", "missed": 0.353, "false_alarms": 0.04, "asked": 0},
-    {"name": "Handwritten rule", "missed": 0.039, "false_alarms": 0.016, "asked": 0.22},
-    {"name": "Handwritten rule, tuned", "missed": 0.025, "false_alarms": 0.036, "asked": 0.225},
-    {"name": "Trained policy (RL)", "missed": 0.024, "false_alarms": 0.036, "asked": 0.246}
+    {
+      "name": "Never looks again",
+      "missed": 0.876,
+      "false_alarms": 0.026,
+      "asked": 0
+    },
+    {
+      "name": "Zooms once",
+      "missed": 0.353,
+      "false_alarms": 0.04,
+      "asked": 0
+    },
+    {
+      "name": "Handwritten rule",
+      "missed": 0.039,
+      "false_alarms": 0.016,
+      "asked": 0.22
+    },
+    {
+      "name": "Handwritten rule, tuned",
+      "missed": 0.025,
+      "false_alarms": 0.036,
+      "asked": 0.225
+    },
+    {
+      "name": "Trained policy (RL)",
+      "missed": 0.024,
+      "false_alarms": 0.036,
+      "asked": 0.246
+    }
+  ],
+  "separation": [
+    {
+      "name": "First look",
+      "value": 0.6
+    },
+    {
+      "name": "Zoom, detector",
+      "value": 0.86
+    },
+    {
+      "name": "Zoom, Gemini",
+      "value": 0.98
+    }
+  ],
+  "pairs": [
+    {
+      "before": "/media/people_on_road/03_person_23_before.jpg",
+      "after": "/media/people_on_road/03_person_23_after.jpg",
+      "first": 0.47,
+      "then": 0.96,
+      "seen": "A person",
+      "icon": "person",
+      "real": true
+    },
+    {
+      "before": "/media/morning_drop_off/03_person_1_before.jpg",
+      "after": "/media/morning_drop_off/03_person_1_after.jpg",
+      "first": 0.67,
+      "then": 0.07,
+      "seen": "A roof vent",
+      "icon": "vent",
+      "real": false
+    }
   ]
 }

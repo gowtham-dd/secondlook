@@ -130,6 +130,10 @@ def create_app(ai: AI | None = None, website: Path = WEBSITE) -> FastAPI:
     def sources():
         return library.list()
 
+    @app.get("/api/overview")
+    def overview():
+        return library.overview()
+
     @app.get("/api/sources/{id}")
     def source(id: str):
         return library.show(known(id))

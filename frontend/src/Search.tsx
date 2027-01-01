@@ -21,7 +21,7 @@ export function Search({ rest: _ }: { rest: string[] }) {
   for (const f of found ?? []) groups.set(shelf(f), [...(groups.get(shelf(f)) ?? []), f])
   return (
     <>
-      <Head title="Find a moment" lead="Every frame is stored with its time, place and objects." />
+      <Head title="Find a moment" lead="Every frame is stored with its time, place and objects." icon="zoom" />
       <form className="filters" onSubmit={(e) => e.preventDefault()}>
         <fieldset><legend>What</legend><div className="chips">
           {OBJECTS.map(([v, name]) => <button type="button" key={v} aria-pressed={type === v} onClick={() => setType(v)}>{name}</button>)}

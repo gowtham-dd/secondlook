@@ -27,7 +27,7 @@ export function Ask({ rest: _ }: { rest: string[] }) {
 
   return (
     <>
-      <Head title="Ask about the property" lead="Answers come only from what was recorded, and show the proof." />
+      <Head title="Ask about the property" lead="Answers come only from what was recorded, and show the proof." icon="ask" />
       <div className="chat">
         <div aria-live="polite">
           {turns.length === 0 && <div className="chips">{IDEAS.map((i) => <button key={i} onClick={() => ask(i)}>{i}</button>)}</div>}

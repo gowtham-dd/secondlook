@@ -30,7 +30,7 @@ export function TryIt({ rest: _ }: { rest: string[] }) {
 
   return (
     <>
-      <Head title="Test the agent" lead="Write what the drone sees, and the agent handles it live. Nothing you write is kept." />
+      <Head title="Test the agent" lead="Write what the drone sees, and the agent handles it live. Nothing you write is kept." icon="chip" />
       <div className="chips">{EXAMPLES.map(([name, r]) => <button key={name} aria-pressed={rows === r} onClick={() => { setRows(r); setReport(undefined) }}>{name}</button>)}</div>
       <form className="panel" onSubmit={(e) => { e.preventDefault(); run() }}>
         <ol className="rows">

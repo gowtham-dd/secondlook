@@ -1,5 +1,7 @@
+import type React from 'react'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { clock, percent, place } from './api'
+import { Clouds, Icon, type IconName } from './icons'
 import type { Alert, LogEvent, Look } from './types'
 
 export function State({ error }: { error?: string }) {
@@ -23,23 +25,21 @@ export function Reveal({ i = 0, className = '', children }: { i?: number; classN
   return <li ref={ref} className={`reveal ${seen ? 'seen' : ''} ${className}`} style={{ '--i': i % 4 } as CSSProperties}>{children}</li>
 }
 
-export const Head = ({ title, lead, children }: { title: string; lead: string; children?: ReactNode }) => (
-  <div className="head"><div><h1>{title}</h1><p className="lead">{lead}</p></div>{children}</div>
-)
+/** A block that leans towards the pointer, like an object on a table. */
+export function Tilt({ className = '', children }: { className?: string; children: ReactNode }) {
+  const move = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return
+    const r = e.currentTarget.getBoundingClientRect()
+    e.currentTarget.style.setProperty('--ry', `${(((e.clientX - r.left) / r.width) * 2 - 1) * 5}deg`)
+    e.currentTarget.style.setProperty('--rx', `${(1 - ((e.clientY - r.top) / r.height) * 2) * 4}deg`)
+  }
+  const rest = (e: React.PointerEvent<HTMLDivElement>) => { e.currentTarget.style.removeProperty('--rx'); e.currentTarget.style.removeProperty('--ry') }
+  return <div className={`tilt ${className}`} onPointerMove={move} onPointerLeave={rest}>{children}</div>
+}
 
-/** The idea in one picture: the drone patrols, stops over something unclear, and looks again. */
-export const Scene = () => (
-  <svg className="scene" viewBox="0 0 260 120" aria-hidden="true">
-    <path d="M0 104h260" stroke="#d9d1bc" strokeWidth="2" />
-    <path d="M14 104V86h26v18M206 104V78h34v26M206 78l17-10 17 10" fill="none" stroke="#cfc6ae" strokeWidth="2" />
-    <g className="drone"><g className="body">
-      <path className="beam" d="M30 38 8 104h44z" fill="#f2c202" opacity=".35" />
-      <path d="M16 20h28v10H16zM12 14h3v8h-3zM45 14h3v8h-3z" fill="#3c1c11" /><path d="M19 23h22v4H19z" fill="#f2c202" /><path d="M25 30h10v7H25z" fill="#007ebd" />
-      <path className="blade" d="M4 11h19v3H4z" fill="#3c1c11" /><path className="blade" d="M37 11h19v3H37z" fill="#3c1c11" />
-    </g></g>
-    <path d="M145 88h6v6h-6zM144 95h8v9h-8z" fill="#8a7d6c" />
-    <path className="who" d="M137 82v-3h4M155 79h4v3M159 105v3h-4M141 108h-4v-3" fill="none" stroke="#b3261e" strokeWidth="2" />
-  </svg>
+/** The top of a page: a sky with slow clouds and one big pixel picture. */
+export const Head = ({ title, lead, icon }: { title: string; lead: string; icon: IconName }) => (
+  <div className="head"><Clouds /><div><h1>{title}</h1><p className="lead">{lead}</p></div><Icon name={icon} size={132} /></div>
 )
 
 export function Alerts({ alerts, go }: { alerts: Alert[]; go?: Go }) {

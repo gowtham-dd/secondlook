@@ -7,6 +7,7 @@ from pathlib import Path
 from .agent import Agent, Frame
 from .ai import AI
 from .analyst import summary
+from .belief import ALERT_AT
 from .rules import Site
 from .store import Store
 
@@ -21,6 +22,7 @@ class Library:
     def __init__(self, ai: AI):
         self.ai, self.store, self.lock = ai, Store(), threading.RLock()
         self.sources: dict[str, dict] = {}
+        self._overview: dict | None = None
         for id, scenario in SCENARIOS.items():
             self._add(id, scenario, "text")
         for file in sorted(VIDEOS.glob("*.json")):
@@ -41,6 +43,24 @@ class Library:
             alerts = {r["site"]: r["n"] for r in self.store.rows("SELECT site, COUNT(*) AS n FROM alerts GROUP BY site")}
         return [{"id": s["id"], "kind": s["kind"], "title": s["title"], "about": s["about"], "alerts": alerts.get(s["id"], 0),
                  "image": s["video"] and s["video"].replace("video.mp4", "08.jpg")} for s in self.sources.values()]
+
+    def overview(self) -> dict:
+        """Everything the dashboard shows, in one small answer. Recordings never change, so it is counted once."""
+        if self._overview is None:
+            rows, cases = self.store.rows, {"harmless": 0, "real": 0, "human": 0}
+            looks = rows("SELECT site, step, action, after FROM looks ORDER BY id")
+            for i, look in enumerate(looks):
+                if i + 1 == len(looks) or looks[i + 1]["step"] == 1:  # the last step of a case
+                    cases["human" if look["action"] == "ask_human" else "real" if look["after"] >= ALERT_AT else "harmless"] += 1
+            counts = {(r["site"], r["frame"]): r for r in rows(f"""SELECT site, frame, SUM(type = 'person') AS people, SUM(type IN ('car', 'truck', 'van', 'motorcycle')) AS vehicles
+                FROM detections WHERE belief >= {ALERT_AT} GROUP BY site, frame""")}
+            series: dict[str, list] = {}
+            for f in rows("SELECT site, id, time FROM frames ORDER BY time"):
+                n = counts.get((f["site"], f["id"]), {})
+                series.setdefault(f["site"], []).append({"id": f["id"], "time": f["time"], "people": n.get("people") or 0, "vehicles": n.get("vehicles") or 0})
+            self._overview = {"frames": rows("SELECT COUNT(*) AS n FROM frames")[0]["n"], "cases": cases, "alerts": rows("SELECT * FROM alerts ORDER BY time DESC, id"),
+                              "recordings": [{**s, "series": series.get(s["id"], [])} for s in self.list()]}
+        return self._overview
 
     def show(self, id: str) -> dict:
         source = self.sources[id]
