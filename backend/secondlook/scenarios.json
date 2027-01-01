@@ -1,0 +1,21 @@
+{
+  "truck_twice": {"title": "The same truck comes twice", "frames": [
+    {"id": "t1", "time": "2027-01-02T09:10:00", "zone": "garage", "description": "Blue Ford F150 drives in at the garage"},
+    {"id": "t2", "time": "2027-01-02T09:12:00", "zone": "garage", "description": "Blue Ford F150 parked at the garage"},
+    {"id": "t3", "time": "2027-01-02T10:30:00", "zone": "garage", "description": "Empty garage, no vehicles"},
+    {"id": "t4", "time": "2027-01-02T12:00:00", "zone": "garage", "description": "Blue Ford F150 drives in at the garage"}]},
+  "gate_midnight": {"title": "Someone waits at the gate at midnight", "frames": [
+    {"id": "g1", "time": "2027-01-02T23:59:00", "zone": "main_gate", "description": "Possible person in dark clothing at the gate", "score": 0.55, "height_px": 16,
+     "looks": {"zoom": {"description": "A person in dark clothing stands at the gate", "score": 0.91, "height_px": 48}, "fly_closer": {"description": "A person in dark clothing, standing still", "score": 0.95, "height_px": 40}}},
+    {"id": "g2", "time": "2027-01-03T00:00:00", "zone": "main_gate", "description": "Person in dark clothing at the gate", "score": 0.6, "height_px": 17},
+    {"id": "g3", "time": "2027-01-03T00:01:00", "zone": "main_gate", "description": "Person in dark clothing at the gate", "score": 0.58, "height_px": 17}]},
+  "fence_shadow": {"title": "A shadow at the fence looks like a person", "frames": [
+    {"id": "f1", "time": "2027-01-02T17:20:00", "zone": "fence", "description": "Possible person at the fence", "score": 0.55, "height_px": 18,
+     "looks": {"zoom": {"description": "The shadow of a pole, no person", "score": 0.06, "height_px": 54}, "fly_closer": {"description": "The shadow of a pole, no person", "score": 0.04, "height_px": 45}}}]},
+  "smoke_storage": {"title": "Smoke near the storage area", "frames": [
+    {"id": "s1", "time": "2027-01-02T15:05:00", "zone": "storage", "description": "Thin smoke near the storage area", "score": 0.6, "height_px": 30,
+     "looks": {"zoom": {"description": "Smoke rising from a pallet", "score": 0.93, "height_px": 90}, "fly_closer": {"description": "Smoke and small flames at a pallet", "score": 0.97, "height_px": 75}}}]},
+  "low_battery": {"title": "An unclear person while the battery is low", "frames": [
+    {"id": "b1", "time": "2027-01-02T18:40:00", "zone": "fence", "description": "Possible person at the fence", "score": 0.5, "height_px": 14, "battery": 22,
+     "looks": {"zoom": {"description": "A blurred dark shape", "score": 0.52, "height_px": 42}, "fly_closer": {"description": "A person climbing the fence", "score": 0.97, "height_px": 35}}}]}
+}
