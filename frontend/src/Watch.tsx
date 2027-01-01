@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { clock, day, place, useData, watch } from './api'
-import { Alerts, By, Log, Looks, Panel, State } from './parts'
+import { Alerts, By, Head, Log, Looks, Scene, State } from './parts'
 import type { Frame, Obj, Source, SourceCard } from './types'
 
 export function Watch({ rest: [id, frame] }: { rest: string[] }) {
@@ -11,31 +11,33 @@ export function Watch({ rest: [id, frame] }: { rest: string[] }) {
   const current = list.find((s) => s.id === id) ?? videos[0] ?? list[0]
   return (
     <>
-      <h1>What did the drone see?</h1>
-      <p className="lead">Pick a recording. The agent watches it, looks again when something is unclear, and alerts only when it matters.</p>
-      <div className="pickers">
-        <Picker title="Real drone video" list={videos} current={current.id} />
-        <Picker title="Test scenarios in text" list={texts} current={current.id} />
+      <Head title="What did the drone see?" lead="The agent watches, looks again when something is unclear, and alerts only when it matters."><Scene /></Head>
+      <div className="picker">
+        <div className="tabs">
+          {([['video', 'Real drone video', videos], ['text', 'Text scenarios', texts]] as const).map(([kind, name, [first]]) => first && (
+            <button key={kind} aria-pressed={current.kind === kind} onClick={() => { if (current.kind !== kind) location.hash = watch(first.id) }}>{name}</button>
+          ))}
+        </div>
+        <ul className="tabbed" key={current.kind}>
+          {(current.kind === 'video' ? videos : texts).map((s) => (
+            <li key={s.id}><a href={watch(s.id)} aria-current={s.id === current.id ? 'true' : undefined}>
+              {s.image && <span className="frame"><img src={s.image} alt="" /></span>}
+              <b>{s.title}</b>
+              <span className={s.alerts ? 'count' : 'count none'}>{s.alerts ? `${s.alerts} alert${s.alerts > 1 ? 's' : ''}` : 'No alert needed'}</span></a></li>
+          ))}
+        </ul>
       </div>
       <Recording key={current.id} id={current.id} wanted={frame} />
     </>
   )
 }
 
-const Picker = ({ title, list, current }: { title: string; list: SourceCard[]; current: string }) => list.length === 0 ? null : (
-  <div className="picker"><h2>{title}</h2><ul>
-    {list.map((s) => (
-      <li key={s.id}><a href={watch(s.id)} aria-current={s.id === current ? 'true' : undefined}>{s.title}
-        <span className={s.alerts ? 'count' : 'count none'}>{s.alerts ? `${s.alerts} alert${s.alerts > 1 ? 's' : ''}` : 'calm'}</span></a></li>
-    ))}
-  </ul></div>
-)
-
 function Recording({ id, wanted }: { id: string; wanted?: string }) {
   const { data: source, error } = useData<Source>(`/api/sources/${id}`)
   const [index, setIndex] = useState(0)
   const stage = useRef<HTMLDivElement>(null)
   const [jump, setJump] = useState(0)
+  const [tab, setTab] = useState<'looks' | 'log'>('looks')
   const select = (i: number) => { setIndex(i); setJump((n) => n + 1) }
   useEffect(() => {
     const i = source?.frames.findIndex((f) => f.id === wanted) ?? -1
@@ -50,30 +52,33 @@ function Recording({ id, wanted }: { id: string; wanted?: string }) {
   const caption = source.captions[frame.id]
   return (
     <>
-      <section className="summary"><h2>In one sentence</h2><p>{source.summary.text}</p><By by={source.summary.by} /></section>
+      <section className="summary" aria-label="In one sentence"><small>In one sentence</small><p>{source.summary.text}</p><By by={source.summary.by} /></section>
       <div className="grid">
         <div className="stage" ref={stage}>
           {source.video ? <Video src={source.video} frames={source.frames} index={index} jump={jump} onIndex={setIndex} /> : <TextFrame frame={frame} />}
           <Timeline source={source} index={index} select={select} />
           {source.video && <div className="describe"><p>{caption?.text ?? frame.description}</p>{caption?.concern && <p><b>To check:</b> {caption.concern}</p>}<By by={caption?.by ?? 'detector'} /></div>}
-          <p className="hint">Telemetry (simulated)</p>
-          <dl className="telemetry">
-            {[['Time', clock(frame.time, true)], ['Date', day(frame.time)], ['Place', place(frame.zone)], ['Altitude', `${Math.round(frame.altitude)} m`], ['Battery', `${Math.round(frame.battery)}%`], ['Position', `${Math.round(frame.x)}, ${Math.round(frame.y)} m`]]
+          <dl className="telemetry" title="Simulated telemetry">
+            {[['Time', clock(frame.time, true)], ['Date', day(frame.time)], ['Place', place(frame.zone)], ['Altitude', `${Math.round(frame.altitude)} m`], ['Battery', `${Math.round(frame.battery)}%`], ['Position', `${Math.round(frame.x)}, ${Math.round(frame.y)} m`], ['Telemetry', 'simulated']]
               .map(([k, v]) => <div key={k} className={k === 'Battery' && frame.battery <= 30 ? 'low' : ''}><dt>{k}</dt><dd>{v}</dd></div>)}
           </dl>
         </div>
-        <Panel title="Alerts" className="side"><Alerts alerts={source.alerts} go={go} /></Panel>
+        <section className="side"><h2>Alerts</h2><Alerts alerts={source.alerts} go={go} /></section>
       </div>
-      <div className="two">
-        <Panel title="Second looks" hint="When a sighting is unclear and would matter, the agent checks before it alerts."><Looks looks={source.looks} go={go} /></Panel>
-        <Panel title="Log" hint="Everything that was seen. Click a line to jump to it."><Log events={source.events} go={go} /></Panel>
-      </div>
+      <section className="side">
+        <div className="tabs">
+          <button aria-pressed={tab === 'looks'} onClick={() => setTab('looks')}>Second looks ({source.looks.filter((l) => l.step === 1).length})</button>
+          <button aria-pressed={tab === 'log'} onClick={() => setTab('log')}>Log ({source.events.length})</button>
+        </div>
+        <p className="hint">{tab === 'looks' ? 'When a sighting is unclear and would matter, the agent checks before it alerts.' : 'Everything that was seen. Click a line to jump to it.'}</p>
+        <div className="side tabbed" key={tab}>{tab === 'looks' ? <Looks looks={source.looks} go={go} wide /> : <Log events={source.events} go={go} />}</div>
+      </section>
     </>
   )
 }
 
 const TextFrame = ({ frame }: { frame: Frame }) => (
-  <div className="textframe"><span>Frame at {clock(frame.time)}</span><p>{frame.description}</p></div>
+  <div className="textframe"><span>Frame at {clock(frame.time)}</span><p key={frame.id}>{frame.description}</p></div>
 )
 
 const color = (o: Obj) => o.type === 'crowd' ? 'none' : o.belief < 0.6 ? 'unsure' : o.type === 'person' ? 'person' : 'vehicle'
@@ -81,6 +86,7 @@ const color = (o: Obj) => o.type === 'crowd' ? 'none' : o.belief < 0.6 ? 'unsure
 function Video({ src, frames, index, jump, onIndex }: { src: string; frames: Frame[]; index: number; jump: number; onIndex: (i: number) => void }) {
   const video = useRef<HTMLVideoElement>(null)
   const [boxes, setBoxes] = useState(true)
+  const [playing, setPlaying] = useState(false)
   useEffect(() => {
     const v = video.current
     if (!v || !jump) return
@@ -96,10 +102,10 @@ function Video({ src, frames, index, jump, onIndex }: { src: string; frames: Fra
   return (
     <>
       <div className="video">
-        <video ref={video} src={src} controls muted playsInline preload="auto" onTimeUpdate={moved} aria-label="Drone video" />
+        <video ref={video} src={src} controls muted playsInline preload="auto" onTimeUpdate={moved} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} aria-label="Drone video" />
         {boxes && (
-          <svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
-            {frames[index].objects.map((o, i) => o.box && <rect key={i} className={color(o)} x={o.box[0]} y={o.box[1]} width={o.box[2] - o.box[0]} height={o.box[3] - o.box[1]} />)}
+          <svg className={playing ? 'glide' : ''} viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
+            {frames[index].objects.map((o) => o.box && <rect key={o.name} className={color(o)} x={o.box[0]} y={o.box[1]} width={o.box[2] - o.box[0]} height={o.box[3] - o.box[1]} />)}
           </svg>
         )}
       </div>

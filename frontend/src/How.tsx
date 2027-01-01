@@ -1,5 +1,5 @@
 import { percent, useData } from './api'
-import { Panel, State } from './parts'
+import { Head, Panel, Reveal, Scene, State } from './parts'
 
 type Results = {
   zoom: { clip: string; frames: number; people_whole: number; people_parts: number; vehicles_whole: number; vehicles_parts: number }[]
@@ -20,9 +20,8 @@ export function How({ rest: _ }: { rest: string[] }) {
   const { data: r, error } = useData<Results>('/api/results')
   return (
     <>
-      <h1>How it works</h1>
-      <p className="lead">Most systems analyse what the drone saw. SecondLook also decides where it should look next.</p>
-      <ol className="steps">{STEPS.map(([n, name, text]) => <li key={n}><span aria-hidden="true">{n}</span><h2>{name}</h2><p>{text}</p></li>)}</ol>
+      <Head title="How it works" lead="Most systems analyse what the drone saw. SecondLook also decides where it should look next."><Scene /></Head>
+      <ol className="steps">{STEPS.map(([n, name, text], i) => <Reveal key={n} i={i}><span aria-hidden="true">{n}</span><h2>{name}</h2><p>{text}</p></Reveal>)}</ol>
       {!r ? <State error={error} /> : (
         <div className="two">
           <Panel title="Does zooming help?" hint="Real drone video. Average number found in a frame, looking at the whole picture or part by part.">

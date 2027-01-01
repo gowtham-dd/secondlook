@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { call, place } from './api'
-import { Alerts, Log, Looks, Panel } from './parts'
+import { Alerts, Head, Log, Looks, Panel } from './parts'
 import type { Report } from './types'
 
 type Row = { time: string; zone: string; description: string; clear: boolean; closer: string; battery: number }
@@ -30,8 +30,7 @@ export function TryIt({ rest: _ }: { rest: string[] }) {
 
   return (
     <>
-      <h1>Test the agent</h1>
-      <p className="lead">Write what the drone sees, and the agent handles it live. Nothing you write is kept.</p>
+      <Head title="Test the agent" lead="Write what the drone sees, and the agent handles it live. Nothing you write is kept." />
       <div className="chips">{EXAMPLES.map(([name, r]) => <button key={name} aria-pressed={rows === r} onClick={() => { setRows(r); setReport(undefined) }}>{name}</button>)}</div>
       <form className="panel" onSubmit={(e) => { e.preventDefault(); run() }}>
         <ol className="rows">
@@ -55,6 +54,7 @@ export function TryIt({ rest: _ }: { rest: string[] }) {
       {error && <p className="note bad" role="alert">{error}</p>}
       {report && (
         <div className="three" aria-live="polite">
+          {report.events.length + report.alerts.length === 0 && <p className="note across">The agent did not recognise a person, vehicle or danger in this text. Try plain words such as "person", "van" or "smoke".</p>}
           <Panel title="Alerts"><Alerts alerts={report.alerts} /></Panel>
           <Panel title="Second looks"><Looks looks={report.looks} /></Panel>
           <Panel title="Log"><Log events={report.events} /></Panel>
