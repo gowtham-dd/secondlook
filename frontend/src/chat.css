@@ -1,10 +1,10 @@
 /* The assistant: a button on every page, and a window beside the page so that you can watch it work */
-.caller { position: fixed; right: 30px; bottom: 30px; z-index: 6; display: flex; align-items: center; gap: 12px; padding: 10px 20px 14px 14px; background: var(--yellow); color: var(--brown); transition: transform .3s var(--ease), opacity .2s, box-shadow .2s; } .caller .icon { animation: hover 2s ease-in-out infinite; } .caller.away { transform: translateY(90px); opacity: 0; pointer-events: none; }
+.caller { position: fixed; right: 30px; bottom: 30px; z-index: 6; display: flex; align-items: center; gap: 12px; padding: 10px 20px 14px 14px; background: var(--yellow); color: var(--brown); transition: transform .3s var(--ease), opacity .2s, box-shadow .2s; } .caller svg { animation: hover 2s ease-in-out infinite; } .caller.away { transform: translateY(90px); opacity: 0; pointer-events: none; }
 .assistant { position: fixed; right: 30px; bottom: 30px; z-index: 7; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: 430px; height: min(720px, calc(100dvh - 130px)); background: var(--paper); box-shadow: var(--notch), 14px 16px 0 -1px #3c1c1138; animation: arrive .4s var(--ease); }
 @keyframes arrive { from { opacity: 0; transform: translateY(40px) scale(.96); } }
 .assistant > .bar { padding: 12px 16px 14px; gap: 16px; } .assistant > .bar button { background: var(--paper); } .assistant > .bar button .icon { all: unset; display: block; width: 16px; height: 24px; } .assistant > .bar .lights { display: none; }
 .talk { overflow-y: auto; overscroll-behavior: contain; display: grid; align-content: start; gap: 26px; padding: 24px 22px; background: radial-gradient(#3c1c1112 1.5px, transparent 1.6px) 0 0 / 22px 22px; }
-.hello { display: grid; justify-items: center; gap: 16px; text-align: center; } .hello > .icon { animation: hover 2.4s ease-in-out infinite; } .hello p { max-width: 32ch; color: var(--soft); } .hello p b { display: block; color: var(--brown); font-size: 19px; }
+.hello { display: grid; justify-items: center; gap: 16px; text-align: center; } .hello > svg { animation: hover 2.4s ease-in-out infinite; } .hello p { max-width: 32ch; color: var(--soft); } .hello p b { display: block; color: var(--brown); font-size: 19px; }
 .hello ul { display: grid; gap: 15px; width: 100%; margin-top: 6px; padding: 4px; } .hello li { animation: rise .4s var(--ease) backwards; } .hello li:nth-child(2) { animation-delay: .05s; } .hello li:nth-child(3) { animation-delay: .1s; } .hello li:nth-child(4) { animation-delay: .15s; } .hello li:nth-child(5) { animation-delay: .2s; } .hello li:nth-child(6) { animation-delay: .25s; }
 .hello li button { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; background: #fff; font-weight: 600; } .hello li button:enabled:hover { background: #fff3cf; }
 
@@ -26,7 +26,7 @@
 button.door { width: 100%; font: inherit; color: inherit; }
 
 @media (max-width: 700px) {
-  .caller { right: 18px; bottom: 18px; padding: 8px 14px 11px 10px; } .caller .icon { width: 32px; height: 32px; }
-  .assistant { left: 4px; right: 4px; bottom: 4px; width: auto; height: min(560px, 68dvh); } .talk { padding: 18px 16px; } .hello > .icon { width: 64px; height: 64px; } .assistant form { padding: 12px 14px 16px; gap: 13px; }
+  .caller { right: 18px; bottom: 18px; padding: 8px 14px 11px 10px; } 
+  .assistant { left: 4px; right: 4px; bottom: 4px; width: auto; height: min(560px, 68dvh); } .talk { padding: 18px 16px; }  .assistant form { padding: 12px 14px 16px; gap: 13px; }
   .finder { margin-top: -44px; padding: 8px 10px 12px; gap: 8px; } .finder .icon { width: 24px; height: 24px; } .finder input { font-size: 17px; } .finder .main { padding: 7px 12px 10px; } .finder .wipe .icon { width: 14px; }
 }

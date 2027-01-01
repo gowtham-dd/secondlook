@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { call, clock, go, place, useData, watch } from './api'
-import { Icon, type IconName } from './icons'
+import { Icon, Mark, type IconName } from './icons'
 import { Bar, By } from './parts'
 import type { Chatted, Program, Rec } from './types'
 import { talk, type Heard, type Line } from './voice'
@@ -9,10 +9,8 @@ type Turn = Partial<Chatted> & { question: string; error?: string; spoken?: bool
 const IDEAS: [IconName, string][] = [['live', 'Start the night patrol'], ['fire', 'Open the most serious alert'], ['truck', 'Show me blue trucks'], ['person', 'Was anyone on the roof?'],
   ['chip', 'Test a person at the fence at 2 am'], ['check', 'How often was a second look harmless?']]
 
-/** Opens the assistant from anywhere, with a question if there is one. */
-export const openChat = (question = '') => dispatchEvent(new CustomEvent('assistant', { detail: question }))
-
-export function Chat() {
+/** Opened from the dashboard. It then stays beside the other pages, because it moves the screen, and closes on the home page. */
+export function Chat({ page }: { page: string }) {
   const [open, setOpen] = useState(false)
   const [turns, setTurns] = useState<Turn[]>([])
   const [text, setText] = useState('')
@@ -22,13 +20,8 @@ export function Chat() {
   const canTalk = useData<{ voice: boolean }>('/api/health').data?.voice && !!navigator.mediaDevices
   const last = turns[turns.length - 1], busy = voice === 'off' && !!last && !last.spoken && last.answer === undefined && !last.error
 
-  const asking = useRef(ask)
-  asking.current = ask
-  useEffect(() => {
-    const opened = (e: Event) => { setOpen(true); const q = (e as CustomEvent<string>).detail; if (q) asking.current(q) }
-    addEventListener('assistant', opened)
-    return () => { removeEventListener('assistant', opened); line.current?.stop() }
-  }, [])
+  useEffect(() => () => line.current?.stop(), [])
+  useEffect(() => { if (page === 'home') { hangUp(); setOpen(false) } }, [page])
   useEffect(() => { if (open && matchMedia('(hover: hover)').matches) input.current?.focus() }, [open])
   useEffect(() => { body.current?.scrollTo({ top: body.current.scrollHeight, behavior: 'smooth' }) }, [turns, voice])
 
@@ -78,7 +71,7 @@ export function Chat() {
 
   return (
     <>
-      <button ref={opener} className={`caller ${open ? 'away' : ''}`} onClick={() => setOpen(true)} aria-expanded={open} tabIndex={open ? -1 : 0}><Icon name="drone" size={40} /><span>Ask or talk</span></button>
+      {page === 'dashboard' && <button ref={opener} className={`caller ${open ? 'away' : ''}`} onClick={() => setOpen(true)} aria-expanded={open} tabIndex={open ? -1 : 0}><Mark height={34} /><span>Ask or talk</span></button>}
       {open && (
         <section className="assistant" role="dialog" aria-label="Assistant" onKeyDown={(e) => e.key === 'Escape' && close()}>
           <Bar icon="drone" title="Assistant">
@@ -87,7 +80,7 @@ export function Chat() {
           </Bar>
           <div className="talk" ref={body} aria-live="polite">
             {!turns.length && <div className="hello">
-              <Icon name="drone" size={92} />
+              <Mark height={88} />
               <p><b>Tell me what to do.</b>I can open, search, play, test and explain everything on this site.</p>
               <ul>{IDEAS.map(([icon, idea]) => <li key={idea}><button onClick={() => ask(idea)}><Icon name={icon} size={26} />{idea}</button></li>)}</ul>
             </div>}
