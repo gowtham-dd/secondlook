@@ -72,10 +72,12 @@ async def talk(ws: WebSocket, service, library, test, at: str) -> None:
         async with service.live(settings(at)) as line:
             await ws.send_json({"type": "ready", "seconds": MAX_SECONDS})
             jobs = [asyncio.create_task(_listen(ws, line)), asyncio.create_task(_speak(ws, line, library, test))]
-            done, left = await asyncio.wait(jobs, timeout=MAX_SECONDS, return_when=asyncio.FIRST_COMPLETED)
-            for job in left:
-                job.cancel()
-            await asyncio.gather(*jobs, return_exceptions=True)
+            try:
+                done, _ = await asyncio.wait(jobs, timeout=MAX_SECONDS, return_when=asyncio.FIRST_COMPLETED)
+            finally:  # also when the call is cut off from outside, so that nothing keeps running
+                for job in jobs:
+                    job.cancel()
+                await asyncio.wait(jobs)
             why = "" if done else f"A conversation lasts at most {MAX_SECONDS // 60} minutes. Press the microphone to talk again."
             for job in done:
                 job.result()
