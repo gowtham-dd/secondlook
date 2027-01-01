@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { clock, day, place, useData, watch } from './api'
-import { Alerts, By, Head, Log, Looks, Scene, State } from './parts'
+import { Alerts, By, Head, Log, Looks, State } from './parts'
 import type { Frame, Obj, Source, SourceCard } from './types'
 
 export function Watch({ rest: [id, frame] }: { rest: string[] }) {
@@ -11,7 +11,7 @@ export function Watch({ rest: [id, frame] }: { rest: string[] }) {
   const current = list.find((s) => s.id === id) ?? videos[0] ?? list[0]
   return (
     <>
-      <Head title="What did the drone see?" lead="The agent watches, looks again when something is unclear, and alerts only when it matters."><Scene /></Head>
+      <Head title="What did the drone see?" lead="The agent watches, looks again when something is unclear, and alerts only when it matters." icon="play" />
       <div className="picker">
         <div className="tabs">
           {([['video', 'Real drone video', videos], ['text', 'Text scenarios', texts]] as const).map(([kind, name, [first]]) => first && (
