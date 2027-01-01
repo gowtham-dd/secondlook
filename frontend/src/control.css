@@ -1,5 +1,5 @@
 /* The control room */
-.night { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; padding: 20px 26px; } .night .main { display: inline-flex; align-items: center; gap: 10px; } .night input { flex: 1 1 260px; padding: 0; min-height: 24px; accent-color: var(--orange); } .hour { font: 400 24px var(--pixel); color: var(--orange); min-width: 5.2em; } .night p b { font-size: 20px; }
+.nightbar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; padding: 20px 26px; } .nightbar .main { display: inline-flex; align-items: center; gap: 10px; } .nightbar input { flex: 1 1 260px; padding: 0; min-height: 24px; accent-color: var(--orange); } .hour { font: 400 24px var(--pixel); color: var(--orange); min-width: 5.2em; } .nightbar p b { font-size: 20px; }
 .control .wide { grid-template-columns: minmax(0, 1.45fr) minmax(340px, 1fr); align-items: start; }
 .sites ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 20px; padding: 4px; } .sites li { min-width: 0; }
 .site { width: 100%; height: 100%; display: grid; gap: 8px; text-align: left; padding: 10px 10px 14px; align-content: start; } .site[aria-pressed='true'] { background: #ffe999; } .site > b { line-height: 1.3; }

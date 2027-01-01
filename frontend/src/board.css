@@ -1,4 +1,4 @@
-.page { max-width: 1228px; width: 100%; margin: 0 auto; padding: 116px 24px 110px; display: grid; gap: 34px; grid-template-columns: minmax(0, 1fr); }
+.page { width: 100%; padding: 116px var(--side) 110px; display: grid; gap: 34px; grid-template-columns: minmax(0, 1fr); }
 .title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 8px 32px; } .title h1 { color: var(--orange); } .title p { color: var(--soft); max-width: 46ch; }
 .card { background: var(--paper); border: var(--edge); border-radius: var(--round); box-shadow: var(--shadow); padding: 26px; display: grid; gap: 18px; align-content: start; min-width: 0; }
 .card header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; }

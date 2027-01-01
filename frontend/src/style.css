@@ -1,4 +1,5 @@
 :root {
+  --side: clamp(16px, 2.6vw, 72px);
   --page: #f6ecd2; --paper: #fffaf0; --tint: #f3e6c6; --ink: #2f2620; --brown: #3c1c11; --green: #00602b; --yellow: #f2c202; --orange: #b85500; --blue: #00659a; --sky: #8fd0ee;
   --red: #b3261e; --soft: #645748; --line: #e2d3ae; --round: 6px; --edge: 3px solid var(--brown); --shadow: 6px 6px 0 #3c1c1126; --hard: 0 6px 0 var(--brown);
   --pixel: 'Press Start 2P', monospace; --mono: 'JetBrains Mono', monospace; --ease: cubic-bezier(.2, .8, .2, 1);
@@ -25,14 +26,14 @@ main:focus { outline: none; }
 .skip:focus { left: 8px; top: 8px; z-index: 9; background: #fff; padding: 8px; }
 
 /* One floating bar on every page. The page starts behind it, so the sky reaches the top */
-.top { position: sticky; top: 16px; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 24px; width: min(1180px, 100% - 48px); height: 60px; margin: 16px auto -76px; padding: 0 12px 0 18px; background: var(--paper); box-shadow: var(--notch), var(--glow), 0 12px 0 -4px #3c1c1126; }
+.top { position: sticky; top: 16px; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 24px; width: calc(100% - 2 * var(--side)); height: 60px; margin: 16px auto -76px; padding: 0 12px 0 18px; background: var(--paper); box-shadow: var(--notch), var(--glow), 0 12px 0 -4px #3c1c1126; }
 .brand { text-decoration: none; } .logo { display: inline-flex; align-items: center; gap: .8em; font-family: var(--pixel); line-height: 1; color: var(--brown); white-space: nowrap; } .logo > span { display: inline-flex; align-items: center; } .logo b { display: inline-flex; align-items: center; gap: 1px; font-weight: 400; color: var(--orange); } .logo svg { display: block; flex: none; }
 .brand:hover .logo > svg { animation: hover 1s ease-in-out infinite; } .logo b svg { animation: blink-eye 6s 2s infinite; } .logo b svg + svg { animation-delay: 2.25s; } @keyframes blink-eye { 0%, 3%, 100% { transform: none; } 1.5% { transform: scaleY(.15); } }
 .top nav { display: flex; gap: 2px; height: 100%; } .top nav a { position: relative; display: grid; place-items: center; padding: 0 15px; color: var(--ink); font-weight: 600; text-decoration: none; transition: color .2s; } .top nav a::after { content: ''; position: absolute; left: 13px; right: 13px; bottom: 11px; height: 4px; background: var(--brown); scale: 0 1; transition: scale .25s var(--ease); }
 .top nav a:hover::after { scale: 1; } .top nav a[aria-current] { color: var(--brown); font-weight: 800; } .top nav a[aria-current]::after { scale: 1; background: var(--yellow); box-shadow: 0 0 0 2px var(--brown); }
-main { max-width: 1228px; margin: 0 auto; padding: 0 24px 110px; display: grid; gap: 40px; grid-template-columns: minmax(0, 1fr); }
+main { padding: 0 var(--side) 110px; display: grid; gap: 40px; grid-template-columns: minmax(0, 1fr); }
 footer { background: var(--paper); border-top: var(--edge); padding: 24px; text-align: center; font-size: 14px; color: var(--soft); }
-.head { position: relative; overflow: hidden; display: flex; justify-content: space-between; align-items: center; gap: 32px; margin: 0 calc(50% - 50vw) 8px; padding: 140px max(24px, calc((100vw - 1180px) / 2)) 76px; background: linear-gradient(#62b6e0, #b9e3f2); border-bottom: var(--edge); }
+.head { position: relative; overflow: hidden; display: flex; justify-content: space-between; align-items: center; gap: 32px; margin: 0 calc(50% - 50vw) 8px; padding: 140px var(--side) 76px; background: linear-gradient(#62b6e0, #b9e3f2); border-bottom: var(--edge); }
 .head > div:not(.clouds) { position: relative; display: grid; gap: 14px; }
 .head > .icon { position: relative; flex: none; filter: drop-shadow(8px 8px 0 #3c1c1140); animation: hover 2.4s ease-in-out infinite; }
 .head .lead { color: var(--brown); font-weight: 500; }
