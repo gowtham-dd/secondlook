@@ -157,3 +157,11 @@ def test_too_many_questions_are_slowed_down():
     codes = [c.post("/api/ask", json={"question": "trucks?"}).status_code for _ in range(12)]
     assert codes == [200] * 10 + [429] * 2
     assert c.get("/api/sources").status_code == 200
+
+
+def test_the_dashboard_numbers_match_the_recordings(plain):
+    d = plain.get("/api/overview").json()
+    sources = [plain.get(f"/api/sources/{r['id']}").json() for r in d["recordings"]]
+    assert d["frames"] == sum(len(s["frames"]) for s in sources) == sum(len(r["series"]) for r in d["recordings"])
+    assert len(d["alerts"]) == sum(len(s["alerts"]) for s in sources)
+    assert sum(d["cases"].values()) == sum(look["step"] == 1 for s in sources for look in s["looks"])
