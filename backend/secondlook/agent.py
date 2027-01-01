@@ -175,8 +175,8 @@ class Agent:
         real = belief >= ALERT_AT and not wait and not asked
         if critical:
             if not asked and not is_unclear(belief):
-                self.store.db.execute("UPDATE alerts SET status = ? WHERE site = ? AND rule = ? AND zone = ? AND last_time = ? AND status != 'confirmed'",  # a weak view never cancels a clear one
-                                      ("confirmed" if real else "stood down", self.site.name, seen.type, zone, frame.time.isoformat()))
+                self.store.db.execute("UPDATE alerts SET status = ? WHERE site = ? AND (rule = ? OR visit = ? AND level = 'critical') AND zone = ? AND last_time = ? AND status != 'confirmed'",  # a weak view never cancels a clear one
+                                      ("confirmed" if real else "stood down", self.site.name, seen.type, visit["id"], zone, frame.time.isoformat()))
         elif asked:
             self._alert(frame, seen, zone, visit, "needs a human")
         elif real:
@@ -309,7 +309,7 @@ class Agent:
         broken = rules.met(seen, zone, frame.time, here, lying, self.site)
         if status == "needs a human" and not broken:
             broken = ["unclear"]
-        if not broken and seen.type == "person" and not seen.guard and frame.sightings is None and self.site.is_night(frame.time) and self._roams(frame, visit):
+        if not broken and seen.type == "person" and not seen.guard and frame.sightings is None and self.site.is_night(frame.time) and self.site.minds_people(zone) and self._roams(frame, visit):
             broken.append("prowling")
         broken = [(name, status) for name in broken]
         # Here before and here again, but not watched in between: only a human can tell whether it was loitering
@@ -317,6 +317,7 @@ class Agent:
         now = frame.time.isoformat()
         for name, status in broken:
             rule = rules.RULES.get(name) or rules.Rule("unclear", "medium", "Unclear {name} at {zone}, please check", "Look at the pictures and decide.")
+            level = self.site.level(zone, rule.level) if name in rules.BY_AREA else rule.level
             unsure = status == "needs a human"
             self.breaking[name, zone, unsure] += seen.count
             most = self.breaking[name, zone, unsure]
@@ -339,7 +340,7 @@ class Agent:
             if unsure and name not in ("unclear", "unread"):
                 text = "Please check: possible " + text[0].lower() + text[1:] if most == 1 else f"Please check: possibly {text}"
             if not first:
-                self.store.add("alerts", site=self.site.name, time=now, zone=zone, rule=rule.name, level=rule.level, status=status, text=text, advice=rule.advice,
+                self.store.add("alerts", site=self.site.name, time=now, zone=zone, rule=rule.name, level=level, status=status, text=text, advice=rule.advice,
                                frame=frame.id, last_time=now, most=most, visit=visit["id"], drone=frame.drone)
             elif upgrade:
                 self.store.db.execute("UPDATE alerts SET time = ?, status = ?, text = ?, frame = ?, last_time = ?, most = ? WHERE id = ?", (now, status, text, frame.id, now, most, first["id"]))

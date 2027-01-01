@@ -12,6 +12,7 @@ import './usage.css'
 import './pet.css'
 import './light.css'
 import './wide.css'
+import './setup.css'
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Chat } from './Chat'
@@ -22,10 +23,11 @@ import { Icon, Logo } from './icons'
 import { Live } from './Live'
 import { Profile } from './Profile'
 import { Search } from './Search'
+import { Setup } from './Setup'
 import { TryIt } from './TryIt'
 import { Watch } from './Watch'
 
-const PAGES = { home: ['Story', Home], dashboard: ['Dashboard', Dashboard], control: ['Control', Control], live: ['Live', Live], watch: ['Replay', Watch], search: ['Search', Search], try: ['Try it', TryIt], profile: ['AI usage', Profile] } as const
+const PAGES = { home: ['Story', Home], dashboard: ['Dashboard', Dashboard], control: ['Control', Control], live: ['Live', Live], setup: ['My site', Setup], watch: ['Replay', Watch], search: ['Search', Search], try: ['Try it', TryIt], profile: ['AI usage', Profile] } as const
 type Page = keyof typeof PAGES
 
 const decoded = (part: string) => { try { return decodeURIComponent(part) } catch { return '' } }
@@ -52,7 +54,7 @@ function App() {
         <a className="account" href="#/profile" title="AI usage" aria-label="Your profile and AI usage" aria-current={page === 'profile' ? 'page' : undefined}><Icon name="person" size={28} /></a>
         </div>
       </header>
-      <main id="main" className={page === 'home' || page === 'dashboard' || page === 'control' || page === 'live' || page === 'profile' ? 'full' : ''} tabIndex={-1} key={page}><View key={page === 'watch' ? page : visit} rest={parts.slice(1)} /></main>
+      <main id="main" className={page === 'home' || page === 'dashboard' || page === 'control' || page === 'live' || page === 'setup' || page === 'profile' ? 'full' : ''} tabIndex={-1} key={page}><View key={page === 'watch' ? page : visit} rest={parts.slice(1)} /></main>
       <footer>
         <div className="ridge" aria-hidden="true" />
         <p className="brand"><Logo size={15} /></p>

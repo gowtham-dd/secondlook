@@ -459,3 +459,22 @@ Limits: the limit was chosen on the same pictures on which it was tested, and it
 | The drone started while the new page was still loading, and stopped for up to 0.95 seconds | First the page opens and scrolls, then it waits until the browser is calm, then it flies. The slowest picture during a flight now takes 28 milliseconds on a laptop |
 | Nine short steps said too little | Eighteen parts explain every important box |
 | The tour only talked about the search and the test page | It types "red car" and presses search. It writes "Somebody climbs over the fence" at ten past two in the night, runs the agent, and explains the alerts, the second look and the log |
+
+## Version 3.6: your own land, and a second look that you can watch
+
+**Gowtham's prompt, shortened**
+
+23. The tour says that the agent zooms, but I do not see it. Show it with a video. And rules cannot cover every kind of land: give the user a 3D model of the site, so they choose an area, set rules for it, and give it a risk tier. A separate screen, neat and spacious, and also in the tour.
+
+| Decision | Why |
+|---|---|
+| Three recorded cases play on the real video: a person, a trash can, and roof equipment that fooled the zoom | They are the real numbers and pictures of the agent. Nothing is acted |
+| Five lands to start from, and every area can be added, moved, renamed or removed | Nobody has to draw a whole property before the first test |
+| For each area only four questions: how risky, people, vehicles, how long at night | More settings would be hard to understand. One sentence below says what the rule means |
+| The risk decides the level of the alert. Low is only logged, critical warns before the second look | The guard, not the program, knows which place is dangerous |
+| Fire, weapons, break-ins and injuries cannot be switched off | A wrong setting must not hide a real danger |
+| The site is saved in the browser, without an account | Enough to try it. A product would keep it on the server for each customer |
+
+Limits: the 3D model is a simple picture of a land, not a scan of the real one. The drone in the test is simulated. The recorded videos and the live patrol keep their own rules.
+
+While building this, a change broke the assistant. The automatic tests found it before the merge.
