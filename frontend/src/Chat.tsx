@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { call, clock, go, place, useData, watch } from './api'
-import { Icon, Mark, type IconName } from './icons'
-import { Bar, By } from './parts'
+import { Icon, type IconName } from './icons'
+import { By } from './parts'
+import { Pet } from './Pet'
 import type { Chatted, Program, Rec } from './types'
 import { talk, type Heard, type Line } from './voice'
 
@@ -71,16 +72,16 @@ export function Chat({ page }: { page: string }) {
 
   return (
     <>
-      {page === 'dashboard' && <button ref={opener} className={`caller ${open ? 'away' : ''}`} onClick={() => setOpen(true)} aria-expanded={open} tabIndex={open ? -1 : 0}><Mark height={34} /><span>Ask or talk</span></button>}
+      {page === 'dashboard' && <button ref={opener} className={`caller ${open ? 'away' : ''}`} onClick={() => setOpen(true)} aria-expanded={open} tabIndex={open ? -1 : 0} aria-label="Ask or talk to the drone" title="Ask or talk"><Pet height={66} /></button>}
       {open && (
         <section className="assistant" role="dialog" aria-label="Assistant" onKeyDown={(e) => e.key === 'Escape' && close()}>
-          <Bar icon="drone" title="Assistant">
+          <header className="bar blue">
+            <Pet height={46} busy={busy} />
             {turns.length > 0 && voice === 'off' && !busy && <button onClick={() => { setTurns([]); setNote('') }}>New</button>}
             <button onClick={close} aria-label="Close the assistant"><Icon name="close" size={16} /></button>
-          </Bar>
+          </header>
           <div className="talk" ref={body} aria-live="polite">
             {!turns.length && <div className="hello">
-              <Mark height={88} />
               <p><b>Tell me what to do.</b>I can open, search, play, test and explain everything on this site.</p>
               <ul>{IDEAS.map(([icon, idea]) => <li key={idea}><button onClick={() => ask(idea)}><Icon name={icon} size={26} />{idea}</button></li>)}</ul>
             </div>}
