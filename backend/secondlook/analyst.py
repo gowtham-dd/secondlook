@@ -99,6 +99,8 @@ def relevant(store: Store, question: str, site: str | None) -> tuple[list[dict],
 def answer(store: Store, ai: AI, question: str, site: str | None = None, history: list[dict] = ()) -> dict:
     """Search first, then let the AI write the answer from what was found. Ids that were not found are thrown away."""
     found, named = relevant(store, question, site)
+    if not named and re.search(r"\b(what|which|list|show)\b.*\bobjects?\b", question.lower()):
+        return objects(store, site)  # counting is exact in the index, and an AI can leave things out
     about = records(store, site) if history or not named else found  # a follow-up can point to an earlier answer
     about = about[:80]
     if about:

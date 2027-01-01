@@ -4,11 +4,11 @@ from datetime import datetime
 
 import pytest
 
-from secondlook.agent import Agent, Frame, Look
+from secondlook.agent import Agent, Frame, Look, Sighting
 from secondlook.ai import AI
 from secondlook.analyst import NOTHING, answer
 from secondlook.library import Library
-from secondlook.reading import read
+from secondlook.reading import Seen, read
 from secondlook.store import Store
 
 
@@ -85,3 +85,24 @@ def library():
 def test_questions_without_ai_keep_their_details(library, question, expected):
     found = answer(library.store, library.ai, question)["answer"]
     assert expected in found, found
+
+
+def test_video_reports_nothing_without_a_zoom_even_if_it_looks_clear():
+    vent = Sighting(Seen("person", "Person 1"), 0.9, 33, "fence", (0, 0, 1, 1), {"zoom": Look("Gemini sees a roof vent", 0.03, 60)}, 3, 0.78)
+    agent = Agent(store := Store())
+    agent.process(Frame("v", datetime(2027, 1, 2, 12), "fence", "", second=3, recorded=True, sightings=[vent]))
+    assert store.rows("SELECT action FROM looks ORDER BY id")[0]["action"] == "zoom"
+    assert {r["status"] for r in store.rows("SELECT status FROM alerts")} <= {"needs a human"}
+
+
+def test_the_second_opinion_is_the_middle_of_three_answers():
+    pytest.importorskip("cv2")
+    from secondlook.video.opinion import Opinion, Pace, ask
+
+    class Changing:
+        said = iter([90, 5, 10])
+
+        def ask(self, *_):
+            return Opinion(what="a roof vent", person=next(self.said)), "Gemini"
+
+    assert ask(Changing(), [b""], Pace(0))[0].person == 10
