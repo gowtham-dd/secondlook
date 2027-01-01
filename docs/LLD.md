@@ -11,7 +11,10 @@ The details of each part. The overall picture is in [HLD.md](HLD.md).
 | `safety.py` | What the agent may do now, and why not |
 | `learning.py` | Simulator, Q-learning, handwritten policies, comparison |
 | `rules.py` | Alert rules and settings of a site |
-| `reading.py` | Reads objects from a text frame |
+| `fleet.py` | Which drone flies closer, and why the others do not |
+| `reader.py` | The AI reads a note as a list of typed things. Falls back to `reading.py` |
+| `reading.py` | Reads objects from a text frame with word lists |
+| `control.py`, `night.json` | The many-sites night, the order of its alerts, and what marks change |
 | `store.py` | Tables and frame search |
 | `analyst.py`, `ai.py` | Answers, summaries and captions. AI services and their limits |
 | `finder.py` | The search bar: understands plain words, hours and typing mistakes, without AI |
@@ -30,6 +33,7 @@ The website is in `frontend/src`, with one file for each page.
 | `world.ts` | The 3D site, built from simple shapes in code with three.js. `STOPS` lists where the camera, drone and sky are at each of the 7 stops |
 | `useWorld.tsx` | Loads the 3D code only on pages that need it, and reports when the browser cannot show it |
 | `Live.tsx` | Follows the live stream. In the patrol, the 3D drone flies to the place of each frame |
+| `Control.tsx` | All sites, the night as a slider, the list with marks |
 | `Dashboard.tsx` | Key numbers, 3D map, charts |
 | `Chat.tsx` | The assistant, opened from the dashboard |
 | `voice.ts`, `public/mic.js` | Microphone, sound and the line to our server |
@@ -70,6 +74,37 @@ sequenceDiagram
 
 **Same or someone else (text frames):** "Person" can be "Man in dark clothing", but "Man" is never "Woman". A frame without the person ends the visit. A parked truck stays one visit, and two number plates are two trucks.
 
+**Another incident:** a different person, or a danger that was over and is back, gives a new alert even within 10 minutes.
+
+## Several drones
+Each frame names its drone. All drones of a site share one agent, so one memory.
+
+| Situation | What happens |
+|---|---|
+| A frame is up to 6 hours older than the one before, in "Try it" | A late picture of the same day. More than 6 hours means that midnight has passed |
+| A weak view shows nothing where a danger was confirmed | The alert stays |
+| Two drones number their frames alike | The second one keeps its frame, with the drone in the id |
+| Drone 2 sees the person that drone 1 saw | Same visit, same alert. The log says "D2 now follows" |
+| Drone 2 sees nobody where drone 1 saw somebody | The visit goes on for 2 minutes, then the empty view counts |
+| The same description at two places in the same minute | Two people, because nobody runs faster than 7 m a second |
+| A picture arrives late | It never ends a visit that was seen later |
+
+**Who flies closer.** The policy chooses "fly closer", then every drone that reported in the last 30 minutes gets a cost:
+
+`cost = metres / 10 + 20 seconds + 1 for every percent of battery below 50 after the flight`
+
+A drone is blocked if 30% battery or less would be left, if it would go below 15 m, if it watches a critical danger (the drone that saw it last stays, as long as it is there), or if it was sent to another place in the last 2 minutes and has not reported since. The lowest cost goes. Speed (10 m a second) and range (60 m for 1%) are *assumed*. If the closer look shows a new danger, such as climbing, that is alerted too.
+
+## Reading notes
+1. Gemini gets all notes at once and lists people, vehicles and dangers, with the same name for the same person. It also lists dangers that are not real ("only a poster") with the reason.
+2. The word list reads too. If it finds an urgent sign that the AI did not mention at all, a human is asked. A person or vehicle that only the word list found stays if the note is a guess ("maybe a person") or if the AI listed nothing.
+3. The fixed rules decide. The AI is never asked whether to alert.
+
+If the answer does not fit the notes, or no AI answers, the word list reads alone, and the page says so. Notes that were read once are remembered (up to 500).
+
+## The order in the control room
+Critical first, then high, then medium. Within a level: first what was marked real here before, then unmarked, then what was a false alarm once. After two false alarms and no real one, the rule at that place folds away. For people, only marks for the same description count, so another intruder is never folded away. Critical alerts ignore marks. Marks stay in the visitor's browser and are sent with each request, so the server keeps nothing.
+
 ## How sure the agent is
 Each look gives a score, where 0.5 says nothing. Scores are added as log odds to a starting value of 30% (*assumed*).
 
@@ -105,13 +140,13 @@ The strength of a zoom in the simulator was set from the 80 judged finds. The co
 
 | Table | Main fields |
 |---|---|
-| `frames` | site, id, time, zone, position, altitude, battery, description, second, image |
+| `frames` | site, id, drone, time, zone, position, altitude, battery, description, second, image |
 | `detections` | site, frame, entity, type, name, zone, score, height, how sure, box |
 | `entities` | site, type, name, first and last seen |
-| `visits` | entity, zone, entered, last seen, lying since, how sure, settled |
+| `visits` | entity, zone, entered, last seen, lying since, how sure, settled, last drone and its position |
 | `events` | site, time, zone, entity, text, frame |
-| `alerts` | site, time, zone, rule, level, status, text, advice, frame, last time, most people |
-| `looks` | site, frame, step, action, reason, before, after, pictures |
+| `alerts` | site, time, zone, rule, level, status, text, advice, frame, last time, most people, drone |
+| `looks` | site, frame, step, action, reason, before, after, pictures, drone, seconds, options (what each drone would have cost) |
 
 `frames` is unique by site and id. `settled` means the agent has decided about this visit and does not look again.
 
@@ -132,7 +167,8 @@ The strength of a zoom in the simulator was set from the 80 judged finds. The co
 | `POST /api/chat` | The assistant: answer, proof, where to move the screen, and the programs it ran |
 | `WS /api/voice` | The same assistant as a conversation, 3 minutes at most |
 | `POST /api/ask` | One question, answered only from search results. Not used by the website |
-| `POST /api/try` | Runs up to 12 frames of the visitor, and keeps nothing |
+| `POST /api/try` | Runs up to 12 frames of up to 3 drones, says who read them, and keeps nothing |
+| `POST /api/control` | The many-sites night, in the order that fits the given marks |
 | `GET /api/overview` | All numbers of the dashboard, counted once from the recordings |
 | `GET /api/live/{id}` | A stream of decisions, at most 30 viewers at once |
 | `GET /api/results`, `/api/health` | Experiment results. Which AI services are set up |
@@ -158,7 +194,7 @@ sequenceDiagram
 
 | The program can | Functions |
 |---|---|
-| Read | `recordings` `recording` `search` `alerts` `second_looks` `log` `overview` `results` |
+| Read | `recordings` `recording` `search` `alerts` `second_looks` `log` `overview` `results` `control_room` |
 | Try the agent | `test_agent` |
 | Move the screen | `open_page` `show_search` `open_recording` `start_live` `show_test` |
 | Show proof | `proof` |

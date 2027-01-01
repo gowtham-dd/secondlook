@@ -20,6 +20,7 @@ VERDICT_LASTS = timedelta(minutes=2)  # then an unclear sighting is checked agai
 BOTH_LOOK = timedelta(minutes=2)  # one drone sees somebody and another does not: for this long, the one who sees is believed
 SILENT = timedelta(minutes=30)  # a drone that did not report for this long is not sent anywhere
 ROAMING = timedelta(minutes=30)
+ON_THE_WAY = timedelta(minutes=2)  # a drone that was sent looks at one place only
 RUNNING = 7.0  # metres a second. Nobody gets from one place to another faster
 WATCH_SECONDS = 3  # in video, see first whether it moves
 
@@ -92,6 +93,7 @@ class Agent:
         self.logged: dict[tuple[str, str], int] = {}
         self.names: list[str] = []      # people in this frame, as described
         self.drones: dict[str, tuple[datetime, fleet.Drone]] = {}  # where each one was last
+        self.sent: dict[str, tuple[datetime, str]] = {}  # the last flight of each drone for a closer look
         self.followed: set[tuple[int, str]] = set()
         self.revealed: list[Sighting] = []  # dangers that only the second look showed
 
@@ -104,6 +106,8 @@ class Agent:
                 frame = replace(frame, id=f"{frame.drone}-{frame.id}")  # two drones may count their frames in the same way
                 if self.store.rows("SELECT 1 FROM frames WHERE site = ? AND id = ?", self.site.name, frame.id):
                     return
+            if frame.drone in self.sent and frame.time > self.sent[frame.drone][0]:
+                del self.sent[frame.drone]  # it reports again, so it is where it says
             self.drones[frame.drone] = frame.time, fleet.Drone(frame.drone, frame.x, frame.y, frame.altitude, frame.battery, frame.zone)
             self.store.add("frames", site=self.site.name, id=frame.id, drone=frame.drone, time=frame.time.isoformat(), zone=frame.zone, x=frame.x, y=frame.y,
                            altitude=frame.altitude, battery=frame.battery, description=frame.description, second=frame.second, image=frame.image)
@@ -164,7 +168,7 @@ class Agent:
         real = belief >= ALERT_AT and not wait and not asked
         if critical:
             if not asked and not is_unclear(belief):
-                self.store.db.execute("UPDATE alerts SET status = ? WHERE site = ? AND rule = ? AND zone = ? AND last_time = ?",
+                self.store.db.execute("UPDATE alerts SET status = ? WHERE site = ? AND rule = ? AND zone = ? AND last_time = ? AND status != 'confirmed'",  # a weak view never cancels a clear one
                                       ("confirmed" if real else "stood down", self.site.name, seen.type, zone, frame.time.isoformat()))
         elif asked:
             self._alert(frame, seen, zone, visit, "needs a human")
@@ -257,15 +261,20 @@ class Agent:
         ready = [d for t, d in self.drones.values() if abs(frame.time - t) <= SILENT]
         if frame.recorded or len(ready) < 2:
             return None, []
-        fires = {(r["zone"], r["drone"]): r for r in self.store.rows("SELECT zone, rule, drone FROM alerts WHERE site = ? AND level = 'critical' AND status != 'stood down' AND last_time >= ?",
-                                                                      self.site.name, (frame.time - SAME_INCIDENT).isoformat())}
-        return fleet.choose([replace(d, busy=f"watching the {fires[d.zone, d.id]['rule'].replace('_', '-')} at {label(d.zone)}") if (d.zone, d.id) in fires else d for d in ready], frame.x, frame.y)
+        busy = {id: f"looking closer at {label(zone)}" for id, (t, zone) in self.sent.items() if zone != frame.zone and abs(frame.time - t) <= ON_THE_WAY}
+        for r in self.store.rows("SELECT a.zone, a.rule, v.drone FROM alerts a JOIN visits v ON v.id = a.visit WHERE a.site = ? AND a.level = 'critical' AND a.status != 'stood down' AND v.left = 0 AND a.last_time >= ?",
+                                 self.site.name, (frame.time - SAME_INCIDENT).isoformat()):
+            there = [d.id for d in ready if d.zone == r["zone"]]  # one of them has to stay
+            if there:
+                busy[r["drone"] if r["drone"] in there else there[0]] = f"watching the {r['rule'].replace('_', '-')} at {label(r['zone'])}"
+        return fleet.choose([replace(d, busy=busy.get(d.id, "")) for d in ready], frame.x, frame.y)
 
     def _sent(self, frame: Frame, sighting: Sighting, best: fleet.Option, options: list[fleet.Option]) -> None:
         """The chosen drone is now at the place, lower and with less battery."""
         was = self.drones[best.drone][1]
         self.drones[best.drone] = frame.time, fleet.Drone(best.drone, frame.x, frame.y, max(was.altitude / 2, MIN_ALTITUDE), best.battery, frame.zone)
         if best.metres:
+            self.sent[best.drone] = frame.time, frame.zone
             why = next((f" {o.drone} could not: {o.blocked}." for o in options if o.drone == frame.drone and o.blocked), "")
             self._event(frame, sighting.zone, None, f"{best.drone} flew {best.metres} m from {label(was.zone)} to {label(sighting.zone)} for a closer look, {frame.time:%H:%M}.{why}")
 

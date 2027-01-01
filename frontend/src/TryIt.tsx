@@ -13,7 +13,7 @@ const EXAMPLES: [string, Row[]][] = [
   ['Smoke', [row('14:10', 'storage', 'Smoke behind the storage hall')]],
   ['In other words', [row('02:10', 'garage', 'He put a crowbar behind the side door and leans on it with all his weight')]],
   ['Only a poster', [row('15:00', 'main_gate', 'New film poster on the wall, the actor points a pistol at the viewer')]],
-  ['Two drones', [row('23:10', 'main_gate', 'Empty gate, all quiet', { drone: 'D2', battery: 90 }), row('23:12', 'fence', 'Maybe a person at the fence', { clear: false, battery: 20 })]],
+  ['Three drones', [row('23:10', 'main_gate', 'Empty gate, all quiet', { drone: 'D2', battery: 90 }), row('23:11', 'storage', 'Smoke between the pallets', { drone: 'D3', battery: 85 }), row('23:12', 'fence', 'Maybe a person at the fence', { clear: false, battery: 20, closer: 'real from close up' })]],
   ['Late van', [row('23:10', 'garage', 'White van drives in')]],
 ]
 const PLACES = ['main_gate', 'garage', 'fence', 'storage']
@@ -56,7 +56,7 @@ export function TryIt({ rest: [asked] }: { rest: string[] }) {
               <label className="grow">What the drone sees<input required minLength={3} maxLength={200} value={r.description} onChange={(e) => change(i, { description: e.target.value })} /></label>
               <label>Battery %<input type="number" required min={0} max={100} value={r.battery} onChange={(e) => change(i, { battery: Number(e.target.value) })} /></label>
               <label>First view<select value={r.clear ? 'clear' : 'unclear'} onChange={(e) => change(i, { clear: e.target.value === 'clear' })}><option value="clear">clear</option><option value="unclear">unclear</option></select></label>
-              {!r.clear && <label>A closer look shows<select value={r.closer} onChange={(e) => change(i, { closer: e.target.value })}><option value="real">it is real</option><option value="harmless">only a shadow</option><option value="still unclear">still unclear</option></select></label>}
+              {!r.clear && <label>A closer look shows<select value={r.closer} onChange={(e) => change(i, { closer: e.target.value })}><option value="real">it is real</option><option value="harmless">only a shadow</option><option value="still unclear">still unclear</option><option value="real from close up">real, but only from close up</option></select></label>}
               {rows.length > 1 && <button type="button" className="link" onClick={() => setRows(rows.filter((_, n) => n !== i))}>Remove</button>}
             </li>
           ))}

@@ -1,7 +1,7 @@
 """The control room: many sites on one screen, with the alert that matters most on top.
 
 The sites and their night are made up, and the agent works through them for real. A guard can mark an alert as real or as a false alarm.
-Marks change the order of the list for that site, rule and place. They never remove an alert, and never touch a critical one.
+Marks change the order of the list for that site, rule and place, and for people only for the same description. They never remove an alert, and never touch a critical one.
 """
 
 import json
@@ -57,7 +57,8 @@ def _night() -> dict:
     for a in store.rows("SELECT * FROM alerts ORDER BY time, id"):
         looks = store.rows("SELECT action, reason, before, after, seen, drone, seconds FROM looks WHERE site = ? AND frame = ? AND zone = ? ORDER BY id", a["site"], a["frame"], a["zone"])
         frame = store.rows("SELECT description, drone, battery FROM frames WHERE site = ? AND id = ?", a["site"], a["frame"])[0]
-        alerts.append({**a, "sees": frame["description"], "looks": looks})
+        who = store.rows("SELECT e.type, e.name FROM visits v JOIN entities e ON e.id = v.entity WHERE v.id = ?", a["visit"])[0]
+        alerts.append({**a, "who": who["name"] if who["type"] == "person" else "", "sees": frame["description"], "looks": looks})
     return {"sites": sites, "alerts": alerts, "frames": count, "seconds": round(took, 2), "looks": store.rows("SELECT COUNT(*) AS n FROM looks WHERE step = 1")[0]["n"]}
 
 
@@ -66,12 +67,17 @@ def night() -> dict:
         return _night()
 
 
+def kind(a: dict) -> tuple:
+    """What a mark is about. Another person at the same place is not the same thing."""
+    return a["site"], a["rule"], a["zone"], a["who"]
+
+
 def trust(marks: dict[int, bool], alerts: list[dict]) -> dict[tuple, tuple[float, int, int]]:
-    """For each site, rule and place: the share of alerts worth a look, starting at one half, with the number of real and false ones."""
+    """For each kind of alert: the share of alerts worth a look, starting at one half, with the number of real and false ones."""
     count: dict[tuple, list[int]] = {}
     for a in alerts:
         if a["id"] in marks:
-            count.setdefault((a["site"], a["rule"], a["zone"]), [0, 0])[0 if marks[a["id"]] else 1] += 1
+            count.setdefault(kind(a), [0, 0])[0 if marks[a["id"]] else 1] += 1
     return {k: ((1 + real) / (2 + real + false), real, false) for k, (real, false) in count.items()}
 
 
@@ -80,14 +86,13 @@ def queue(marks: dict[int, bool]) -> list[dict]:
     alerts = night()["alerts"]
     known, out = trust(marks, alerts), []
     for a in alerts:
-        share, real, false = known.get((a["site"], a["rule"], a["zone"]), (0.5, 0, 0))
+        share, real, false = known.get(kind(a), (0.5, 0, 0))
         critical = a["level"] == "critical"
         over = a["status"] == "stood down"
         quiet = not critical and share < QUIET_BELOW
         why = ("Checked again and not real." if over else "Critical alerts always come first." if critical else
                f"Marked as a false alarm here {false} times, so it waits at the end." if quiet else
-               "Marked as a false alarm here once, so it comes after the others of its level." if false > real else
-               "Was real here before, so it comes first in its level." if real > false else
+               f"Marked here before: {real} real, {false} false. So it comes {'after the others' if false > real else 'first'} in its level." if real != false else
                "The agent was not sure and needs your eyes." if a["status"] == "needs a human" else "Sorted by level, then the newest first.")
         out.append({**a, "why": why, "quiet": quiet or over, "marked": marks.get(a["id"]), "_order": (over, quiet, LEVELS[a["level"]], 0 if critical else -share)})
     out.sort(key=lambda a: a["time"], reverse=True)

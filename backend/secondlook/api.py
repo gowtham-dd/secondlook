@@ -67,6 +67,7 @@ class Try(Strict):
 
 
 CLOSER = {"real": ("It is clearly visible now", 0.92), "harmless": ("Nothing there, only a shadow", 0.05), "still unclear": ("A blurred shape", 0.52)}
+LATE = 6 * 60  # minutes. A time that goes back by less is a picture that arrived late. By more, midnight has passed
 
 
 def try_out(frames: list[TryFrame], ai: AI | None = None) -> dict:
@@ -74,14 +75,15 @@ def try_out(frames: list[TryFrame], ai: AI | None = None) -> dict:
     things, reader_name = reader.read_all(ai, [f.description for f in frames]) if ai else ([None] * len(frames), "word list")
     store = Store()
     agent = Agent(store, Site(name="try"))
-    day, last = datetime.combine(date.today(), datetime.min.time()), ""
+    day, last = datetime.combine(date.today(), datetime.min.time()), 0
     for i, f in enumerate(frames):
-        if f.time < last:  # past midnight
-            day += timedelta(days=1)
-        last = f.time
-        text, score = CLOSER[f.closer]
-        looks = {} if f.clear else {"zoom": Look(text, score, 54), "fly_closer": Look(text, score, 45)}
-        agent.process(Frame(f"try-{i + 1}", day + timedelta(hours=int(f.time[:2]), minutes=int(f.time[3:])), f.zone, f.description, 0.95 if f.clear else 0.52,
+        minute = int(f.time[:2]) * 60 + int(f.time[3:])
+        if minute < last - LATE:
+            day, last = day + timedelta(days=1), 0
+        last = max(last, minute)
+        near, far = (CLOSER["real"], CLOSER["still unclear"]) if f.closer == "real from close up" else (CLOSER[f.closer],) * 2
+        looks = {} if f.clear else {"zoom": Look(*far, 54), "fly_closer": Look(*near, 45)}
+        agent.process(Frame(f"try-{i + 1}", day + timedelta(minutes=minute), f.zone, f.description, 0.95 if f.clear else 0.52,
                             90 if f.clear else 18, altitude=f.altitude, battery=f.battery, looks=looks,
                             x=PLACES[f.zone][0], y=PLACES[f.zone][1], drone=f.drone, things=things[i]))
     return {**report(store, "try"), "read_by": reader_name}

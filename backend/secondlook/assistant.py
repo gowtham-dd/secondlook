@@ -33,7 +33,7 @@ class TryFrame(Strict):
     zone: Literal["main_gate", "garage", "fence", "storage"]
     description: str = Field(min_length=3, max_length=200)
     clear: bool = True
-    closer: Literal["real", "harmless", "still unclear"] = "real"  # what a closer look would show
+    closer: Literal["real", "harmless", "still unclear", "real from close up"] = "real"  # what a closer look would show
     battery: float = Field(80, ge=0, le=100)
     altitude: float = Field(40, ge=5, le=120)
     drone: Literal["D1", "D2", "D3"] = "D1"
@@ -55,9 +55,10 @@ results()                         # how well the system was measured: false and 
                                   # "steps": people reported after each step on these clips; "fleet": how often a closer look was possible in a simulation, by the drone that saw it alone and by the best one of all; "reading": 60 unseen written cases;
                                   # with the wrong ones left. "separation" is how well real and false can be told apart (0.5 guessing, 1 perfect), which is not accuracy
 test_agent(frames)                # runs the real agent on invented frames, keeps nothing. {{"alerts", "log", "second_looks"}}. frames, 1 to 12:
-                                  # {{"time": "HH:MM", "zone": "main_gate"|"garage"|"fence"|"storage", "description", "clear": True, "closer": "real"|"harmless"|"still unclear", "battery": 80, "altitude": 40, "drone": "D1"|"D2"|"D3"}}. Only time, zone and description are needed: use clear False only if the visitor says it was unclear
+                                  # {{"time": "HH:MM", "zone": "main_gate"|"garage"|"fence"|"storage", "description", "clear": True, "closer": "real"|"harmless"|"still unclear"|"real from close up" (a zoom is not enough, a drone has to fly there), "battery": 80, "altitude": 40, "drone": "D1"|"D2"|"D3"}}. Only time, zone and description are needed: use clear False only if the visitor says it was unclear
 control_room(site="", level="")   # the many-sites night, which is made up and separate from the recordings: the alerts of 12 sites in the order a guard should look at them.
-                                  # [{{"id", "site", "time", "place", "level", "status", "drone", "text", "sees", "advice", "why_here"}}]. They cannot be given to proof()
+                                  # [{{"id", "site", "time", "place", "level", "status", "drone", "text", "sees", "advice", "why_here", "looks": [{{"action", "drone" that took this look, "saw", "why": the whole reason, with the other drones and why they did not go}}]}}]. They cannot be given to proof()
+control_sites()                   # the 12 sites of that night: [{{"site", "alerts": number, "drones": [{{"drone": "Harbour warehouse D1", "place", "battery"}}] at the end of the night}}]. Every site has its own D1, so always name the site with the drone
 # Move the visitor's screen. Call only the one that fits best.
 open_page(page)                   # home dashboard control live watch search try
 show_search(text="", type="", place="", recording="", start="", end="")   # opens the search page with these filters
@@ -106,7 +107,7 @@ class Desk:
         self.proven: list[str] = []
         self.actions: list[dict] = []
         self.calls, self.read = 0, False  # whether a program looked at records, and not only moved the screen
-        names = ("recordings", "recording", "search", "alerts", "second_looks", "log", "overview", "results", "control_room", "test_agent", "open_page", "show_search", "open_recording", "start_live", "show_test", "proof")
+        names = ("recordings", "recording", "search", "alerts", "second_looks", "log", "overview", "results", "control_room", "control_sites", "test_agent", "open_page", "show_search", "open_recording", "start_live", "show_test", "proof")
         self.functions = {n: self._counted(getattr(self, n)) for n in names}
 
     def _counted(self, function):
@@ -190,7 +191,12 @@ class Desk:
         names = {s["id"]: s["name"] for s in night()["sites"]}
         wanted = str(site).lower()
         return [{"id": f"C{a['id']}", "site": names[a["site"]], "time": a["time"], "place": a["zone"], "level": a["level"], "status": a["status"], "drone": a["drone"], "text": a["text"], "sees": a["sees"],
-                 "advice": a["advice"], "why_here": a["why"]} for a in queue({}) if wanted in names[a["site"]].lower() and level in ("", a["level"])]
+                 "advice": a["advice"], "why_here": a["why"], "looks": [{"action": x["action"], "drone": x["drone"], "saw": x["seen"], "why": x["reason"]} for x in a["looks"]]} for a in queue({}) if wanted in names[a["site"]].lower() and level in ("", a["level"])]
+
+    def control_sites(self):
+        n = night()
+        return [{"site": s["name"], "alerts": sum(a["site"] == s["id"] for a in n["alerts"]),
+                 "drones": [{"drone": f'{s["name"]} {d["id"]}', "place": d["track"][-1][1], "battery": d["track"][-1][2]} for d in s["drones"]]} for s in n["sites"]]
 
     def _frames(self, frames) -> list[TryFrame]:
         try:

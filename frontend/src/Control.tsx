@@ -72,7 +72,7 @@ export function Control({ rest: _ }: { rest: string[] }) {
       </div>
       <section className="card teach">
         <Bar icon="memory" title="What your marks teach" tone="green" />
-        <ol><li><Icon name="bell" size={44} /><p><b>One false alarm</b>The next one of this kind at this place comes after the others.</p></li><li><Icon name="moon" size={44} /><p><b>Two false alarms</b>It waits in a folded list. It is never deleted.</p></li><li><Icon name="fire" size={44} /><p><b>Critical</b>Fire, weapons, break-ins and injuries always stay on top, whatever you mark.</p></li></ol>
+        <ol><li><Icon name="bell" size={44} /><p><b>One false alarm</b>The next one of this kind at this place comes after the others. For people, only the same description counts.</p></li><li><Icon name="moon" size={44} /><p><b>Two false alarms</b>It waits in a folded list. It is never deleted.</p></li><li><Icon name="fire" size={44} /><p><b>Critical</b>Fire, weapons, break-ins and injuries always stay on top, whatever you mark.</p></li></ol>
       </section>
     </div>
   )

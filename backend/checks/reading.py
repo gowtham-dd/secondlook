@@ -1,7 +1,8 @@
 """How well the written notes are read. Run from the backend folder: python -m checks.reading
 
 known.json: 50 cases written by a strict reviewer of version 2.3. The word list was improved with them, so they only show that nothing broke.
-unseen.json: 60 cases written by a separate agent that never saw the code. Used once, after the reader was finished.
+unseen.json: 60 cases written by a separate agent that never saw the code, used after the reader was finished.
+When the AI answers too late, the word list reads that case. Such cases are listed with "read by word list".
 """
 
 import json
@@ -29,8 +30,9 @@ def judge(case: dict, alerts: list[dict]) -> str:
 
 def run(cases: list[dict], ai: AI | None) -> tuple[Counter, list[str]]:
     with ThreadPoolExecutor(4 if ai else 1) as pool:
-        said = list(pool.map(lambda c: judge(c, try_out([TryFrame(**f) for f in c["frames"]], ai)["alerts"]), cases))
-    return Counter(said), [f"{c['name']}: {s}" for c, s in zip(cases, said) if s != "right"]
+        got = list(pool.map(lambda c: try_out([TryFrame(**f) for f in c["frames"]], ai), cases))
+    said = [judge(c, g["alerts"]) for c, g in zip(cases, got)]
+    return Counter(said), [f"{c['name']}: {s}, read by {g['read_by']}" for c, s, g in zip(cases, said, got) if s != "right" or ai and g["read_by"] == "word list"]
 
 
 if __name__ == "__main__":

@@ -26,6 +26,11 @@ flowchart LR
         F[Saved detections<br/>and text scenarios] --> AG[Agent]
         AG <--> S{Safety limits}
         S <--> RL[Learned policy]
+        AG <--> FL[Fleet: who flies closer]
+        RD[Reader] --> AG
+        RD <--> AI
+        CR[Control room<br/>of many sites]
+        DB --> CR
         AG --> R[Alert rules]
         AG --> DB[(Frame index<br/>and memory)]
         R --> DB
@@ -44,6 +49,9 @@ flowchart LR
 | Detector and tracker | Finds people and vehicles, and follows them while the drone moves | Yes, D-FINE-M |
 | Memory and index | Keeps frames, objects, visits and events | No |
 | Learned policy | Picks zoom, fly closer, decide or ask a human | Yes, Q-learning |
+| Fleet | Picks the drone that flies closer, by distance, battery and duty | **No** |
+| Reader | Says what is in a written note. Used for notes that visitors write | Yes, Gemini, or a word list without AI |
+| Control room | Puts the alerts of many sites in order, and learns the order from marks | No |
 | Safety limits | Removes actions that are not allowed, before the policy chooses | **No** |
 | Second opinion | Says what a zoomed picture shows, as evidence | Yes, Gemini |
 | Alert rules | Decide when to alert | **No** |
@@ -55,6 +63,11 @@ flowchart LR
 | Decision | Reason | What it costs |
 |---|---|---|
 | Rules decide alerts, not AI | The same event always gives the same alert, and it can be tested | New kinds of danger need a new rule |
+| The AI reads, the rules decide | A word list fails on "he leans on the crowbar". An AI that also decides could be talked out of an alert | One AI call for each new note, about a second. Without AI, much more goes to a human |
+| If the word list finds a danger and the AI does not mention it, a human is asked | Two readers that disagree must not end in silence | A few extra questions |
+| The policy decides *whether* to fly closer, a short sum decides *who* | Flight time and battery can be checked by hand, so there is nothing to learn | The sum uses assumed speed and range |
+| One memory for all drones of a site | One incident gives one alert, whoever sees it | Frames of one site must be handled in order |
+| Marks change the order of alerts, never the alerts | A guard who clicks too fast must not switch off a danger | The list still holds everything |
 | Videos are analysed on a laptop | The detector needs about 335 MB and over a second a frame on one CPU thread, and a small server has 512 MB and a fraction of a CPU | The website shows recordings, not a live camera |
 | The agent itself runs on the server | Memory, rules, policy and search are light, so visitors can try them live | None |
 | SQLite in memory, rebuilt at start | Small servers lose local files on restart, and the demo data never changes | Not for real use, see below |
@@ -73,6 +86,9 @@ flowchart LR
 | Voice is lost or the microphone is refused | The reason is shown, and typing still works |
 | A closer look gives no picture | A human is asked |
 | Battery at 30% or lower | No flying closer. Zoom is still allowed |
+| A drone is silent for 30 minutes | It is not sent anywhere |
+| Nobody may fly closer | A human is asked, and the reason lists every drone |
+| Two drones disagree whether somebody is there | For 2 minutes, the one that sees somebody is believed |
 | The same danger is seen again and again | One alert, updated |
 | The same frame arrives twice | It is ignored |
 | Writing in a picture or a question says "ignore the rules" | It is treated as data. Rules never read it as an instruction |
@@ -95,7 +111,9 @@ Fire, weapons and break-ins are not known to the detector. In version 1 they are
 | Pictures | Local folder | Object storage, event pictures kept longest |
 | Agent, rules, policy, safety | **Same code** | **Same code**, one worker for a group of sites |
 
-Every record already carries its site and time, which is what makes the split possible. When there is too much load, AI captions are dropped first and detection and rules last.
+**Measured so far:** one processor core handles about 190 frames a second with 100 sites (agent only, without the detector). The control room shows 12 invented sites with 27 drones: 444 reports in under a second. More than that has not been tried.
+
+Every record already carries its site, drone and time, which is what makes the split possible. When there is too much load, AI captions are dropped first and detection and rules last.
 
 ## Environments
 
