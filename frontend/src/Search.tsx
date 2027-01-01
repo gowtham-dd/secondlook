@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { clock, day, place, useData, watch } from './api'
-import { openChat } from './Chat'
 import { Icon } from './icons'
 import { Head, Reveal, State } from './parts'
 import type { Found, FoundAll, SourceCard } from './types'
@@ -63,7 +62,7 @@ export function Search({ rest: [asked = ''] }: { rest: string[] }) {
             {now.when && <i><Icon name="clock" size={18} />{now.when[0]} to {now.when[1]}</i>}
             {now.near && <span>No frame has all of this. These come closest.</span>}
           </div>
-          {now.total === 0 && <div className="empty nothing"><p>Nothing fits. Try fewer words or a wider time.</p><p className="actions"><button onClick={clear}>Clear everything</button>{words && <button className="main" onClick={() => openChat(words)}>Ask the assistant</button>}</p></div>}
+          {now.total === 0 && <div className="empty nothing"><p>Nothing fits. Try fewer words or a wider time.</p><p className="actions"><button onClick={clear}>Clear everything</button></p></div>}
           {[...groups].map(([id, frames]) => <Group key={id + query} frames={frames} />)}
         </div>
       )}

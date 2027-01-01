@@ -1,5 +1,5 @@
 /** Pixel pictures, drawn from small maps. Each letter is a colour. */
-export const COLOURS: Record<string, string> = { k: '#3c1c11', y: '#f2c202', o: '#d9660a', b: '#1585c0', w: '#fffaf0', g: '#00702f', r: '#c9261e', s: '#e8b48c', m: '#a9a2bd', l: '#9bbc0f' }
+export const COLOURS: Record<string, string> = { k: '#3c1c11', y: '#f2c202', o: '#d9660a', b: '#1585c0', w: '#fffaf0', g: '#00702f', r: '#c9261e', s: '#e8b48c', m: '#a9a2bd', l: '#9bbc0f', c: '#8fd0ee' }
 export const MAPS = {
   person: ['....kkk....', '...kkkkk...', '...ksssk...', '...sssss...', '....sss....', '..ooooooo..', '.oo.ooo.oo.', '.s..ooo..s.', '....kkk....', '....k.k....', '...kk.kk...'],
   truck: ['...........', '......kkkk.', '......bwwbk', '......bwwbk', 'bbbbbbbbbbb', 'bbbbbbbbbby', 'bbbbbbbbbbb', '.kkk...kkk.', '.kmk...kmk.', '.kkk...kkk.', '...........'],
@@ -35,6 +35,23 @@ export const Icon = ({ name, size = 44, label }: { name: IconName; size?: number
   <svg className="icon" viewBox="0 0 11 11" width={size} height={size} shapeRendering="crispEdges" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
     {MAPS[name].flatMap((row, y) => [...row].map((c, x) => (c === '.' ? null : <rect key={`${x}-${y}`} x={x} y={y} width="1.02" height="1.02" fill={COLOURS[c]} />)))}
   </svg>
+)
+
+/** The logo: a small drone with two lenses. The first look glances, the second one is focused. */
+export const MARK = ['kkkkkk......kkkkkk', '..kk..........kk..', '..kkkkkkkkkkkkkk..', '.kkyyyyyyyyyyyykk.', 'kkyyyyyyyyyyyyyykk', 'kyykkkkyyyykkkkyyk', 'kykwwwwkyykcccckyk', 'kykwwbbkyykcbbckyk', 'kykwwbbkyykcbbckyk', 'kykwwwwkyykcccckyk', 'kyykkkkyyyykkkkyyk', 'kkyyyyyyyyyyyyyykk', '.kkkkkkkkkkkkkkkk.']
+const LENSES = [['.kkkkk.', 'kwwwwwk', 'kwwwbbk', 'kwwwbbk', 'kwwwwwk', 'kwwwwwk', '.kkkkk.'], ['.kkkkk.', 'kyyyyyk', 'kybbbyk', 'kybwbyk', 'kybbbyk', 'kyyyyyk', '.kkkkk.']]
+const Pixels = ({ map, height }: { map: string[]; height: number }) => (
+  <svg viewBox={`0 0 ${map[0].length} ${map.length}`} height={height} width={(height * map[0].length) / map.length} shapeRendering="crispEdges" aria-hidden="true">
+    {map.flatMap((row, y) => [...row].map((c, x) => (c === '.' ? null : <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={COLOURS[c]} />)))}
+  </svg>
+)
+export const Mark = ({ height = 30 }: { height?: number }) => <Pixels map={MARK} height={height} />
+
+/** The name, where the two o of "Look" are the two lenses. */
+export const Logo = ({ size = 16 }: { size?: number }) => (
+  <span className="logo" role="img" aria-label="SecondLook" style={{ fontSize: size }}>
+    <Mark height={size * 1.9} /><span aria-hidden="true">Second<b>L{LENSES.map((l, i) => <Pixels key={i} map={l} height={size * 0.95} />)}k</b></span>
+  </span>
 )
 
 /** Drifting pixel clouds. They move slower than the page. */

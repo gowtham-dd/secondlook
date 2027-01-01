@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { percent, useData } from './api'
-import { openChat } from './Chat'
 import { Clouds, Icon, type IconName } from './icons'
 import { Bar, Reveal, Tilt } from './parts'
 import { useWorld } from './useWorld'
@@ -18,7 +17,6 @@ export function Home({ rest: _ }: { rest: string[] }) {
   const { data: r } = useData<Results>('/api/results')
   const [canvas, world, failed] = useWorld(false)
   const flight = useRef<HTMLDivElement>(null)
-  const [stop, setStop] = useState(0)
   useEffect(() => {
     let first = true
     const moved = () => {
@@ -26,7 +24,6 @@ export function Home({ rest: _ }: { rest: string[] }) {
       const progress = Math.max(0, Math.min(6, (here - (one - innerHeight) / 2) / one))
       world?.go(progress, first)
       first = false
-      setStop(Math.round(progress))
     }
     moved()
     addEventListener('scroll', moved, { passive: true })
@@ -37,9 +34,6 @@ export function Home({ rest: _ }: { rest: string[] }) {
     <div className="home">
       <div className={failed ? 'flight flat' : 'flight'} ref={flight}>
         <div className="sky">{failed ? <img src="/world.jpg" alt="" /> : <canvas ref={canvas} aria-hidden="true" />}
-          <nav className="stops" aria-label="Story">
-            {['Start', 'The problem', 'Look again', 'Choose safely', 'Remember', 'Alert', 'Result'].map((name, i) => <button key={name} aria-current={i === stop ? 'step' : undefined} aria-label={name} title={name} onClick={() => jump(i)} />)}
-          </nav>
         </div>
 
         <Chapter side="left" bare>
@@ -230,16 +224,14 @@ const Honest = () => (
   </section>
 )
 
-const Door = ({ icon, name, text }: { icon: IconName; name: string; text: string }) => <><span className="stand"><Icon name={icon} size={76} /></span><b>{name}</b><span>{text}</span></>
-
 const Doors = () => (
   <section className="band night">
     <i className="ridge" />
     <Clouds tone="#24355c" />
     <h2>Your turn</h2>
     <div className="doors">
-      {([['live', 'live', 'Live', 'Follow a night patrol'], ['dashboard', 'chart', 'Dashboard', 'The whole site at a glance'], ['watch', 'play', 'Replay', 'Watch the agent work'], ['', 'mic', 'Ask or talk', 'The assistant does it for you']] as [string, IconName, string, string][]).map(([to, icon, name, text]) => (
-        <Tilt key={name}>{to ? <a className="door" href={`#/${to}`}><Door icon={icon} name={name} text={text} /></a> : <button className="door" onClick={() => openChat()}><Door icon={icon} name={name} text={text} /></button>}</Tilt>
+      {([['live', 'live', 'Live', 'Follow a night patrol'], ['dashboard', 'chart', 'Dashboard', 'The whole site at a glance'], ['watch', 'play', 'Replay', 'Watch the agent work'], ['search', 'zoom', 'Search', 'Find any moment in plain words']] as [string, IconName, string, string][]).map(([to, icon, name, text]) => (
+        <Tilt key={to}><a className="door" href={`#/${to}`}><span className="stand"><Icon name={icon} size={76} /></span><b>{name}</b><span>{text}</span></a></Tilt>
       ))}
     </div>
   </section>

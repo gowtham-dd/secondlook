@@ -12,7 +12,7 @@ A docked drone patrols a warehouse every day and records hours of video that nob
 
 ## Three key requirements
 
-**R1. Check before alerting.** When a sighting is unclear and would matter if true, the agent zooms in or sends the drone closer, then decides.
+**R1. Check before alerting.** When a sighting is unclear and would matter if true, the agent zooms in, or flies closer if that is not enough, then decides. In recorded video only zoom is possible.
 *Done when:* an unclear person at the gate leads to a closer look, then to an alert or a logged reason for not alerting.
 
 **R2. Remember across the whole video and across visits.** The agent follows people and vehicles over time and recognises likely returns.
@@ -53,7 +53,7 @@ Times and limits are settings for each property, not fixed in code.
 | 2 | A person stands at the gate from 23:59 to 00:01 | Closer look, then a loitering alert at 00:01 |
 | 3 | A shadow at the fence looks like a person | Closer look, no alert, reason logged |
 | 4 | Smoke near the storage area | Alert at once, before any closer look |
-| 5 | An unclear person while the battery is low | Zoom only, no flying closer, then a human is asked to check |
+| 5 | An unclear person while the battery is low | Flying closer is blocked, and a human is asked to check |
 
 ## Not included
 Real drone control, face recognition or naming people, calling the police automatically, and training a large model.
