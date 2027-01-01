@@ -17,7 +17,7 @@ from .script import Script, ScriptError, shown
 
 CLOCK = r"^([01]\d|2[0-3]):[0-5]\d$"
 Type = Literal["person", "car", "truck", "van", "motorcycle", "fire", "hazard", "weapon", "break_in", "crowd", "unread"]
-PAGES = {"home": "Story", "dashboard": "Dashboard", "control": "Control room", "live": "Live", "watch": "Replay", "search": "Search", "try": "Try it", "profile": "AI usage"}
+PAGES = {"home": "Story", "dashboard": "Dashboard", "control": "Control room", "live": "Live", "setup": "My site", "watch": "Replay", "search": "Search", "try": "Try it", "profile": "AI usage"}
 MAX_CALLS, ROUNDS = 25, 4
 SCREEN = {"open_page", "show_search", "open_recording", "start_live", "show_test"}
 
@@ -60,7 +60,7 @@ control_room(site="", level="")   # the many-sites night, which is made up and s
 control_sites()                   # the 12 sites of that night: [{{"site", "alerts": number, "drones": [{{"drone": "Harbour warehouse D1", "place", "battery"}}] at the end of the night}}]. Every site has its own D1, so always name the site with the drone
 ai_usage()                        # how much AI was used today: {{"limit", "used", "left" (calls, shared by all), "mine", "everyone": {{"calls", "read", "written" (tokens), "what": [{{"what", "calls", "tokens"}}]}}}}. Alerts never use AI
 # Move the visitor's screen. Call only the one that fits best.
-open_page(page)                   # home dashboard control live watch search try profile (how much AI was used)
+open_page(page)                   # home dashboard control live setup ("My site": the visitor picks a land and sets the rules and risk of each area) watch search try profile (how much AI was used)
 show_search(text="", type="", place="", recording="", start="", end="")   # opens the search page with these filters
 open_recording(recording, frame="")   # plays a recording, at one frame if given
 start_live(recording="patrol")    # the agent works live: "patrol" is a night patrol with three drones in 3D, or a video recording
@@ -282,7 +282,7 @@ def chat(library: Library, ai: AI, test, question: str, history: list[dict], at:
     return {**without_ai(library, desk, question), "programs": ran}
 
 
-WORDS = {"dashboard": "dashboard|overview", "control": "control( room)?|all sites", "live": "live|patrol", "watch": "replay|recordings?", "search": "search", "try": "try|test", "profile": "profile|(ai )?usage", "home": "story|home"}
+WORDS = {"dashboard": "dashboard|overview", "control": "control( room)?|all sites", "live": "live|patrol", "watch": "replay|recordings?", "search": "search", "setup": "my (site|land|rules)|site setup", "try": "try|test", "profile": "profile|(ai )?usage", "home": "story|home"}
 
 
 def without_ai(library: Library, desk: Desk, question: str) -> dict:

@@ -4,7 +4,7 @@ import STEPS from './guide.json'
 import { Icon } from './icons'
 import { Pet } from './Pet'
 
-/** What the drone does on the page: [verb, part of the page, text]. "first" happens before the voice, "with" while it speaks. */
+/** What the drone does on the page: [verb, part of the page, text], or ["wait", milliseconds]. "first" happens before the voice, "with" while it speaks. */
 type Act = [verb: string, part: string, text?: string]
 /** Without "to", the step stays on the open page. */
 type Step = { id: string; to?: string; show: string; say: string; first?: Act[]; with?: Act[] }
@@ -28,6 +28,7 @@ export function Guide({ end }: { end: () => void }) {
   const step = GUIDE[at], page = pageOf(at)
 
   useEffect(() => { pause.current?.focus({ preventScroll: true }) }, [])
+  useEffect(() => () => { dispatchEvent(new Event('tour-over')) }, [])
   useEffect(() => { pilot.current = fly(drone.current!, light.current!); return pilot.current.stop }, [])
   useEffect(() => { voice.muted = muted }, [muted])
   useEffect(() => {
@@ -83,6 +84,7 @@ export function Guide({ end }: { end: () => void }) {
     }
     const act = async (all: Act[] = []) => {
       for (const [verb, part, text = ''] of all) {
+        if (verb === 'wait') { await wait(+part); continue }
         await wait(4000, () => !!document.querySelector(part))
         const it = document.querySelector<HTMLElement>(part)
         if (over || !it) return

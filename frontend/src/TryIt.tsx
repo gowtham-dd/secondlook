@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { call, place } from './api'
 import { Icon } from './icons'
 import { Alerts, Bar, Head, Log, Looks, Panel } from './parts'
+import { codes, forServer, load } from './mySite'
+import { SecondLook } from './SecondLook'
 import type { Report } from './types'
 
 type Row = { time: string; zone: string; description: string; clear: boolean; closer: string; battery: number; drone: string }
@@ -34,27 +36,31 @@ export function TryIt({ rest: [asked] }: { rest: string[] }) {
   useEffect(() => { if (report) result.current?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }) }, [report])
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [own] = useState(load), [mine, setMine] = useState(false)
+  const places: [string, string][] = mine && own ? own.areas.map((a) => [codes(own.areas).get(a.id)!, a.name]) : PLACES.map((p) => [p, place(p) + (p === 'fence' || p === 'storage' ? ' (restricted)' : '')])
+  const swap = (on: boolean) => { setMine(on); setReport(undefined); setRows([{ ...rows[0], zone: on ? [...codes(own!.areas).values()][0] : 'fence' }]) }
   const change = (i: number, more: Partial<Row>) => setRows(rows.map((r, n) => (n === i ? { ...r, ...more } : r)))
 
   async function run() {
     setBusy(true)
     setError('')
-    await call<Report>('/api/try', { frames: rows }).then(setReport, (e: Error) => { setReport(undefined); setError(e.message) })
+    await call<Report>('/api/try', { frames: rows, ...(mine && own ? { site: forServer(own) } : {}) }).then(setReport, (e: Error) => { setReport(undefined); setError(e.message) })
     setBusy(false)
   }
 
   return (
     <>
       <Head title="Test the agent" lead="Write what the drone sees, and the agent handles it live. Nothing you write is kept." icon="chip" />
-      <div className="chips">{EXAMPLES.map(([name, r]) => <button key={name} aria-pressed={rows === r} onClick={() => { setRows(r); setReport(undefined) }}>{name}</button>)}</div>
+      <div className="chips">{EXAMPLES.map(([name, r]) => <button key={name} aria-pressed={rows === r} onClick={() => { setMine(false); setRows(r); setReport(undefined) }}>{name}</button>)}</div>
       <form className="panel" onSubmit={(e) => { e.preventDefault(); run() }}>
         <Bar icon="drone" title="What the drone sees" />
+        {!!own?.areas.length && <label className="minebox"><input type="checkbox" checked={mine} onChange={(e) => swap(e.target.checked)} />Use my own site and its rules</label>}
         <ol className="rows">
           {rows.map((r, i) => (
             <li key={i}>
               <label>Drone<select value={r.drone} onChange={(e) => change(i, { drone: e.target.value })}>{['D1', 'D2', 'D3'].map((d) => <option key={d}>{d}</option>)}</select></label>
               <label>Time<input type="time" required value={r.time} onChange={(e) => change(i, { time: e.target.value })} /></label>
-              <label>Place<select value={r.zone} onChange={(e) => change(i, { zone: e.target.value })}>{PLACES.map((p) => <option key={p} value={p}>{place(p)}{p === 'fence' || p === 'storage' ? ' (restricted)' : ''}</option>)}</select></label>
+              <label>Place<select value={r.zone} onChange={(e) => change(i, { zone: e.target.value })}>{places.map(([p, name]) => <option key={p} value={p}>{name}</option>)}</select></label>
               <label className="grow">What the drone sees<input required minLength={3} maxLength={200} value={r.description} onChange={(e) => change(i, { description: e.target.value })} /></label>
               <label>Battery %<input type="number" required min={0} max={100} value={r.battery} onChange={(e) => change(i, { battery: Number(e.target.value) })} /></label>
               <label>First view<select value={r.clear ? 'clear' : 'unclear'} onChange={(e) => change(i, { clear: e.target.value === 'clear' })}><option value="clear">clear</option><option value="unclear">unclear</option></select></label>
@@ -80,6 +86,7 @@ export function TryIt({ rest: [asked] }: { rest: string[] }) {
         </div>
         </>
       )}
+      <SecondLook />
     </>
   )
 }

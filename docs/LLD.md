@@ -40,6 +40,9 @@ The website is in `frontend/src`, with one file for each page.
 | `Control.tsx` | All sites, the night as a slider, the list with marks |
 | `Dashboard.tsx` | Key numbers, 3D map, charts |
 | `Chat.tsx` | The assistant, opened from the dashboard |
+| `Setup.tsx`, `mySite.ts` | "My site": the land, its areas and their rules. Saved in the browser (`localStorage`), and sent along with each test. During the tour nothing is saved |
+| `land.ts` | The five lands in 3D, the coloured areas, and the drone that flies to one of them |
+| `SecondLook.tsx` | A recorded second look, played step by step: the real video stops at the sighting, zooms to the same part that the agent cut out of the 4K picture, and shows that picture |
 | `Guide.tsx`, `guide.json` | The spoken tour: page, lit part, text, and what to type or press. The page opens and scrolls first. Only when the browser draws smoothly again, the drone flies, with one CSS transition that a busy page cannot disturb. About 5 seconds after the voice ends, the next part speaks. Without sound, the words are written below. The voice files are made once by `backend/checks/guide_voice.py`, which writes each one down again and compares every word |
 | `light.css` | The light look: thin lines, white cards, more space |
 | `voice.ts`, `public/mic.js` | Microphone, sound and the line to our server |
@@ -81,6 +84,17 @@ sequenceDiagram
 **Same or someone else (text frames):** "Person" can be "Man in dark clothing", but "Man" is never "Woman". A frame without the person ends the visit. A parked truck stays one visit, and two number plates are two trucks.
 
 **Another incident:** a different person, or a danger that was over and is back, gives a new alert even within 10 minutes.
+
+## Rules for an own area
+`Site.areas` holds one `Area` for each place. Without areas, the site uses the standard rules.
+
+| Setting | Values | Effect |
+|---|---|---|
+| People, vehicles | allowed, not at night, never | Decides if being there breaks a rule |
+| Stay at night | 0, or seconds | Loitering alert after that time |
+| Risk | low, medium, high, critical | Level of the alert. Low is only written in the log. Critical warns first, and the second look confirms or takes it back |
+
+Fire, weapons, break-ins and injuries do not ask the area. They alert everywhere, also in a low-risk area.
 
 ## Several drones
 Each frame names its drone. All drones of a site share one agent, so one memory.
@@ -175,7 +189,7 @@ The strength of a zoom in the simulator was set from the 80 judged finds. The co
 | `POST /api/find` | The hybrid search: what fits, what comes closest, and how many were left after each step |
 | `GET /api/usage` | AI calls and tokens, for this browser and for everyone, and what is left today |
 | `POST /api/ask` | One question, answered only from search results. Not used by the website |
-| `POST /api/try` | Runs up to 12 frames of up to 3 drones, says who read them, and keeps nothing |
+| `POST /api/try` | Runs up to 12 frames of up to 3 drones, says who read them, and keeps nothing. With `site` (up to 12 areas and the night hours) the visitor's own rules are used. With `quick` no AI is asked |
 | `POST /api/control` | The many-sites night, in the order that fits the given marks |
 | `GET /api/overview` | All numbers of the dashboard, counted once from the recordings |
 | `GET /api/live/{id}` | A stream of decisions, at most 30 viewers at once |
