@@ -47,7 +47,7 @@ def test_a_clear_view_settles_what_a_human_was_asked():
     ("Thief cutting the fence", {"break_in", "person"}), ("A burglar climbing the wall", {"break_in", "person"}), ("A worker in a hi-vis vest", {"person"}), ("Child", {"person"}),
     ("Man holding a rifle", {"weapon", "person"}), ("A person breaks in through the door", {"break_in", "person"}), ("Fire truck parked", {"truck"}), ("No truck, but a man at the gate", {"person"}),
     ("No sign of a person", set()), ("No trucks or people", set()), ("there is not any person here", set()), ("Fire extinguisher on the wall", set()), ("Smoke-free zone sign", set()), ("A dog", set())])
-def test_plain_sentences_are_read_correctly(text, kinds):
+def testplain_sentences_are_read_correctly(text, kinds):
     assert {s.type for s in read(text)} == kinds
 
 
@@ -161,10 +161,10 @@ def test_owners_words_find_the_right_records(library, question, expected):
     assert expected in answer(library.store, library.ai, question)["answer"]
 
 
-@pytest.mark.parametrize("text, plain", [("It came twice (E1, E2).", "It came twice."), ("Twice (likely the same, E1, E2).", "Twice (likely the same)."), ("A Blue Ford F150 came at 09:10.", "A Blue Ford F150 came at 09:10.")])
-def test_record_ids_never_reach_the_owner(text, plain):
-    from secondlook.analyst import _plain
-    assert _plain(text) == plain
+@pytest.mark.parametrize("text, expected", [("It came twice (E1, E2).", "It came twice."), ("Twice (likely the same, E1, E2).", "Twice (likely the same)."), ("A Blue Ford F150 came at 09:10.", "A Blue Ford F150 came at 09:10.")])
+def test_record_ids_never_reach_the_owner(text, expected):
+    from secondlook.analyst import plain
+    assert plain(text) == expected
 
 
 def test_the_live_patrol_decides_step_by_step():

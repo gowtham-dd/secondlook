@@ -962,7 +962,7 @@ wheels = [
 
 [[package]]
 name = "secondlook"
-version = "2.1.0"
+version = "2.2.0"
 source = { virtual = "." }
 default-groups = ["dev", "video"]
 dependencies = [
@@ -972,6 +972,7 @@ dependencies = [
     { name = "pydantic-settings" },
     { name = "truststore", marker = "sys_platform == 'win32'" },
     { name = "uvicorn" },
+    { name = "websockets" },
 ]
 
 [package.dev-dependencies]
@@ -996,6 +997,7 @@ requires-dist = [
     { name = "pydantic-settings", specifier = ">=2.4" },
     { name = "truststore", marker = "sys_platform == 'win32'", specifier = ">=0.10" },
     { name = "uvicorn", specifier = ">=0.30" },
+    { name = "websockets", specifier = ">=13" },
 ]
 
 [package.metadata.requires-dev]
