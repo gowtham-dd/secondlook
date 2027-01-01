@@ -1,0 +1,25 @@
+# Secrets
+.env
+.env.*
+!.env.example
+credentials/
+
+# Private notes
+HANDOFF.md
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Website
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Large files, fetched with a script
+data/videos/
+data/models/
+*.onnx
