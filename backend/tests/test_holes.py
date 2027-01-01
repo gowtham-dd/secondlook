@@ -171,6 +171,6 @@ def test_the_live_patrol_decides_step_by_step():
     from secondlook.live import steps
     said = list(steps("patrol"))
     assert [a["text"] for a in said[-1]["alerts"]] == ["Blue Ford F150 after hours at garage, 22:20.", "Person loitering at main gate, 00:01.", "Smoke or fire at storage, 00:09.",
-                                                       "Please check: possible person in restricted area at fence, 00:20."]
-    assert said[7]["alerts"] == said[6]["alerts"] and len(said[8]["alerts"]) == 2  # nothing is told before it happens
-    assert sum(len(s["looks"]) for s in said) >= 6
+                                                       "Person in restricted area at fence, 00:12.", "Possible break-in at fence, 00:12."]
+    assert said[8]["alerts"] == said[7]["alerts"] and len(said[9]["alerts"]) == 2  # nothing is told before it happens
+    assert [(x["drone"], x["seconds"]) for s in said for x in s["looks"] if x["action"] == "fly_closer"] == [("D2", 28)]

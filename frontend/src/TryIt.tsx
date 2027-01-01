@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react'
 import { call, place } from './api'
+import { Icon } from './icons'
 import { Alerts, Bar, Head, Log, Looks, Panel } from './parts'
 import type { Report } from './types'
 
-type Row = { time: string; zone: string; description: string; clear: boolean; closer: string; battery: number }
-const row = (time: string, zone: string, description: string, more: Partial<Row> = {}): Row => ({ time, zone, description, clear: true, closer: 'real', battery: 80, ...more })
+type Row = { time: string; zone: string; description: string; clear: boolean; closer: string; battery: number; drone: string }
+const row = (time: string, zone: string, description: string, more: Partial<Row> = {}): Row => ({ time, zone, description, clear: true, closer: 'real', battery: 80, drone: 'D1', ...more })
 const EXAMPLES: [string, Row[]][] = [
   ['Midnight visitor', [row('23:58', 'main_gate', 'A person in dark clothing at the gate', { clear: false }), row('23:59', 'main_gate', 'A person in dark clothing at the gate'), row('00:00', 'main_gate', 'A person in dark clothing at the gate')]],
   ['Only a shadow', [row('16:30', 'fence', 'Maybe a person at the fence', { clear: false, closer: 'harmless' })]],
   ['Low battery', [row('18:00', 'fence', 'Maybe a person at the fence', { clear: false, closer: 'still unclear', battery: 20 })]],
   ['Smoke', [row('14:10', 'storage', 'Smoke behind the storage hall')]],
+  ['In other words', [row('02:10', 'garage', 'He put a crowbar behind the side door and leans on it with all his weight')]],
+  ['Only a poster', [row('15:00', 'main_gate', 'New film poster on the wall, the actor points a pistol at the viewer')]],
+  ['Two drones', [row('23:10', 'main_gate', 'Empty gate, all quiet', { drone: 'D2', battery: 90 }), row('23:12', 'fence', 'Maybe a person at the fence', { clear: false, battery: 20 })]],
   ['Late van', [row('23:10', 'garage', 'White van drives in')]],
 ]
 const PLACES = ['main_gate', 'garage', 'fence', 'storage']
@@ -18,7 +22,7 @@ const PLACES = ['main_gate', 'garage', 'fence', 'storage']
 function sent(text = ''): Row[] {
   try {
     const all = JSON.parse(text)
-    return Array.isArray(all) ? all.slice(0, 12).filter((r) => typeof r?.time === 'string' && typeof r.zone === 'string' && typeof r.description === 'string').map((r) => row(r.time, r.zone, r.description, { clear: r.clear !== false, closer: String(r.closer ?? 'real'), battery: Number(r.battery ?? 80) })) : []
+    return Array.isArray(all) ? all.slice(0, 12).filter((r) => typeof r?.time === 'string' && typeof r.zone === 'string' && typeof r.description === 'string').map((r) => row(r.time, r.zone, r.description, { clear: r.clear !== false, closer: String(r.closer ?? 'real'), battery: Number(r.battery ?? 80), drone: String(r.drone ?? 'D1') })) : []
   } catch { return [] }
 }
 
@@ -46,6 +50,7 @@ export function TryIt({ rest: [asked] }: { rest: string[] }) {
         <ol className="rows">
           {rows.map((r, i) => (
             <li key={i}>
+              <label>Drone<select value={r.drone} onChange={(e) => change(i, { drone: e.target.value })}>{['D1', 'D2', 'D3'].map((d) => <option key={d}>{d}</option>)}</select></label>
               <label>Time<input type="time" required value={r.time} onChange={(e) => change(i, { time: e.target.value })} /></label>
               <label>Place<select value={r.zone} onChange={(e) => change(i, { zone: e.target.value })}>{PLACES.map((p) => <option key={p} value={p}>{place(p)}{p === 'fence' || p === 'storage' ? ' (restricted)' : ''}</option>)}</select></label>
               <label className="grow">What the drone sees<input required minLength={3} maxLength={200} value={r.description} onChange={(e) => change(i, { description: e.target.value })} /></label>
@@ -63,12 +68,15 @@ export function TryIt({ rest: [asked] }: { rest: string[] }) {
       </form>
       {error && <p className="note bad" role="alert">{error}</p>}
       {report && (
+        <>
+        <p className="note reader"><Icon name="eye" size={30} /><span><b>{report.read_by === 'word list' ? 'Read with the word list, because no AI answered. It understands less.' : `Read by ${report.read_by}.`}</b> Fixed rules decided what to do.</span></p>
         <div className="three" aria-live="polite">
-          {report.events.length + report.alerts.length === 0 && <p className="note across">The agent did not find anything that needs a log entry. Try "person", "van" or "smoke".</p>}
+          {report.events.length + report.alerts.length === 0 && <p className="note across">Nothing here needs a log entry or an alert.</p>}
           <Panel icon="bell" title="Alerts"><Alerts alerts={report.alerts} /></Panel>
           <Panel icon="zoom" title="Second looks"><Looks looks={report.looks} /></Panel>
           <Panel icon="note" title="Log"><Log events={report.events} /></Panel>
         </div>
+        </>
       )}
     </>
   )

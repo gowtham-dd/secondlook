@@ -7,6 +7,8 @@ import { useWorld } from './useWorld'
 type Pair = { before: string; after: string; first: number; then: number; seen: string; icon: IconName; real: boolean }
 type Results = {
   alerts: { before: number; after: number; wrong: number }
+  steps: { name: string; reported: number }[]
+  roof: { first_look: number; after_second_look: number }
   separation: { name: string; value: number }[]
   check: { looked_at: number; gemini: number }
   policies: { name: string; missed: number; false_alarms: number; asked: number }[]
@@ -41,12 +43,12 @@ export function Home({ rest: _ }: { rest: string[] }) {
           <p className="lead">It checks what it saw before it wakes you up.</p>
           <p className="actions"><a className="main" href="#/live">Watch it live</a><a href="#/dashboard">Dashboard</a><button onClick={() => jump(1)}>See the story</button></p>
         </Chapter>
-        <Chapter side="right" icon="eye" tone="blue" title="Can you spot the person?"><Spot alerts={r?.alerts.before ?? 69} /></Chapter>
+        <Chapter side="right" icon="eye" tone="blue" title="Can you spot the person?"><Spot alerts={r?.alerts.before ?? 29} /></Chapter>
         <Chapter side="left" icon="zoom" title="So it looks again">{r && <Compare pairs={r.pairs} />}</Chapter>
         <Chapter side="right" icon="shield" tone="green" title="It picks a safe next move"><Choose /></Chapter>
         <Chapter side="left" icon="memory" tone="orange" title="It remembers who came back"><Remember /></Chapter>
         <Chapter side="right" icon="bell" tone="red" title="Fixed rules raise the alarm"><Alarm /></Chapter>
-        <Chapter side="middle" icon="check" tone="green" title="Fewer alarms, same watch">{r && <Fewer {...r.alerts} />}</Chapter>
+        <Chapter side="middle" icon="check" tone="green" title="Fewer alarms, same watch">{r && <Fewer r={r} />}</Chapter>
       </div>
 
       {r && <Proof r={r} />}
@@ -74,7 +76,7 @@ function Spot({ alerts }: { alerts: number }) {
         </svg>
         <figcaption><b>34</b> of 2,160 pixels tall</figcaption>
       </figure>
-      <div className="equals"><Icon name="bell" size={40} /><p><b className="big">{alerts}</b> alarms in 90 seconds of real video, if it trusts every first look</p></div>
+      <div className="equals"><Icon name="bell" size={40} /><p><b className="big">{alerts}</b> people reported in 90 seconds of real video, if every first look becomes an alarm</p></div>
     </>
   )
 }
@@ -145,12 +147,13 @@ const Alarm = () => (
   </>
 )
 
-function Fewer({ before, after, wrong }: { before: number; after: number; wrong: number }) {
+const STEP_ICONS: IconName[] = ['eye', 'clock', 'zoom', 'bell']
+/** Measured with single steps switched off, so that no step gets the praise for another one. */
+function Fewer({ r: { alerts, steps, roof } }: { r: Results }) {
   return (
-    <div className="fewer">
-      <p><b className="big">{before}</b><Icon name="zoom" size={44} /><b className="big new">{after}</b></p>
-      <ul aria-label={`${before} alerts became ${after}. ${wrong} of them is still wrong.`}>{Array.from({ length: before }, (_, i) => <li key={i} className={i < after - wrong ? 'on' : i < after ? 'on wrong' : ''} style={{ '--i': i } as CSSProperties} />)}</ul>
-      <p className="key"><span className="on">real</span><span className="on wrong">still wrong</span><span>gone</span></p>
+    <div className="ladder">
+      <ol>{steps.map((s, i) => <li key={s.name}><Icon name={STEP_ICONS[i]} size={38} /><span>{s.name}</span><i><u className={i === steps.length - 1 ? 'last' : ''} style={{ width: `${(100 * s.reported) / steps[0].reported}%`, '--i': i } as CSSProperties} /></i><b>{s.reported}</b></li>)}</ol>
+      <p className="tag">The second look cleared {roof.first_look - roof.after_second_look} of {roof.first_look} "people" on a roof that were only vents. {alerts.wrong} of the {alerts.after} alerts is still wrong.</p>
     </div>
   )
 }
@@ -230,7 +233,7 @@ const Doors = () => (
     <Clouds tone="#24355c" />
     <h2>Your turn</h2>
     <div className="doors">
-      {([['live', 'live', 'Live', 'Follow a night patrol'], ['dashboard', 'chart', 'Dashboard', 'The whole site at a glance'], ['watch', 'play', 'Replay', 'Watch the agent work'], ['search', 'zoom', 'Search', 'Find any moment in plain words']] as [string, IconName, string, string][]).map(([to, icon, name, text]) => (
+      {([['live', 'live', 'Live', 'Follow three drones at night'], ['control', 'shield', 'Control room', 'Twelve sites on one screen'], ['dashboard', 'chart', 'Dashboard', 'The whole site at a glance'], ['watch', 'play', 'Replay', 'Watch the agent work'], ['search', 'zoom', 'Search', 'Find any moment in plain words']] as [string, IconName, string, string][]).map(([to, icon, name, text]) => (
         <Tilt key={to}><a className="door" href={`#/${to}`}><span className="stand"><Icon name={icon} size={76} /></span><b>{name}</b><span>{text}</span></a></Tilt>
       ))}
     </div>
