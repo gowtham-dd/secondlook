@@ -21,7 +21,7 @@ A detector counted the objects listed in the data, and it can be wrong. Never gu
 def records(store: Store, site: str | None) -> list[dict]:
     where, values = ("WHERE site = ?", (site,)) if site else ("", ())
     out = [{"id": f"A{r['id']}", "kind": "alert", **r} for r in store.rows(f"SELECT id, site, time, zone, level, status, text, advice, frame FROM alerts {where} ORDER BY time", *values)]
-    out += [{"id": f"E{r['id']}", "kind": "log", **r} for r in store.rows(f"SELECT id, site, time, zone, text, frame FROM events {where} ORDER BY time", *values)]
+    out += [{"id": f"E{r['id']}", "kind": "log", **r} for r in store.rows(f"SELECT id, site, time, zone, entity, text, frame FROM events {where} ORDER BY time", *values)]
     for r in out:
         r["id"] = ("A" if r["kind"] == "alert" else "E") + str(r["id"]).lstrip("AE")
     return out
@@ -38,8 +38,9 @@ def relevant(store: Store, question: str, site: str | None) -> tuple[list[dict],
     hour = re.search(r"\b(after|since|before|until)\s+(midnight|noon|(\d{1,2})(?::(\d{2}))?\s*(am|pm)?)", words)
     if types:
         frames = {(r["site"], r["frame"], r["zone"]) for t in types for r in store.rows("SELECT site, frame, zone FROM detections WHERE type = ?", t)}
-        pattern = "|".join(TYPES[t] for t in types if t in TYPES) + ("|vehicles" if {"car", "truck", "van"} & set(types) else "")
-        found = [r for r in found if (r["site"], r["frame"], r["zone"]) in frames and (r["kind"] == "alert" or re.search(rf"\b({pattern})\b", r["text"].lower()))]
+        pattern = "|".join(TYPES[t] for t in types if t in TYPES)
+        found = [r for r in found if (r["site"], r["frame"], r["zone"]) in frames and (r["kind"] == "alert" or re.search(rf"\b({pattern})\b", r["text"].lower().split(" at ")[0]))]  # a car park is not a car
+        found.sort(key=lambda r: r.get("entity") is None and r["kind"] == "log")  # one named object says more than a count
     if zones:
         found = [r for r in found if r["zone"] in zones]
     if alerts_only:

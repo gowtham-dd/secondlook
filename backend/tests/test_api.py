@@ -43,6 +43,14 @@ def test_show_all_truck_events_without_ai(plain):
     assert [r["text"][:36] for r in found["records"] if r["site"] == "truck_twice"] == ["Blue Ford F150 spotted at garage, 09", "Blue Ford F150 spotted at garage, 12"]
 
 
+def test_a_truck_question_gives_only_trucks_and_the_named_one_first(plain):
+    texts = [r["text"] for r in ask(plain, "Show all truck events")["records"]]
+    assert texts[0].startswith("Blue Ford F150") and all("truck" in t or "F150" in t for t in texts)
+    assert any("trucks" in t for t in texts)  # from the real video
+    everything = ask(plain, "Show all vehicles")["records"]
+    assert len(everything) > len(texts) and not any("people" in r["text"] for r in everything)
+
+
 def test_question_about_the_gate_after_midnight(plain):
     assert [r["text"] for r in ask(plain, "What happened at the gate after midnight?")["records"]] == ["Person loitering at main gate, 00:01."]
 
