@@ -34,7 +34,7 @@ flowchart LR
     end
     O --> F
     C --> F
-    DB --> W[Dashboard]
+    DB --> W[Story, dashboard<br/>and replay]
     Q --> W
 ```
 
@@ -57,6 +57,7 @@ flowchart LR
 | The agent itself runs on the server | Memory, rules, policy and search are light, so visitors can try them live | None |
 | SQLite in memory, rebuilt at start | Small servers lose local files on restart, and the demo data never changes | Not for real use, see below |
 | One server for the API and the website | One address, one deployment, strict browser policy | They scale together |
+| The story is told in 3D, drawn in the browser | A moving picture explains "look again" faster than text, and the server does no extra work | About 140 KB more to load, only on two pages, and a still picture for browsers without 3D |
 | AI is optional everywhere | The site keeps working if an AI service is down | Plainer sentences without it |
 
 ## When something fails

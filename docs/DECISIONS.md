@@ -160,3 +160,25 @@ RL is 2% cheaper here and 5% cheaper in the harder world. The big win comes from
 - Learn the real costs from what guards say about alerts.
 - Live video, and a real "fly closer" command to the drone.
 - Pictures of fire and weapons. Today these are found only in text frames.
+
+## Version 2, 1 January 2027
+
+**Gowtham's prompt, shortened**
+10. The pages do not look good. Rebuild them completely in 3D with parallax: a home page that tells the story as a case study, in infographics instead of text, and a real dashboard, in the same theme.
+
+**Decisions**
+
+| Decision | Why |
+|---|---|
+| The story is a flight over one 3D site | Each step of the agent happens at a place: the person at the fence, the truck in the garage, the visitor at the gate at night |
+| The site is built in code, with no downloaded models | No licence questions, small, and easy to change |
+| Real pictures inside the story | The before and after pictures are two real second looks from our clips: one person, one roof vent |
+| The "How it works" page is gone | Its numbers and limits are now pictures on the home page, including "What is real, and what is not" |
+| The 3D map shows the example site only | The real clips have no exact map position, so placing them there would be invented. Their alerts are in the list beside it |
+| People are orange and vehicles are blue in charts | The two colours stay apart for colour-blind readers. A table is there too |
+
+**Found while checking, and fixed**
+- Labels on the 3D map moved all the time and were hard to click. They now hold still.
+- With "reduce motion" on, all labels sat in one corner.
+- Rounded bars made the learned policy look better than it is (3% against 2%). They now show 2.5% and 2.4%, and say that it only just beats the tuned rule.
+- "False alarms avoided" claimed more than we know, so it is now "judged harmless".

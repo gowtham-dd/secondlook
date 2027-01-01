@@ -4,8 +4,12 @@
 
 Most systems analyse what the drone saw. SecondLook also decides where it should look next. When a sighting is unclear and would matter, it looks again before it wakes anyone up. Critical dangers are reported at once.
 
+![The example site in 3D](frontend/public/world.jpg)
+
 ## What it does
-- **Watch:** real drone video with the people and vehicles it found, its alerts, and every second look with the reason
+- **Story:** a 3D flight over an example site that explains the idea in pictures
+- **Dashboard:** key numbers, a 3D map with alerts, people and vehicles over time, and how second looks ended
+- **Replay:** real drone video with the people and vehicles it found, its alerts, and every second look with the reason
 - **Search:** every frame by object, place and time
 - **Ask:** "What happened at the gate after midnight?" Answers name the frames that prove them
 - **Try it:** write your own frames and see what the agent does
