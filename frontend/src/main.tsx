@@ -10,6 +10,7 @@ import './control.css'
 import './chat.css'
 import './usage.css'
 import './pet.css'
+import './light.css'
 import './wide.css'
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -57,7 +58,7 @@ function App() {
         <p className="brand"><Logo size={15} /></p>
         <p>Drone video: <a href="https://mevadata.org" target="_blank" rel="noreferrer">MEVA</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>, shortened and made smaller. Telemetry and site rules are simulated.</p>
       </footer>
-      <Chat page={page} />
+      <Chat page={page} tour={page === 'dashboard' && parts[1] === 'tour'} />
     </>
   )
 }

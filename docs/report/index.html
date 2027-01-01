@@ -31,9 +31,24 @@ svg { display: block; width: 100%; height: auto; } svg text { font-family: inher
 <div><b>29 → 4</b><span>reports of people became 4 alerts, on 90 seconds of real 4K drone video. One of the 4 is wrong</span></div>
 <div><b>60 of 60</b><span>written cases right that the system had never seen. Another AI wrote them</span></div>
 <div><b>58% → 90%</b><span>of closer looks possible when the best of three drones goes, in a simulation</span></div>
-<div><b>273</b><span>automatic tests, run before every merge</span></div>
+<div><b>275</b><span>automatic tests, run before every merge</span></div>
 </div>
 <p>What is not solved: no live drone is connected, one roof alert is still wrong, and no person has yet checked the pictures that an AI judged.</p>
+
+<h3>What was asked, and where to see it</h3>
+<table>
+<tr><th>Asked for</th><th>What SecondLook does</th><th>Open</th></tr>
+<tr><td>Telemetry and video frames</td><td>Three real 4K drone videos and five written scenarios, each frame with time, place, height and battery. The telemetry is simulated</td><td>Replay</td></tr>
+<tr><td>Identify and log objects and events</td><td>People and vehicles with place and time: "Blue Ford F150 spotted at garage, 12:00"</td><td>Replay, Log</td></tr>
+<tr><td>Security alerts from rules</td><td>Fixed rules, each alert with its level and what to do: "Person loitering at main gate, 00:01"</td><td>Dashboard, Live</td></tr>
+<tr><td>Index, frame by frame</td><td>Every frame is stored and can be found by time, object, place, or a description such as "guy in a blue shirt"</td><td>Search</td></tr>
+<tr><td>Context over the whole video</td><td>The agent remembers who came back, and one incident gives one alert</td><td>Live, Story</td></tr>
+<tr><td>One-sentence video summary</td><td>Written by Gemini for each video</td><td>Replay</td></tr>
+<tr><td>Follow-up questions</td><td>By text or by voice: "What objects were in the video?"</td><td>Chat</td></tr>
+<tr><td>A way to try it</td><td>A spoken tour, and a page where you write what the drone sees</td><td>Tour, Try it</td></tr>
+<tr><td>Tests</td><td>275 automatic tests, and checks of reading and searching</td><td>Section 5</td></tr>
+<tr><td>Scale</td><td>Twelve sites and 27 simulated drones for one guard, and a plan for a thousand sites</td><td>Control</td></tr>
+</table>
 
 <h2>1. The problem</h2>
 <p>From 40 metres up, a person is a few pixels tall. In one of the real frames I used, a person is 34 of 2,160 pixels high. A system that trusts every first look either wakes the owner for a roof vent or stays silent about an intruder.</p>
@@ -62,7 +77,7 @@ svg { display: block; width: 100%; height: auto; } svg text { font-family: inher
 <rect class="p" x="220" y="324" width="320" height="70" rx="6"/><text class="b" x="380" y="348">Take the look</text><text class="q" x="380" y="366">To fly closer, the best placed drone is sent.</text><text class="q" x="380" y="382">The new evidence goes back up.</text>
 <rect class="p" x="564" y="218" width="172" height="70" rx="6"/><text class="b" x="650" y="242">Fixed alert rules</text><text class="q" x="650" y="260">The same event always</text><text class="q" x="650" y="276">gives the same alert</text>
 <rect class="p" x="564" y="324" width="172" height="70" rx="6"/><text class="b" x="650" y="348">Alert, log or human</text><text class="q" x="650" y="366">With the reason and</text><text class="q" x="650" y="382">the frames behind it</text>
-<rect class="p" x="14" y="428" width="732" height="86" rx="6"/><text class="b" x="380" y="452">Dashboard, control room for many sites, live patrol, replay, search</text><text class="q" x="380" y="472">An assistant by text or voice operates all of them. For each request, Gemini writes a small program,</text><text class="q" x="380" y="488">my own safe runner carries it out, and the visitor can read that program.</text>
+<rect class="p" x="14" y="428" width="732" height="86" rx="6"/><text class="b" x="380" y="452">Dashboard, control room for many sites, live patrol, replay, search</text><text class="q" x="380" y="472">An assistant by text or voice operates all of them. For each request, Gemini writes a small program,</text><text class="q" x="380" y="488">my own safe runner carries it out, and the answer shows its proof.</text>
 </g></svg>
 <figcaption>Blue boxes use AI or learning. All others are plain code that gives the same answer every time.</figcaption>
 </figure>
@@ -200,6 +215,7 @@ svg { display: block; width: 100%; height: auto; } svg text { font-family: inher
 <tr><td>Rebuild the plain pages in 3D, as a story in pictures instead of text</td><td>The flight over the site that explains each step</td></tr>
 <tr><td>A chatbot that operates everything through code, with real-time voice</td><td>The assistant that writes small programs, and a safe runner for them</td></tr>
 <tr><td>If a user searches "blue shirt guy", how do we match it? Would a vector store with rerank help?</td><td>The hybrid search, measured step by step</td></tr>
+<tr><td>As a new user I do not know how to use this. Guide me with a voice, and make the page lighter</td><td>The spoken tour that opens each page, things to click on every page, and a calmer look</td></tr>
 <tr><td>Play the evaluator and attack our solution</td><td>A separate agent gave version 2.3 62 of 100 and a list of faults. Version 3 answers that list</td></tr>
 </table>
 <p><b>What worked well:</b> a second agent as an opponent, because the agent that builds something is a poor judge of it. It found faults that 190 passing tests did not. Test cases by somebody who has not seen the code are the only reading numbers I trust.</p>

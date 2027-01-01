@@ -6,18 +6,19 @@ import type { Alert, SourceCard } from './types'
 import { useWorld } from './useWorld'
 
 type Point = { id: string; time: string; people: number; vehicles: number }
-type Recording = SourceCard & { series: Point[] }
+type Recording = SourceCard & { series: Point[]; summary: string }
 type Overview = { frames: number; cases: { harmless: number; real: number; human: number }; alerts: (Alert & { site: string })[]; recordings: Recording[] }
 
 export function Dashboard({ rest: _ }: { rest: string[] }) {
   const { data: d, error } = useData<Overview>('/api/overview')
   const [zone, setZone] = useState('')
+  const [charts, setCharts] = useState(false)
   if (!d) return <div className="page"><State error={error} /></div>
   const looks = d.cases.harmless + d.cases.real + d.cases.human
   const shown = d.alerts.filter((a) => !zone || a.zone === zone)
   return (
     <div className="page board">
-      <header className="title"><h1>Dashboard</h1><p>3 real drone videos and 5 text scenarios. Position, battery and rules are simulated.</p></header>
+      <header className="title"><h1>Dashboard</h1><p>What the drones saw, and what needs you. Click an alert to see the moment.</p></header>
       <ul className="kpis">
         <Kpi icon="drone" value={d.frames} name="frames watched" tone="blue"><Pips n={d.recordings.length} label={`${d.recordings.length} recordings`} /></Kpi>
         <Kpi icon="zoom" value={looks} name="second looks" tone="yellow"><Share n={looks - d.cases.human} of={looks} label={`${looks - d.cases.human} solved without a human`} /></Kpi>
@@ -36,15 +37,18 @@ export function Dashboard({ rest: _ }: { rest: string[] }) {
           </ul>
         </section>
       </div>
-      <Traffic recordings={d.recordings.filter((r) => r.kind === 'video')} alerts={d.alerts} />
-      <div className="pairs">
-        <Outcomes {...d.cases} />
-        <Hours alerts={d.alerts} />
-      </div>
       <section className="tapes">
         <h2>Recordings</h2>
-        <ul>{d.recordings.filter((r) => r.image).map((r) => <li key={r.id}><Tilt><a href={watch(r.id)}><img src={r.image!} alt="" /><b>{r.title}</b><span>{r.alerts} alert{r.alerts === 1 ? '' : 's'}</span></a></Tilt></li>)}</ul>
+        <ul>{d.recordings.filter((r) => r.image).map((r) => <li key={r.id}><Tilt><a href={watch(r.id)}><img src={r.image!} alt="" /><b>{r.title}</b><span>{r.alerts} alert{r.alerts === 1 ? '' : 's'}</span>{r.summary && <p>{r.summary}</p>}</a></Tilt></li>)}</ul>
       </section>
+      <button className="charts-button" aria-expanded={charts} onClick={() => setCharts(!charts)}>{charts ? 'Hide the charts' : 'Show the charts'}</button>
+      {charts && <div className="charts tabbed">
+        <Traffic recordings={d.recordings.filter((r) => r.kind === 'video')} alerts={d.alerts} />
+        <div className="pairs">
+          <Outcomes {...d.cases} />
+          <Hours alerts={d.alerts} />
+        </div>
+      </div>}
     </div>
   )
 }

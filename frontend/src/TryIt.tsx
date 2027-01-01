@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { call, place } from './api'
 import { Icon } from './icons'
 import { Alerts, Bar, Head, Log, Looks, Panel } from './parts'
@@ -30,6 +30,8 @@ export function TryIt({ rest: [asked] }: { rest: string[] }) {
   const [rows, setRows] = useState(() => { const given = sent(asked); return given.length ? given : EXAMPLES[0][1] })
   useEffect(() => { if (sent(asked).length) run() }, [])
   const [report, setReport] = useState<Report>()
+  const result = useRef<HTMLParagraphElement>(null)
+  useEffect(() => { if (report) result.current?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }) }, [report])
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const change = (i: number, more: Partial<Row>) => setRows(rows.map((r, n) => (n === i ? { ...r, ...more } : r)))
@@ -69,7 +71,7 @@ export function TryIt({ rest: [asked] }: { rest: string[] }) {
       {error && <p className="note bad" role="alert">{error}</p>}
       {report && (
         <>
-        <p className="note reader"><Icon name="eye" size={30} /><span><b>{report.read_by === 'word list' ? 'Read with the word list, because no AI answered. It understands less.' : `Read by ${report.read_by}.`}</b> Fixed rules decided what to do.</span></p>
+        <p className="note reader" ref={result}><Icon name="eye" size={30} /><span><b>{report.read_by === 'word list' ? 'Read with the word list, because no AI answered. It understands less.' : `Read by ${report.read_by}.`}</b> Fixed rules decided what to do.</span></p>
         <div className="three" aria-live="polite">
           {report.events.length + report.alerts.length === 0 && <p className="note across">Nothing here needs a log entry or an alert.</p>}
           <Panel icon="bell" title="Alerts"><Alerts alerts={report.alerts} /></Panel>
