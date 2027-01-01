@@ -970,6 +970,7 @@ dependencies = [
     { name = "google-genai" },
     { name = "groq" },
     { name = "pydantic-settings" },
+    { name = "truststore", marker = "sys_platform == 'win32'" },
     { name = "uvicorn" },
 ]
 
@@ -993,6 +994,7 @@ requires-dist = [
     { name = "google-genai", specifier = ">=1.30" },
     { name = "groq", specifier = ">=0.30" },
     { name = "pydantic-settings", specifier = ">=2.4" },
+    { name = "truststore", marker = "sys_platform == 'win32'", specifier = ">=0.10" },
     { name = "uvicorn", specifier = ">=0.30" },
 ]
 

@@ -1,6 +1,7 @@
 """The web server: a read-only view of the results, a search, questions, and a try-out that keeps nothing."""
 
 import json
+import threading
 import time
 from collections import defaultdict, deque
 from datetime import date, datetime, timedelta
@@ -84,6 +85,7 @@ def try_out(body: Try) -> dict:
 def create_app(ai: AI | None = None, website: Path = WEBSITE) -> FastAPI:
     app = FastAPI(title="SecondLook", docs_url=None, redoc_url=None, openapi_url=None)
     ai = ai or AI()
+    threading.Thread(target=ai.warm_up, daemon=True).start()
     library = Library(ai)
     calls: dict[tuple, deque] = defaultdict(deque)
 
