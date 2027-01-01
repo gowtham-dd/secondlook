@@ -15,6 +15,7 @@ class Site:
     night_to: int = 6
     loiter_seconds: int = 120
     lying_seconds: int = 10
+    crowd_size: int = 12
 
     def is_night(self, t: datetime) -> bool:
         return t.hour >= self.night_from or t.hour < self.night_to
@@ -35,6 +36,7 @@ RULES = {r.name: r for r in (
     Rule("restricted", "high", "Person in restricted area at {zone}", "Ask the guard to check who it is."),
     Rule("loitering", "high", "Person loitering at {zone}", "Speak to the person through the gate or send the guard."),
     Rule("lying", "high", "Person on the ground at {zone}", "Send someone to help and be ready to call an ambulance."),
+    Rule("crowd", "medium", "{name} at {zone}", "Check whether an event is planned, and keep the exits free."),
     Rule("vehicle_night", "medium", "{name} after hours at {zone}", "Check whether a delivery was expected."),
 )}
 
@@ -43,6 +45,8 @@ def met(seen, zone: str, now: datetime, here_seconds: float, lying_seconds: floa
     """Rules that are broken now, if the sighting is real."""
     if seen.type in ("fire", "weapon", "break_in"):
         return [seen.type]
+    if seen.type == "crowd":
+        return ["crowd"]
     out = []
     if seen.type == "person":
         if zone in site.restricted:

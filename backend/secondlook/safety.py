@@ -20,6 +20,7 @@ class Situation:
     zoomed: bool = False
     looks: int = 0
     no_fly: bool = False
+    recorded: bool = False  # the picture comes from a file, so the drone cannot be moved
 
 
 def blocked(s: Situation) -> dict[str, str]:
@@ -30,7 +31,9 @@ def blocked(s: Situation) -> dict[str, str]:
         return out
     if s.zoomed:
         out[ZOOM] = "already zoomed in"
-    if s.battery <= MIN_BATTERY:
+    if s.recorded:
+        out[CLOSER] = "recorded video, the drone cannot be moved"
+    elif s.battery <= MIN_BATTERY:
         out[CLOSER] = f"battery at {s.battery:.0f}%, more than {MIN_BATTERY}% needed"
     elif s.altitude / 2 < MIN_ALTITUDE:
         out[CLOSER] = f"would go below {MIN_ALTITUDE} m"
