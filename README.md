@@ -8,6 +8,7 @@ Most systems analyse what the drone saw. SecondLook also decides where it should
 
 ## What it does
 - **Story:** a 3D flight over an example site that explains the idea in pictures
+- **Live:** the agent works through a night patrol or a real video while you watch, one frame at a time
 - **Dashboard:** key numbers, a 3D map with alerts, people and vehicles over time, and how second looks ended
 - **Replay:** real drone video with the people and vehicles it found, its alerts, and every second look with the reason
 - **Search:** every frame by object, place and time
