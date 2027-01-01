@@ -6,7 +6,7 @@ export function State({ error }: { error?: string }) {
   return error ? <p className="note bad" role="alert">{error}</p> : <p className="note" role="status">Loading...</p>
 }
 
-export const WHO: Record<string, string> = { log: 'Made from the log', search: 'Found by search, without AI', detector: 'Counted by the detector' }
+export const WHO: Record<string, string> = { log: 'Made from the log', search: 'Found directly in the records, without AI', detector: 'Counted by the detector' }
 export const By = ({ by }: { by: string }) => <span className="by">{WHO[by] ?? `Written by ${by}`}</span>
 
 type Go = (frame: string) => void
@@ -16,7 +16,7 @@ export function Reveal({ i = 0, className = '', children }: { i?: number; classN
   const ref = useRef<HTMLLIElement>(null)
   const [seen, setSeen] = useState(false)
   useEffect(() => {
-    const watcher = new IntersectionObserver((seen) => { if (seen.some((e) => e.isIntersecting)) { setSeen(true); watcher.disconnect() } }, { rootMargin: '0px 0px -40px' })
+    const watcher = new IntersectionObserver((seen) => { if (seen.some((e) => e.isIntersecting)) { setSeen(true); watcher.disconnect() } }, { rootMargin: '100000px 0px 60px' }) // also what was scrolled past quickly
     watcher.observe(ref.current!)
     return () => watcher.disconnect()
   }, [])

@@ -161,3 +161,4 @@ main > *, .tabbed { animation: rise .55s var(--ease) backwards; } main > :nth-ch
 .across { grid-column: 1 / -1; }
 .result.real { color: var(--red); } .result.ask { color: var(--orange); }
 .alerts .alert { animation: rise .5s var(--ease); }
+.timeline li { max-width: 64px; }

@@ -4,7 +4,7 @@ import { Head, Panel, Reveal, Scene, State } from './parts'
 type Results = {
   zoom: { clip: string; frames: number; people_whole: number; people_parts: number; vehicles_whole: number; vehicles_parts: number }[]
   check: { looked_at: number; right: number; note: string }
-  alerts: { before: number; after: number }
+  alerts: { before: number; after: number; wrong: number }
   policies: { name: string; missed: number; false_alarms: number; asked: number }[]
 }
 const STEPS = [
@@ -13,7 +13,7 @@ const STEPS = [
   ['3', 'Look again', 'If a sighting is unclear and would matter, a trained policy picks: zoom in, fly closer, decide, or ask a human.'],
   ['4', 'Stay safe', 'Fixed limits for battery, height and number of looks come first. The policy only sees what is allowed.'],
   ['5', 'Alert', 'Fixed rules decide, never the AI. Smoke, weapons and break-ins alert before any second look.'],
-  ['6', 'Explain', 'AI describes, summarises and answers, using only what was recorded.'],
+  ['6', 'Explain', 'AI says what a zoomed picture shows, and answers questions using only what was recorded.'],
 ]
 
 export function How({ rest: _ }: { rest: string[] }) {
@@ -36,8 +36,8 @@ export function How({ rest: _ }: { rest: string[] }) {
               <thead><tr><th>How it decides</th><th>Real threats missed</th><th>False alarms</th><th>Asks a human</th></tr></thead>
               <tbody>{r.policies.map((p) => <tr key={p.name}><th>{p.name}</th><td>{percent(p.missed)}</td><td>{percent(p.false_alarms)}</td><td>{percent(p.asked)}</td></tr>)}</tbody>
             </table></div>
-            <p>The trained policy misses the fewest threats, but raises more false alarms than the handwritten rule.</p>
-            <p>On the real videos, watching first and grouping alerts took them from {r.alerts.before} to <b>{r.alerts.after}</b>.</p>
+            <p>Looking again is the big win. Training adds only a little over a well-tuned handwritten rule, and both raise more false alarms than the careful one.</p>
+            <p>On the real videos, watching first, zooming and grouping took the alerts from {r.alerts.before} to <b>{r.alerts.after}</b>. One of them is still wrong: roof equipment reported as a person.</p>
           </Panel>
           <Panel title="What is real here?">
             <ul className="plain"><li><b>Real:</b> the drone video, the detections, the zoomed pictures and every alert decision.</li><li><b>Simulated:</b> telemetry, site rules, text scenarios and the training of the policy.</li><li><b>Prepared earlier:</b> the videos were analysed on a laptop. This website runs the memory, rules, search and questions.</li></ul>
