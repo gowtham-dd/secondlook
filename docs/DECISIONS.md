@@ -109,3 +109,54 @@ RL misses less and costs less, but the handwritten rule gives about half the fal
 - Some "first view" pictures showed the wrong place, because the cut was taller than the frame. Detections were not affected.
 
 **Not tested yet:** Gemini and Groq with real keys (only with stand-ins), and the running site on Render.
+
+## Version 1.1, 1 January 2027
+
+**Gowtham's prompts, shortened**
+8. Use these AI settings. Make the pages lighter, search looks packed. Add good animations. Say what is still missing in the idea.
+9. Let another AI judge the idea and the technical holes, and make things clear.
+
+**Independent review.** A separate Claude agent read the code and documents without being told our view, tried the agent, and scored version 1 at about 73 of 100.
+
+| What it found | What we did |
+|---|---|
+| A shadow judged harmless at 12:00 hid a clear intruder at 12:05 | A verdict lasts 2 minutes, and a clear sighting overrules it |
+| Plain sentences were missed: "3 men", "thief", "holding a rifle" | More words, plurals and numbers |
+| "No sign of a person" and "fire extinguisher" raised alerts | Denials are read to the end of the phrase, and such words are left out |
+| "Man" and then "Woman" counted as one person loitering | Descriptions must fit together, and an empty frame ends a visit |
+| A parked truck counted as 3 visits, and number plates were ignored | Parked is one visit, and plates tell trucks apart |
+| "Was there a red truck?" returned the blue one | Colours, times and kinds of alert now count, also without AI |
+| The learned policy was compared with a weak rule | A tuned rule was added, see result 8 |
+| One real alert is wrong | Now said on the website too |
+
+Each of the first six has tests in `backend/tests/test_holes.py`.
+
+**Result 7: can Gemini tell people from objects?** The same 80 pictures as in result 4. Gemini did not know the answers.
+
+| Evidence | Separation (AUC) | Right |
+|---|---|---|
+| Detector, zoomed | 0.86 | |
+| Gemini, asked once | 1.00 | 79 of 80 |
+| Gemini, box marked, middle of 3 answers (in use) | 0.98 | 79 of 80 |
+
+The labels came from Claude, so this is one AI agreeing with another until a person checks them.
+On the videos, Gemini asked once changed its mind between runs: the same roof vent was "a bird" and then "a person walking". So the object is now marked with a box, Gemini is asked three times, and the middle answer counts. That did not improve the 80 pictures, but the videos became steadier: the person in red that was missed twice is now found.
+In the 36 second looks that the agent takes on the three clips, we found one wrong answer by eye: roof equipment called a person. "Ask a human" went from 16 cases to 1, and alerts from 5 to 4.
+
+**Result 8: is RL worth it?** The handwritten rule with its two limits tuned (decide at 7% or less, or 70% or more).
+
+| Policy | Cost | Missed | False alarms | Human asked | Cost in the harder world |
+|---|---|---|---|---|---|
+| Written by hand | 1.10 | 3.9% | 1.6% | 22.0% | 1.93 |
+| By hand, tuned | 1.06 | 2.5% | 3.6% | 22.5% | 1.84 |
+| Learned (RL) | 1.04 | 2.4% | 3.6% | 24.6% | 1.74 |
+
+RL is 2% cheaper here and 5% cheaper in the harder world. The big win comes from looking again at all (6.36 to about 1.1), not from RL. We keep RL as an experiment, because its table can be trained again when the costs or the drone change.
+
+**Problems on the way:** too many AI calls at once hit the limit of the account, so the script now makes at most 40 calls a minute.
+
+**Ideas not built yet**
+- Remember harmless things by place, so a vent that was checked once is not reported again.
+- Learn the real costs from what guards say about alerts.
+- Live video, and a real "fly closer" command to the drone.
+- Pictures of fire and weapons. Today these are found only in text frames.

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { call, clock, useData, watch } from './api'
-import { By } from './parts'
+import { By, Head } from './parts'
 import type { Reply, SourceCard } from './types'
 
 const IDEAS = ['What objects were in the video?', 'Show all truck events', 'What happened at the gate after midnight?', 'Were there any alerts?', 'Did anyone climb the roof?']
@@ -27,18 +27,17 @@ export function Ask({ rest: _ }: { rest: string[] }) {
 
   return (
     <>
-      <h1>Ask about the property</h1>
-      <p className="lead">Answers come only from what was recorded, and show the proof.</p>
+      <Head title="Ask about the property" lead="Answers come only from what was recorded, and show the proof." />
       <div className="chat">
         <div aria-live="polite">
           {turns.length === 0 && <div className="chips">{IDEAS.map((i) => <button key={i} onClick={() => ask(i)}>{i}</button>)}</div>}
           {turns.map((t, i) => (
             <div key={i} className="turn">
               <p className="question">{t.question}</p>
-              {t.error ? <p className="note bad">{t.error}</p> : !t.reply ? <p className="note">Looking through the records...</p> : (
+              {t.error ? <p className="note bad">{t.error}</p> : !t.reply ? <p className="dots" role="status"><i /><i /><i /> Looking through the records</p> : (
                 <div className="reply">
                   <p>{t.reply.answer}</p><By by={t.reply.by} />
-                  {t.reply.records.length > 0 && <ul>{t.reply.records.map((r) => <li key={r.id}><a href={watch(r.site, r.frame)}><b>{clock(r.time)}</b> {r.text}</a></li>)}</ul>}
+                  {t.reply.records.length > 0 && <details open={t.reply.records.length <= 4}><summary>{t.reply.records.length} {t.reply.records.length === 1 ? 'record proves' : 'records prove'} this</summary><ul>{t.reply.records.map((r) => <li key={r.id}><a href={watch(r.site, r.frame)}><b>{clock(r.time)}</b> {r.text}</a></li>)}</ul></details>}
                 </div>
               )}
             </div>

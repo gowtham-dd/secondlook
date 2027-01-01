@@ -43,6 +43,11 @@ def test_show_all_truck_events_without_ai(plain):
     assert [r["text"][:36] for r in found["records"] if r["site"] == "truck_twice"] == ["Blue Ford F150 spotted at garage, 09", "Blue Ford F150 spotted at garage, 12"]
 
 
+def test_what_objects_is_counted_and_never_left_to_the_ai():
+    reply = ask(client(Fake("Gemini", "{}")), "What objects were in the video?")
+    assert reply["by"] == "search" and all(w in reply["answer"] for w in ("people", "cars", "trucks", "smoke or fire"))
+
+
 def test_a_truck_question_gives_only_trucks_and_the_named_one_first(plain):
     texts = [r["text"] for r in ask(plain, "Show all truck events")["records"]]
     assert texts[0].startswith("Blue Ford F150") and all("truck" in t or "F150" in t for t in texts)

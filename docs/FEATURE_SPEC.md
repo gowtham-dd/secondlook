@@ -12,7 +12,7 @@ A docked drone patrols a warehouse every day and records hours of video that nob
 
 ## Three key requirements
 
-**R1. Check before alerting.** When a sighting is unclear and would matter if true, the agent sends the drone closer, then decides.
+**R1. Check before alerting.** When a sighting is unclear and would matter if true, the agent zooms in or sends the drone closer, then decides.
 *Done when:* an unclear person at the gate leads to a closer look, then to an alert or a logged reason for not alerting.
 
 **R2. Remember across the whole video and across visits.** The agent follows people and vehicles over time and recognises likely returns.

@@ -39,7 +39,8 @@ class Library:
     def list(self) -> list[dict]:
         with self.lock:
             alerts = {r["site"]: r["n"] for r in self.store.rows("SELECT site, COUNT(*) AS n FROM alerts GROUP BY site")}
-        return [{"id": s["id"], "kind": s["kind"], "title": s["title"], "about": s["about"], "alerts": alerts.get(s["id"], 0)} for s in self.sources.values()]
+        return [{"id": s["id"], "kind": s["kind"], "title": s["title"], "about": s["about"], "alerts": alerts.get(s["id"], 0),
+                 "image": s["video"] and s["video"].replace("video.mp4", "08.jpg")} for s in self.sources.values()]
 
     def show(self, id: str) -> dict:
         source = self.sources[id]

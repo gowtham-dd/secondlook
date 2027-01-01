@@ -5,6 +5,7 @@ AI describes, summarises and answers. It never decides an alert. Everything stil
 
 import json
 import logging
+import sys
 import threading
 from datetime import date
 from functools import cached_property
@@ -12,6 +13,11 @@ from pathlib import Path
 
 from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+if sys.platform == "win32":  # trust the certificates that Windows trusts, as some laptops check web traffic with their own
+    import truststore
+
+    truststore.inject_into_ssl()
 
 logger = logging.getLogger(__name__)
 HOME = Path(__file__).parents[1]
@@ -59,6 +65,13 @@ class Gemini:
         self.model = settings.gemini_model
         self.client = genai.Client(vertexai=True, credentials=credentials, project=settings.google_cloud_project or project,
                                    location=settings.google_cloud_location, http_options=types.HttpOptions(timeout=30_000))
+        self.credentials = credentials
+
+    def warm_up(self) -> None:
+        """Signs in before the first visitor asks. Costs no AI call."""
+        from google.auth.transport.requests import Request
+
+        self.credentials.refresh(Request())
 
     def ask(self, system: str, prompt: str, schema: type[BaseModel], pictures: list[bytes]) -> str:
         from google.genai import types
@@ -105,6 +118,13 @@ class AI:
                 except Exception as e:  # never log the message: it can hold a path or a key
                     logger.error("%s could not be set up: %s", make.name, type(e).__name__)
         return out
+
+    def warm_up(self) -> None:
+        for service in self.services:
+            try:
+                getattr(service, "warm_up", lambda: None)()
+            except Exception as e:
+                logger.warning("%s is not ready: %s", service.name, type(e).__name__)
 
     def _may_call(self) -> bool:
         with self._lock:

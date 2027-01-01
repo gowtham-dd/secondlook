@@ -108,6 +108,13 @@ def by_hand(s: Situation) -> str:
     return next((a for a in (ZOOM, CLOSER) if a in allowed(s)), ASK_HUMAN)
 
 
+def by_hand_tuned(s: Situation, low: float = 0.07, high: float = 0.70) -> str:
+    """The handwritten rule with its two limits picked by trying them out, as a fair opponent for the learned policy."""
+    if s.belief <= low or s.belief >= high:
+        return DECIDE
+    return next((a for a in (ZOOM, CLOSER) if a in allowed(s)), ASK_HUMAN)
+
+
 class Learned:
     def __init__(self, q: dict[str, dict[str, float]] | None = None):
         self.q = q if q is not None else json.loads(POLICY_FILE.read_text(encoding="utf-8"))

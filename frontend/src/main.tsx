@@ -1,4 +1,5 @@
 import '@fontsource/press-start-2p/latin-400.css'
+import '@fontsource-variable/dm-sans/wght.css'
 import '@fontsource/jetbrains-mono/latin-400.css'
 import '@fontsource/jetbrains-mono/latin-700.css'
 import './style.css'
@@ -32,7 +33,7 @@ function App() {
           {(Object.keys(PAGES) as Page[]).map((p) => <a key={p} href={`#/${p}`} aria-current={p === page ? 'page' : undefined}>{PAGES[p][0]}</a>)}
         </nav>
       </header>
-      <main id="main" tabIndex={-1}><View rest={parts.slice(1)} /></main>
+      <main id="main" tabIndex={-1} key={page}><View key={page} rest={parts.slice(1)} /></main>
       <footer>
         <p>Drone video: <a href="https://mevadata.org" target="_blank" rel="noreferrer">MEVA</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>, shortened and made smaller. Telemetry and site rules are simulated.</p>
       </footer>

@@ -15,7 +15,7 @@ The details of each part. The overall picture is in [HLD.md](HLD.md).
 | `store.py` | Tables and frame search |
 | `analyst.py`, `ai.py` | Answers, summaries and captions. AI services and their limits |
 | `library.py`, `api.py` | Loads all recordings. Web server and security |
-| `video/` | Fetch, detect, track and build. Runs on a laptop only |
+| `video/` | Fetch, detect, track, build and ask for a second opinion. Runs on a laptop only |
 
 The website is in `frontend/src`, with one file for each page.
 
@@ -44,9 +44,13 @@ sequenceDiagram
     R->>M: one alert for each rule and place, updated while it goes on
 ```
 
-**In video** the agent first watches an unclear person for 3 seconds, so movement can count as evidence. Text frames are minutes apart, so there it looks at once.
+**In video** the agent first watches an unclear person for 3 seconds, so movement can count as evidence. Text frames are minutes apart, so there it looks at once. Nothing from video is reported without one zoom, even if the first view looks clear, because a zoom costs almost nothing.
 
 **One alert for one incident:** the same rule at the same place within 10 minutes updates the open alert, and keeps the largest number of people seen. A critical danger that was checked and turned out harmless never silences a later one.
+
+**A verdict does not last:** it holds for 2 minutes. After that an unclear sighting is checked again, and in text frames a clear sighting overrules an earlier "harmless" at once. A shadow at 12:00 can never hide a person at 12:05.
+
+**Same or someone else (text frames):** "Person" can be "Man in dark clothing", but "Man" is never "Woman". A frame without the person ends the visit. A parked truck stays one visit, and two number plates are two trucks.
 
 ## How sure the agent is
 Each look gives a score, where 0.5 says nothing. Scores are added as log odds to a starting value of 30% (*assumed*).
@@ -99,6 +103,7 @@ The strength of a zoom in the simulator was set from the 80 judged finds. The co
 3. **Measure the movement** of the drone with optical flow, so places on the ground stay in place.
 4. **Track** by distance, not by overlap: small people do not overlap from one second to the next.
 5. **Zoom** on unclear people in restricted areas: a new detection on a cut from the 4K original, 10 times taller than the person. Cuts of 4 and 6 times were worse at telling people from objects.
+6. **Second opinion:** Gemini says what is in the zoomed picture. It is asked three times and the middle answer counts. This is one more piece of evidence. The agent adds it up and the fixed rules decide. Without Gemini, the detector's own zoom is used.
 
 ## API
 
