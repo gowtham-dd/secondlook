@@ -14,6 +14,7 @@ The details of each part. The overall picture is in [HLD.md](HLD.md).
 | `reading.py` | Reads objects from a text frame |
 | `store.py` | Tables and frame search |
 | `analyst.py`, `ai.py` | Answers, summaries and captions. AI services and their limits |
+| `live.py` | Runs a patrol or recording frame by frame and sends each decision at once |
 | `library.py`, `api.py` | Loads all recordings. Web server and security |
 | `video/` | Fetch, detect, track, build and ask for a second opinion. Runs on a laptop only |
 
@@ -24,6 +25,7 @@ The website is in `frontend/src`, with one file for each page.
 | `Home.tsx` | The story. Scrolling sets a number from 0 to 6, and that number drives the camera |
 | `world.ts` | The 3D site, built from simple shapes in code with three.js. `STOPS` lists where the camera, drone and sky are at each of the 7 stops |
 | `useWorld.tsx` | Loads the 3D code only on pages that need it, and reports when the browser cannot show it |
+| `Live.tsx` | Follows the live stream. In the patrol, the 3D drone flies to the place of each frame |
 | `Dashboard.tsx` | Key numbers, 3D map, charts |
 | `icons.tsx` | Pixel pictures drawn from small letter maps |
 
@@ -124,6 +126,7 @@ The strength of a zoom in the simulator was set from the 80 judged finds. The co
 | `POST /api/ask` | An answer with the records that prove it |
 | `POST /api/try` | Runs up to 12 frames of the visitor, and keeps nothing |
 | `GET /api/overview` | All numbers of the dashboard, counted once from the recordings |
+| `GET /api/live/{id}` | A stream of decisions, at most 30 viewers at once |
 | `GET /api/results`, `/api/health` | Experiment results. Which AI services are set up |
 
 **How a question is answered:** search the records, give only those to the AI, and accept the answer only if it names records that were really given. Otherwise the reply is "I have no record of that".

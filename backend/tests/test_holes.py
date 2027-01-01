@@ -106,3 +106,71 @@ def test_the_second_opinion_is_the_middle_of_three_answers():
             return Opinion(what="a roof vent", person=next(self.said)), "Gemini"
 
     assert ask(Changing(), [b""], Pace(0))[0].person == 10
+
+
+@pytest.mark.parametrize("text, kind", [("A persn near the fence", "person"), ("Blue truc at the gate", "truck"), ("Water leaking from a tank", "hazard"), ("Sparks from the transformer", "hazard"), ("A vehicle stops", "car")])
+def test_typing_mistakes_and_leaks_are_understood(text, kind):
+    assert kind in {s.type for s in read(text)}
+
+
+@pytest.mark.parametrize("text", ["Struck by lightning", "Flood lights are on, all quiet", "A strange noise"])
+def test_similar_words_are_not_mistaken(text):
+    assert read(text) == []
+
+
+def test_text_that_was_not_understood_goes_to_a_human():
+    store = run(("02:00", "fence", "Ek aadmi fence ke paas"))
+    assert alerts(store) == ["Something unusual at fence, please read the note, 02:00."] and store.rows("SELECT status FROM alerts")[0]["status"] == "needs a human"
+    assert log(store) == ['Not understood at fence, 02:00: "Ek aadmi fence ke paas"']
+
+
+@pytest.mark.parametrize("text", ["Empty gate", "All quiet", "A dog runs past", "No person here", "Fire extinguisher on the wall"])
+def test_quiet_frames_bother_nobody(text):
+    assert alerts(run(("02:00", "fence", text))) == []
+
+
+def test_someone_back_at_the_gate_after_an_unwatched_gap_goes_to_a_human():
+    gap = ("23:10", "main_gate", "A man in black at the gate"), ("23:40", "main_gate", "A man in black at the gate")
+    assert alerts(run(*gap)) == ["Please check: possible person loitering at main gate, 23:40."]
+    assert alerts(run(*gap, ("23:42", "main_gate", "A man in black at the gate"))) == ["Person loitering at main gate, 23:42."]
+    assert alerts(run(gap[0], ("23:20", "main_gate", "Empty gate"), gap[1])) == []
+    assert alerts(run(gap[0], ("23:40", "main_gate", "A woman in red at the gate"))) == []
+
+
+def test_the_same_person_at_the_fence_is_one_alert_but_a_return_is_a_new_one():
+    times = ["01:00", "01:15", "01:30", "02:00", "02:15"]
+    assert len(alerts(run(*[(t, "fence", "A person at the fence") for t in times]))) == 1
+    assert len(alerts(run(("01:00", "fence", "A person"), ("01:20", "fence", "Empty fence"), ("01:40", "fence", "A person")))) == 2
+
+
+def test_a_guard_is_logged_but_others_and_weapons_still_alert():
+    assert alerts(run(("02:00", "fence", "Security guard walking along the fence"))) == []
+    assert "Looks like security" in log(run(("02:00", "fence", "Security guard walking along the fence")))[0]
+    assert len(alerts(run(("02:00", "fence", "Security guard and a man at the fence")))) == 1
+    assert alerts(run(("02:00", "fence", "Guard with a knife"))) == ["Possible weapon at fence, 02:00."]
+    assert alerts(run(("02:00", "fence", "Guard on the ground"), ("02:01", "fence", "Guard on the ground"))) == ["Person on the ground at fence, 02:01."]
+
+
+@pytest.mark.parametrize("text, name", [("A man in black at the gate", "Man in black"), ("A man in a blue jacket waits", "Man in blue jacket"), ("Woman in red walks", "Woman in red")])
+def test_clothes_are_read_cleanly(text, name):
+    assert read(text)[0].name == name
+
+
+@pytest.mark.parametrize("question, expected", [("Which car came twice?", "F150"), ("Who entered the garage?", "F150"), ("Was there a false alarm at the fence?", "harmless, no alert")])
+def test_owners_words_find_the_right_records(library, question, expected):
+    assert expected in answer(library.store, library.ai, question)["answer"]
+
+
+@pytest.mark.parametrize("text, plain", [("It came twice (E1, E2).", "It came twice."), ("Twice (likely the same, E1, E2).", "Twice (likely the same)."), ("A Blue Ford F150 came at 09:10.", "A Blue Ford F150 came at 09:10.")])
+def test_record_ids_never_reach_the_owner(text, plain):
+    from secondlook.analyst import _plain
+    assert _plain(text) == plain
+
+
+def test_the_live_patrol_decides_step_by_step():
+    from secondlook.live import steps
+    said = list(steps("patrol"))
+    assert [a["text"] for a in said[-1]["alerts"]] == ["Blue Ford F150 after hours at garage, 22:20.", "Person loitering at main gate, 00:01.", "Smoke or fire at storage, 00:09.",
+                                                       "Please check: possible person in restricted area at fence, 00:20."]
+    assert said[7]["alerts"] == said[6]["alerts"] and len(said[8]["alerts"]) == 2  # nothing is told before it happens
+    assert sum(len(s["looks"]) for s in said) >= 6

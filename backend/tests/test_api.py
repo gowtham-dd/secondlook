@@ -165,3 +165,11 @@ def test_the_dashboard_numbers_match_the_recordings(plain):
     assert d["frames"] == sum(len(s["frames"]) for s in sources) == sum(len(r["series"]) for r in d["recordings"])
     assert len(d["alerts"]) == sum(len(s["alerts"]) for s in sources)
     assert sum(d["cases"].values()) == sum(look["step"] == 1 for s in sources for look in s["looks"])
+
+
+def test_visitors_together_have_a_limit_that_a_faked_address_cannot_avoid(monkeypatch):
+    from secondlook import api
+    monkeypatch.setitem(api.ALL_VISITORS, "/api/try", 3)
+    site = TestClient(api.create_app(AI(services=[])))
+    body = {"frames": [{"time": "12:00", "zone": "garage", "description": "Blue truck"}]}
+    assert [site.post("/api/try", json=body, headers={"X-Forwarded-For": f"1.1.1.{i}"}).status_code for i in range(4)] == [200, 200, 200, 429]

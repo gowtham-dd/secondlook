@@ -10,10 +10,10 @@ CREATE INDEX IF NOT EXISTS frames_time ON frames (site, time);
 CREATE TABLE IF NOT EXISTS detections (site TEXT, frame TEXT, entity INTEGER, type TEXT, name TEXT, zone TEXT, score REAL, height_px REAL, belief REAL, box TEXT);
 CREATE INDEX IF NOT EXISTS detections_type ON detections (site, type);
 CREATE TABLE IF NOT EXISTS entities (id INTEGER PRIMARY KEY, site TEXT, type TEXT, name TEXT, first_seen TEXT, last_seen TEXT);
-CREATE TABLE IF NOT EXISTS visits (id INTEGER PRIMARY KEY, entity INTEGER, zone TEXT, entered TEXT, last_seen TEXT, lying_since TEXT, belief REAL, settled TEXT, left INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS visits (id INTEGER PRIMARY KEY, entity INTEGER, zone TEXT, entered TEXT, last_seen TEXT, lying_since TEXT, belief REAL, settled TEXT, since TEXT, left INTEGER DEFAULT 0);
 CREATE INDEX IF NOT EXISTS visits_entity ON visits (entity);
 CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, site TEXT, time TEXT, zone TEXT, entity INTEGER, text TEXT, frame TEXT);
-CREATE TABLE IF NOT EXISTS alerts (id INTEGER PRIMARY KEY, site TEXT, time TEXT, zone TEXT, rule TEXT, level TEXT, status TEXT, text TEXT, advice TEXT, frame TEXT, last_time TEXT, most INTEGER);
+CREATE TABLE IF NOT EXISTS alerts (id INTEGER PRIMARY KEY, site TEXT, time TEXT, zone TEXT, rule TEXT, level TEXT, status TEXT, text TEXT, advice TEXT, frame TEXT, last_time TEXT, most INTEGER, visit INTEGER);
 CREATE INDEX IF NOT EXISTS alerts_place ON alerts (site, rule, zone);
 CREATE TABLE IF NOT EXISTS looks (id INTEGER PRIMARY KEY, site TEXT, frame TEXT, step INTEGER, action TEXT, reason TEXT, before REAL, after REAL, seen TEXT, seconds INTEGER, zone TEXT, image_before TEXT, image_after TEXT);
 """

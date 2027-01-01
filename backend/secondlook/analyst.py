@@ -9,13 +9,15 @@ from .store import Store
 
 NOTHING = "I have no record of that."
 TYPES = {"truck": "truck|trucks|lorry|f150|f-150|pickup", "van": "van|vans|bus", "car": "car|cars", "person": "person|people|who|anyone|someone|somebody|man|woman|child|children|men|women|intruder",
-         "fire": "fire|smoke", "motorcycle": "motorcycle|motorbike"}
+         "fire": "fire|smoke", "hazard": "leak|flood|flooding|spill|sparks", "motorcycle": "motorcycle|motorbike"}
 TOPICS = {"weapon|gun|knife|rifle": "weapon", "loiter|waiting|hanging around": "loitering", "break.?in|broke|burglar": "break-in", "crowd|group": "group|crowd",
           "restricted|trespass": "restricted", "on the ground|collapsed|injured": "on the ground"}
+CHECKED = r"\b(false alarms?|harmless|second looks?|looked (again|twice)|checked|shadows?|mistakes?)\b"
 TIME = r"(midnight|noon|\d{1,2}(?::\d{2})?\s*(?:am|pm)?)"
 ANSWER = """You are the analyst of a security drone. Answer the owner's question in one to three short, plain sentences, using only the records.
-Each record has an id. In "used", list the ids that prove your answer. If the records do not answer the question, set found to false.
-Name single objects first, such as "Blue Ford F150", then counts. Never guess who a person is. Say "likely the same" about returning people or vehicles. Times are written as in the records."""
+Each record has an id. In "used", list the ids that prove your answer, and never write ids in the answer itself. If the records do not answer the question, set found to false.
+Name single objects first, such as "Blue Ford F150", then counts. Never guess who a person is. Say "likely the same" about returning people or vehicles. Times are written as in the records.
+Owners often say "car" for any vehicle, or "who" when a vehicle came: answer with what the records show, and say so, for example "No car, but a Blue Ford F150 came twice"."""
 SUMMARY = """You are the analyst of a security drone. Write one plain sentence of at most 35 words that tells the property owner what happened, the most important thing first.
 Use only the records. Say what was checked and found harmless only if nothing more important happened."""
 CAPTION = """You look at one picture from a security drone, high above a property. Describe what can be seen in one or two plain sentences: people, vehicles, where they are and what they do.
@@ -28,6 +30,19 @@ def records(store: Store, site: str | None) -> list[dict]:
     out += [{"id": f"E{r['id']}", "kind": "log", **r} for r in store.rows(f"SELECT events.id, events.site, time, zone, entity, type AS object, text, frame FROM events LEFT JOIN entities ON entities.id = entity {where.replace('site', 'events.site')} ORDER BY time", *values)]
     for r in out:
         r["id"] = ("A" if r["kind"] == "alert" else "E") + str(r["id"]).lstrip("AE")
+    return out
+
+
+def checks(store: Store, site: str | None) -> list[dict]:
+    """How each second look ended. Harmless ones give no alert, so this is where they can be found."""
+    where, values = ("WHERE looks.site = ?", (site,)) if site else ("", ())
+    rows, out = store.rows(f"SELECT looks.*, frames.time FROM looks JOIN frames ON frames.site = looks.site AND frames.id = looks.frame {where} ORDER BY looks.id", *values), []
+    for i, r in enumerate(rows):
+        if i + 1 == len(rows) or rows[i + 1]["step"] == 1:
+            saw = next((x["seen"] for x in reversed(rows[:i + 1][-r["step"]:]) if x["seen"]), None)
+            end = "a human was asked" if r["action"] == "ask_human" else "real" if r["after"] >= 0.6 else "harmless, no alert"
+            out.append({"id": f"C{r['id']}", "kind": "check", "site": r["site"], "time": r["time"], "zone": r["zone"], "frame": r["frame"],
+                        "text": f"Looked again at {label(r['zone'])}, {r['time'][11:16]}: {end}.{f' Seen: {saw}.' if saw else ''}"})
     return out
 
 
@@ -58,8 +73,8 @@ def _hours(words: str) -> tuple[str, str] | None:
 def objects(store: Store, site: str | None) -> dict:
     """What was seen at all, with the most in one frame."""
     where, values = ("AND site = ?", (site,)) if site else ("", ())
-    rows = store.rows(f"SELECT type, MAX(n) AS n FROM (SELECT type, COUNT(*) AS n FROM detections WHERE belief >= 0.6 AND type != 'crowd' {where} GROUP BY site, frame, type) GROUP BY type ORDER BY n DESC", *values)
-    names = {"person": "people", "fire": "smoke or fire", "weapon": "weapons", "break_in": "break-ins"}
+    rows = store.rows(f"SELECT type, MAX(n) AS n FROM (SELECT type, COUNT(*) AS n FROM detections WHERE belief >= 0.6 AND type NOT IN ('crowd', 'unread') {where} GROUP BY site, frame, type) GROUP BY type ORDER BY n DESC", *values)
+    names = {"person": "people", "fire": "smoke or fire", "weapon": "weapons", "hazard": "leaks or sparks", "break_in": "break-ins"}
     if not rows:
         return {"answer": NOTHING, "records": [], "by": "search"}
     seen = [names.get(r["type"], r["type"] + "s") + (f" (up to {r['n']} at once)" if r["n"] > 1 else "") for r in rows]
@@ -73,27 +88,43 @@ def relevant(store: Store, question: str, site: str | None) -> tuple[list[dict],
     types = [t for t, pattern in TYPES.items() if re.search(rf"\b({pattern})\b", words)]
     if re.search(r"\b(vehicles?|traffic)\b", words):
         types += ["truck", "van", "car", "motorcycle"]
+    if "car" in types and re.search(r"\b(twice|again|back|returned|repeat\w*|visits?|often)\b", words):
+        types = ["truck", "van", "car", "motorcycle"]
+    checked = bool(re.search(CHECKED, words))
+    if checked:
+        found = checks(store, site)
+        if re.search(r"\b(false|harmless|shadows?|mistakes?)\b", words):
+            found = [r for r in found if "harmless" in r["text"]]
     zones = [z for z in {r["zone"] for r in found} if label(z) in words or label(z).split()[-1] in words.split()]
     alerts_only = bool(re.search(r"\b(alerts?|alarms?|dangers?|dangerous|wrong|emergency|emergencies)\b", words))
     topics = [topic for asked, topic in TOPICS.items() if re.search(rf"\b({asked})", words)]
     colours = re.findall(rf"\b({COLOURS})\b", words)
-    if types:
+    everything = found
+    if types and not checked:
         frames = {(r["site"], r["frame"], r["zone"]) for t in types for r in store.rows("SELECT site, frame, zone FROM detections WHERE type = ?", t)}
         pattern = "|".join(TYPES[t] for t in types if t in TYPES)
         found = [r for r in found if (r["site"], r["frame"], r["zone"]) in frames and (r["kind"] == "alert" or re.search(rf"\b({pattern})\b", r["text"].lower().split(" at ")[0]))]  # a car park is not a car
         found.sort(key=lambda r: r.get("entity") is None and r["kind"] == "log")  # one named object says more than a count
     if zones:
         found = [r for r in found if r["zone"] in zones]
+        if not found and re.search(r"\bwho\b", words):  # nobody was seen, but a vehicle may have come
+            found = [r for r in everything if r["zone"] in zones and r.get("object") in ("truck", "van", "car", "motorcycle")]
     if topics:
         found = [r for r in found if re.search("|".join(topics), r["text"].lower())]
     if colours:
         found = [r for r in found if all(re.search(rf"\b{c}\b", r["text"].lower()) for c in colours)]
-    if alerts_only:
+    if alerts_only and not checked:
         found = [r for r in found if r["kind"] == "alert"]
     if hours := _hours(words):
         start, end = hours
         found = [r for r in found if (start <= r["time"][11:16] < end if start < end else r["time"][11:16] >= start or r["time"][11:16] < end)]
-    return found, bool(types or zones or alerts_only or topics or colours or hours)
+    return found, bool(types or zones or checked or alerts_only or topics or colours or hours)
+
+
+def _plain(text: str) -> str:
+    """Ids are for us, not for the owner: "came twice (E1, E2)" becomes "came twice"."""
+    text = re.sub(r"(,|\band\b)?\s*\b[AEC]\d+\b", "", text)
+    return re.sub(r"\s+([.,)])", r"\1", re.sub(r"\s*\([\s,;]*\)", "", text)).strip()
 
 
 def answer(store: Store, ai: AI, question: str, site: str | None = None, history: list[dict] = ()) -> dict:
@@ -102,6 +133,8 @@ def answer(store: Store, ai: AI, question: str, site: str | None = None, history
     if not named and re.search(r"\b(what|which|list|show)\b.*\bobjects?\b", question.lower()):
         return objects(store, site)  # counting is exact in the index, and an AI can leave things out
     about = records(store, site) if history or not named else found  # a follow-up can point to an earlier answer
+    if re.search(CHECKED, question.lower()):
+        about = found
     about = about[:80]
     if about:
         facts = [{k: r[k] for k in ("id", "kind", "time", "zone", "object", "text", "status", "advice") if r.get(k)} for r in about]
@@ -112,7 +145,7 @@ def answer(store: Store, ai: AI, question: str, site: str | None = None, history
             if text.found and used:
                 if found and re.match(r"\W*(show|list|give)\b.*\b(all|every)\b", question.lower()):
                     used = found[:30]  # "show all" means all, whatever the AI picked
-                return {"answer": text.answer, "records": used, "by": by}
+                return {"answer": _plain(text.answer), "records": used, "by": by}
             return {"answer": NOTHING, "records": [], "by": by}
     if not named and re.search(r"\b(objects?|things?|what (was|were|is|can|did))\b", question.lower()):
         return objects(store, site)
