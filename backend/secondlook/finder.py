@@ -4,14 +4,19 @@ import re
 from difflib import get_close_matches
 
 from .analyst import TIME, TYPES, hours
+from .reading import COLOURS
 from .store import Store
 
 SKIP = set("""a an the of in on at near by and or any all every some me show find search look for give list where when was were is are there what who which did do does happened seen anything
-everything something video videos recording recordings frame frames moment moments picture pictures with from to between after before since until around this that it i my our we please
+everything something event events record records log logs entry entries list detail details video videos recording recordings frame frames moment moments picture pictures with from to between after before since until around this that it i my our we please
 time times over during night morning afternoon evening o'clock am pm noon midnight drone site property see saw we've up""".split())
 PARTS_OF_THE_DAY = {"night": ("22:00", "06:00"), "morning": ("06:00", "12:00"), "afternoon": ("12:00", "18:00"), "evening": ("18:00", "22:00")}
 ALSO = {**TYPES, "vehicle": "vehicle|vehicles|car|truck|van|motorcycle", "fire": "fire|smoke|flames|burning", "alert": "alert|alerts|alarm|alarms|warning", "gate": "gate|gates", "crowd": "crowd|crowds|group|groups",
         "checked": "checked|unclear|uncertain|zoomed|second look", "harmless": "harmless|mistake|mistakes"}
+
+# Only these are worth repairing. A word that is not here is taken as written, so "white" never becomes "while"
+WORTH_REPAIRING = sorted({w for p in ALSO.values() for w in p.split("|") if len(w) > 3 and " " not in w} | {c for c in COLOURS.split("|") if len(c) > 3}
+                         | set("garage fence storage entrance driveway roof grounds midnight loitering restricted".split()))
 
 
 def index(store: Store, titles: dict[str, str]) -> dict[tuple, str]:
@@ -38,8 +43,8 @@ def understand(text: str, known: set[str]) -> tuple[list[str], tuple[str, str] |
     for word in re.findall(r"[a-z0-9][a-z0-9-]*", low):
         if word in SKIP or word in words:
             continue
-        if not any(k.startswith(word) for k in known) and not any(re.fullmatch(p, word) for p in ALSO.values()):
-            word = next(iter(get_close_matches(word, [k for k in known if len(k) > 3], 1, 0.75)), word)
+        if word not in WORTH_REPAIRING and not any(k.startswith(word) for k in known) and not any(re.fullmatch(p, word) for p in ALSO.values()):
+            word = next(iter(get_close_matches(word, WORTH_REPAIRING, 1, 0.75)), word)
         words.append(word)
     return words, when
 

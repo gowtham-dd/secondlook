@@ -4,7 +4,7 @@ import {
   MeshBasicMaterial, MeshLambertMaterial, PCFShadowMap, PerspectiveCamera, PointLight, RingGeometry, Scene, Vector3, WebGLRenderer,
 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { COLOURS, MAPS } from './icons'
+import { COLOURS, MARK } from './icons'
 
 type V3 = [number, number, number]
 /** One stop of the flight: where the camera and the drone are, what colour the sky has, and on which side the words stand. */
@@ -182,8 +182,8 @@ function furnish(g: Group) {
   block(g, YELLOW, -9, -3.34, 6.1, 6.1, 0.2, 7.75)
   for (const x of [-11, -7]) block(g, BROWN, x, -3.9, 0.25, 4, 0.25, 7.4)
   const pixels = new Map<string, V3[]>()
-  MAPS.drone.forEach((row, y) => [...row].forEach((c, x) => c !== '.' && pixels.set(c, [...(pixels.get(c) ?? []), [-11.1 + x * 0.42, 12.7 - y * 0.42, -3]])))
-  for (const [c, all] of pixels) many(g, box, c === 'k' ? '#fffaf0' : COLOURS[c], all.map((at) => ({ at, size: [0.4, 0.4, 0.2] as V3 })))
+  MARK.forEach((row, y) => [...row].forEach((c, x) => c !== '.' && pixels.set(c, [...(pixels.get(c) ?? []), [-11.3 + x * 0.27, 12.3 - y * 0.27, -3]])))
+  for (const [c, all] of pixels) many(g, box, c === 'k' ? '#0d1730' : COLOURS[c], all.map((at) => ({ at, size: [0.27, 0.27, 0.2] as V3 })))
   // Dish and aerial on the roof
   add(g, new ConeGeometry(1, 0.6, 14, 1), '#fffdf8', [0.6, 8.9, -12.6], [1, 1, 1], [-2.2, 0, 0.4])
   block(g, STONE, 0.6, -12.6, 0.2, 1.2, 0.2, 7.5)

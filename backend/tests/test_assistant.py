@@ -153,6 +153,24 @@ def test_the_search_bar_understands_plain_words(plain, text, sources):
     assert {f["source"] for f in plain.get("/api/search", params={"text": text}).json()["frames"]} == sources
 
 
+@pytest.mark.parametrize("text, words", [("Show all truck events", ["truck"]), ("white van", ["white", "van"]), ("vehicle events", ["vehicle"]), ("truk", ["truck"])])
+def test_only_important_words_are_repaired(plain, text, words):
+    found = plain.get("/api/search", params={"text": text}).json()
+    assert found["words"] == words
+    if words == ["truck"]:
+        assert "truck_twice" in {f["source"] for f in found["frames"]}
+
+
+def test_a_known_wrong_alert_is_marked_for_the_assistant():
+    ai = Scripted({"code": "[a['place'] for a in alerts() if 'known_error' in a]"}, {"answer": "ok", "done": True})
+    assert json.loads(say(client(ai), "x")["programs"][0]["result"])["result"] == ["roof"]
+
+
+def test_a_tie_between_two_actions_is_explained(plain):
+    reasons = [x["reason"] for x in plain.get("/api/sources/low_battery").json()["looks"]]
+    assert "about equal" in reasons[0]
+
+
 def test_the_search_bar_says_when_nothing_fits_completely(plain):
     found = plain.get("/api/search", params={"text": "blue truck on the roof"}).json()
     assert found["near"] and found["total"]

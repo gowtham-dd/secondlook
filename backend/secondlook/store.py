@@ -10,6 +10,7 @@ CREATE INDEX IF NOT EXISTS frames_time ON frames (site, time);
 CREATE TABLE IF NOT EXISTS detections (site TEXT, frame TEXT, entity INTEGER, type TEXT, name TEXT, zone TEXT, score REAL, height_px REAL, belief REAL, box TEXT);
 CREATE INDEX IF NOT EXISTS detections_type ON detections (site, type);
 CREATE TABLE IF NOT EXISTS entities (id INTEGER PRIMARY KEY, site TEXT, type TEXT, name TEXT, first_seen TEXT, last_seen TEXT);
+CREATE INDEX IF NOT EXISTS entities_name ON entities (site, type, name);
 CREATE TABLE IF NOT EXISTS visits (id INTEGER PRIMARY KEY, entity INTEGER, zone TEXT, entered TEXT, last_seen TEXT, lying_since TEXT, belief REAL, settled TEXT, since TEXT, left INTEGER DEFAULT 0);
 CREATE INDEX IF NOT EXISTS visits_entity ON visits (entity);
 CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, site TEXT, time TEXT, zone TEXT, entity INTEGER, text TEXT, frame TEXT);

@@ -6,8 +6,7 @@ button, .actions a, .go { padding: 9px 18px 12px; } .actions { gap: 22px; } .chi
 button:enabled:hover, .actions a:hover, .go:hover { transform: translateY(-2px); box-shadow: var(--notch), inset 0 3px 0 0 #fff, inset 0 -5px 0 0 #3c1c1126, 0 10px 0 -2px #3c1c1130; }
 button:enabled:active, .actions a:active { transform: translateY(2px); box-shadow: var(--notch), inset 0 5px 0 0 #3c1c1133; }
 input, select { box-shadow: var(--notch), var(--low); background: #fff; margin-top: 8px; } input[type='range'], input[type='checkbox'] { box-shadow: none; margin: 0; } input::placeholder { color: #857765; }
-.link, .link:enabled:hover, .stops button { box-shadow: none; padding: 4px 0; } .more, .link:hover { text-decoration-thickness: 2px; } .main, .actions a.main { background: var(--yellow); }
-.top nav { gap: 10px; } .top nav a { border: 0; border-radius: 0; padding: 7px 13px 9px; } .top nav a:hover { box-shadow: inset 0 -4px 0 0 var(--yellow); background: none; } .top nav a[aria-current] { box-shadow: var(--notch), inset 0 3px 0 0 #ffffff90, inset 0 -4px 0 0 #3c1c1126; }
+.link, .link:enabled:hover { box-shadow: none; padding: 4px 0; } .more, .link:hover { text-decoration-thickness: 2px; } .main, .actions a.main { background: var(--yellow); }
 
 .bar { display: flex; flex-wrap: nowrap; align-items: center; gap: 14px; background: var(--yellow); border-bottom: 4px solid var(--brown); box-shadow: inset 0 4px 0 0 #ffffff80, inset 0 -5px 0 0 #3c1c111f; } .bar > * { position: relative; }
 .card > .bar, .slab > .bar, .panel > .bar { justify-content: start; padding: 13px 18px 15px; margin: -26px -26px 4px; } .slab > .bar { margin: -30px -30px 2px; } .panel > .bar { margin: -28px -28px 4px; }

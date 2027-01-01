@@ -209,6 +209,8 @@ class Agent:
         text = f"{what}: {s.belief:.0%} sure it is real, {s.height_px:.0f} px tall."
         if isinstance(self.policy, Learned) and (values := self.policy.values(s)):
             text += " Expected cost: " + ", ".join(f"{a.replace('_', ' ')} {abs(v):.1f}" for a, v in sorted(values.items(), key=lambda p: -p[1])) + "."
+            if self.policy.tied(s):
+                text += " The best two are about equal, so the one that takes the drone no time is used."
         if stopped:
             text += " Blocked: " + "; ".join(f"{a.replace('_', ' ')} ({why})" for a, why in stopped.items()) + "."
         return text

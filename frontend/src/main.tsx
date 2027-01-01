@@ -12,6 +12,7 @@ import { createRoot } from 'react-dom/client'
 import { Chat } from './Chat'
 import { Dashboard } from './Dashboard'
 import { Home } from './Home'
+import { Logo } from './icons'
 import { Live } from './Live'
 import { Search } from './Search'
 import { TryIt } from './TryIt'
@@ -36,7 +37,7 @@ function App() {
     <>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }}>Skip to content</a>
       <header className="top">
-        <a className="brand" href="#/home"><img src="/icon.svg" alt="" width="34" height="34" />SecondLook</a>
+        <a className="brand" href="#/home"><Logo /></a>
         <nav aria-label="Pages">
           {(Object.keys(PAGES) as Page[]).map((p) => <a key={p} href={`#/${p}`} aria-current={p === page ? 'page' : undefined}>{PAGES[p][0]}</a>)}
         </nav>
@@ -44,10 +45,10 @@ function App() {
       <main id="main" className={page === 'home' || page === 'dashboard' || page === 'live' ? 'full' : ''} tabIndex={-1} key={page}><View key={page === 'watch' ? page : visit} rest={parts.slice(1)} /></main>
       <footer>
         <div className="ridge" aria-hidden="true" />
-        <p className="brand"><img src="/icon.svg" alt="" width="30" height="30" />SecondLook</p>
+        <p className="brand"><Logo size={15} /></p>
         <p>Drone video: <a href="https://mevadata.org" target="_blank" rel="noreferrer">MEVA</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>, shortened and made smaller. Telemetry and site rules are simulated.</p>
       </footer>
-      <Chat />
+      <Chat page={page} />
     </>
   )
 }

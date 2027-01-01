@@ -4,7 +4,7 @@
   --pixel: 'Press Start 2P', monospace; --mono: 'JetBrains Mono', monospace; --ease: cubic-bezier(.2, .8, .2, 1);
 }
 * { box-sizing: border-box; }
-html { scroll-padding-top: 90px; }
+html { scroll-padding-top: 100px; }
 body { margin: 0; color: var(--ink); background: var(--page) radial-gradient(#3c1c1114 1.5px, transparent 1.6px) 0 0 / 22px 22px; overflow-x: clip; font: 16px/1.6 'DM Sans Variable', system-ui, sans-serif; }
 h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
@@ -24,16 +24,15 @@ main:focus { outline: none; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 8px; top: 8px; z-index: 9; background: #fff; padding: 8px; }
 
-.top { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px; padding: 12px max(24px, calc((100vw - 1180px) / 2)); background: var(--paper); border-bottom: var(--edge); }
-.brand { display: flex; align-items: center; gap: 12px; font: 400 14px var(--pixel); color: var(--brown); text-decoration: none; }
-.brand:hover img { animation: hover 1s ease-in-out infinite; }
-.top nav { display: flex; flex-wrap: wrap; gap: 4px; }
-.top nav a { padding: 7px 13px; color: var(--ink); font-weight: 600; text-decoration: none; border-radius: var(--round); border: 3px solid transparent; transition: background .2s, color .2s; }
-.top nav a:hover { color: var(--ink); background: var(--tint); }
-.top nav a[aria-current] { background: var(--yellow); border-color: var(--brown); color: var(--brown); }
+/* One floating bar on every page. The page starts behind it, so the sky reaches the top */
+.top { position: sticky; top: 16px; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 24px; width: min(1180px, 100% - 48px); height: 60px; margin: 16px auto -76px; padding: 0 12px 0 18px; background: var(--paper); box-shadow: var(--notch), var(--glow), 0 12px 0 -4px #3c1c1126; }
+.brand { text-decoration: none; } .logo { display: inline-flex; align-items: center; gap: .8em; font-family: var(--pixel); line-height: 1; color: var(--brown); white-space: nowrap; } .logo > span { display: inline-flex; align-items: center; } .logo b { display: inline-flex; align-items: center; gap: 1px; font-weight: 400; color: var(--orange); } .logo svg { display: block; flex: none; }
+.brand:hover .logo > svg { animation: hover 1s ease-in-out infinite; } .logo b svg { animation: blink-eye 6s 2s infinite; } .logo b svg + svg { animation-delay: 2.25s; } @keyframes blink-eye { 0%, 3%, 100% { transform: none; } 1.5% { transform: scaleY(.15); } }
+.top nav { display: flex; gap: 2px; height: 100%; } .top nav a { position: relative; display: grid; place-items: center; padding: 0 15px; color: var(--ink); font-weight: 600; text-decoration: none; transition: color .2s; } .top nav a::after { content: ''; position: absolute; left: 13px; right: 13px; bottom: 11px; height: 4px; background: var(--brown); scale: 0 1; transition: scale .25s var(--ease); }
+.top nav a:hover::after { scale: 1; } .top nav a[aria-current] { color: var(--brown); font-weight: 800; } .top nav a[aria-current]::after { scale: 1; background: var(--yellow); box-shadow: 0 0 0 2px var(--brown); }
 main { max-width: 1228px; margin: 0 auto; padding: 0 24px 110px; display: grid; gap: 40px; grid-template-columns: minmax(0, 1fr); }
 footer { background: var(--paper); border-top: var(--edge); padding: 24px; text-align: center; font-size: 14px; color: var(--soft); }
-.head { position: relative; overflow: hidden; display: flex; justify-content: space-between; align-items: center; gap: 32px; margin: 0 calc(50% - 50vw) 8px; padding: 64px max(24px, calc((100vw - 1180px) / 2)) 72px; background: linear-gradient(#62b6e0, #b9e3f2); border-bottom: var(--edge); }
+.head { position: relative; overflow: hidden; display: flex; justify-content: space-between; align-items: center; gap: 32px; margin: 0 calc(50% - 50vw) 8px; padding: 140px max(24px, calc((100vw - 1180px) / 2)) 76px; background: linear-gradient(#62b6e0, #b9e3f2); border-bottom: var(--edge); }
 .head > div:not(.clouds) { position: relative; display: grid; gap: 14px; }
 .head > .icon { position: relative; flex: none; filter: drop-shadow(8px 8px 0 #3c1c1140); animation: hover 2.4s ease-in-out infinite; }
 .head .lead { color: var(--brown); font-weight: 500; }
@@ -144,9 +143,10 @@ main > *, .tabbed { animation: rise .55s var(--ease) backwards; } main > :nth-ch
 @keyframes ping { 0% { box-shadow: 0 0 0 0 #b3261e80; } 70%, 100% { box-shadow: 0 0 0 8px #b3261e00; } }
 
 @media (max-width: 1000px) { .grid, .two, .three { grid-template-columns: minmax(0, 1fr); } .found, .filters details div { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { main { padding: 0 16px 64px; gap: 32px; } .top { position: static; padding: 12px 16px; } .top nav a { padding: 3px 8px; font-size: 15px; } .found { gap: 18px 14px; } .panel { padding: 18px; } .looks.wide { grid-template-columns: minmax(0, 1fr); } .timeline ol { gap: 1px; } .tabs button { padding: 7px 12px; } .head { padding-block: 36px 40px; } .head > .icon { width: 72px; height: 72px; } }
+@media (max-width: 560px) { main { padding: 0 16px 64px; gap: 32px; } .head { padding-block: 148px 44px !important; } .found { gap: 18px 14px; } .panel { padding: 18px; } .looks.wide { grid-template-columns: minmax(0, 1fr); } .timeline ol { gap: 1px; } .tabs button { padding: 7px 12px; } .head > .icon { width: 72px; height: 72px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } .reveal { opacity: 1; transform: none; } }
 .across { grid-column: 1 / -1; }
 .result.real { color: var(--red); } .result.ask { color: var(--orange); }
 .alerts .alert { animation: rise .5s var(--ease); }
 .timeline li { max-width: 64px; }
+@media (max-width: 760px) { .top { position: absolute; left: 12px; right: 12px; top: 12px; width: auto; height: auto; flex-direction: column; align-items: stretch; gap: 0; margin: 0; padding: 12px 8px 2px; } .top .brand { justify-self: center; text-align: center; } .top nav { height: 38px; justify-content: space-between; gap: 0; } .top nav a { padding: 0 5px; font-size: 14px; } .top nav a::after { left: 5px; right: 5px; bottom: 5px; } }

@@ -12,7 +12,7 @@ Most systems analyse what the drone saw. SecondLook also decides where it should
 - **Dashboard:** key numbers, a 3D map with alerts, people and vehicles over time, and how second looks ended
 - **Replay:** real drone video with the people and vehicles it found, its alerts, and every second look with the reason
 - **Search:** type "blue truck at the garage after 9", or pick an object, place and time
-- **Assistant:** on every page, by text or by voice. "Open the most serious alert", "Test smoke at the storage at 2 pm", "Was anyone on the roof?" It moves the screen for you, and shows its proof and the small program it ran
+- **Assistant:** opened from the dashboard, by text or by voice. "Open the most serious alert", "Test smoke at the storage at 2 pm", "Was anyone on the roof?" It moves the screen for you, and shows its proof and the small program it ran
 - **Try it:** write your own frames and see what the agent does
 
 ## How it works
