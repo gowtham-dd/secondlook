@@ -56,6 +56,8 @@ FlytBase already sends drones to alarms and offers AI that detects, counts and s
 
 Times and limits are settings for each property, not fixed in code.
 
+**Own rules:** on the page "My site", a visitor draws areas on a 3D model of the land and sets for each one who may be there, when, how long, and the risk (low, medium, high, critical). The alert gets the level of the area. Fire, weapons, break-ins and injuries cannot be switched off. The settings stay in the visitor's browser and work for tests. The recorded videos keep their own rules.
+
 ## Demo scenarios
 
 | # | Scenario | Expected result |

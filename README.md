@@ -15,8 +15,9 @@ Most systems analyse what the drone saw. SecondLook also decides where it should
 - **Search:** type "guy in a blue shirt". Facts, words and meaning find candidates, and the AI checks each one. "Nothing fits" is an answer too
 - **AI usage:** the person button at the top right shows how many AI calls were used, for what, and how many are left today
 - **Assistant:** opened from the dashboard, by text or by voice. "Open the most serious alert", "Test smoke at the storage at 2 pm", "What objects were in the crowd video?" It moves the screen for you, shows its proof, and offers things to click on every page
-- **Show me around:** a spoken tour of eighteen short parts. The drone flies over the real pages, lights up the part it talks about, types a search and a test case for you, and goes on by itself. It works without any AI key
-- **Try it:** write what a drone sees, in your own words or language. Gemini reads it, and fixed rules decide
+- **Show me around:** a spoken tour of twenty-three short parts. The drone flies over the real pages, lights up the part it talks about, types a search and a test case for you, and goes on by itself. It works without any AI key
+- **My site:** choose your land (warehouse, farm, solar park, building site or empty land) in 3D, click an area, and say who may be there, when, and how risky it is. Then send a person, a truck or smoke there and see what the agent decides with your rules
+- **Try it:** write what a drone sees, in your own words or language. Gemini reads it, and fixed rules decide. Below it, three real cases show a second look step by step on the real video
 
 ## How it works
 

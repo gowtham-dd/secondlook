@@ -31,7 +31,7 @@ svg { display: block; width: 100%; height: auto; } svg text { font-family: inher
 <div><b>29 → 3</b><span>reports of people became 3 alerts, on 90 seconds of real 4K drone video. None of the 3 is known to be wrong</span></div>
 <div><b>60 of 60</b><span>written cases right that the system had never seen. Another AI wrote them</span></div>
 <div><b>58% → 90%</b><span>of closer looks possible when the best of three drones goes, in a simulation</span></div>
-<div><b>277</b><span>automatic tests, run before every merge</span></div>
+<div><b>295</b><span>automatic tests, run before every merge</span></div>
 </div>
 <p>What is not solved: no live drone is connected, nobody has counted the people it missed, and no person has yet checked the pictures that an AI judged.</p>
 
@@ -45,8 +45,8 @@ svg { display: block; width: 100%; height: auto; } svg text { font-family: inher
 <tr><td>Context over the whole video</td><td>The agent remembers who came back, and one incident gives one alert</td><td>Live, Story</td></tr>
 <tr><td>One-sentence video summary</td><td>Written by Gemini for each video</td><td>Replay</td></tr>
 <tr><td>Follow-up questions</td><td>By text or by voice: "What objects were in the video?"</td><td>Chat</td></tr>
-<tr><td>A way to try it</td><td>A spoken tour, and a page where you write what the drone sees</td><td>Tour, Try it</td></tr>
-<tr><td>Tests</td><td>277 automatic tests, and checks of reading and searching</td><td>Section 5</td></tr>
+<tr><td>A way to try it</td><td>A spoken tour, a page where you write what the drone sees, and a 3D model of your own land where you set the rules and the risk of each area</td><td>Tour, Try it, My site</td></tr>
+<tr><td>Tests</td><td>295 automatic tests, and checks of reading and searching</td><td>Section 5</td></tr>
 <tr><td>Scale</td><td>Twelve sites and 27 simulated drones for one guard, and a plan for a thousand sites</td><td>Control</td></tr>
 </table>
 
@@ -96,7 +96,7 @@ svg { display: block; width: 100%; height: auto; } svg text { font-family: inher
 <h3>Decisions that shaped it</h3>
 <table>
 <tr><th>Decision</th><th>Why</th><th>What it costs</th></tr>
-<tr><td>Rules decide alerts, AI only says what is there</td><td>An AI that decides can be talked out of an alert by a sentence in the scene</td><td>A new kind of danger needs a new rule</td></tr>
+<tr><td>Rules decide alerts, AI only says what is there</td><td>An AI that decides can be talked out of an alert by a sentence in the scene</td><td>A new kind of danger needs a new rule. Who may be where can be set for each area</td></tr>
 <tr><td>If the word list finds an urgent sign that the AI does not mention, a human is asked</td><td>Two readers that disagree must not end in silence</td><td>A few extra questions</td></tr>
 <tr><td>Learning decides <i>whether</i> to look again, a short sum decides <i>who</i> flies</td><td>Flight time and battery can be checked by hand, so there is nothing to learn</td><td>Speed and range are assumed</td></tr>
 <tr><td>"False alarm" moves alerts down the list and never removes them</td><td>A guard who clicks too fast must not switch off a danger</td><td>The list still holds everything</td></tr>
@@ -218,6 +218,7 @@ svg { display: block; width: 100%; height: auto; } svg text { font-family: inher
 <tr><td>A chatbot that operates everything through code, with real-time voice</td><td>The assistant that writes small programs, and a safe runner for them</td></tr>
 <tr><td>If a user searches "blue shirt guy", how do we match it? Would a vector store with rerank help?</td><td>The hybrid search, measured step by step</td></tr>
 <tr><td>As a new user I do not know how to use this. Guide me with a voice, and make the page lighter</td><td>The spoken tour that opens each page, things to click on every page, and a calmer look</td></tr>
+<tr><td>Rules cannot cover every kind of land. Let the user choose an area on a 3D model and give it a risk tier</td><td>The page "My site", where each area has its own rules and the agent tests them at once</td></tr>
 <tr><td>Play the evaluator and attack our solution</td><td>A separate agent gave version 2.3 62 of 100 and a list of faults. Version 3 answers that list</td></tr>
 </table>
 <p><b>What worked well:</b> a second agent as an opponent, because the agent that builds something is a poor judge of it. It found faults that 190 passing tests did not. Test cases by somebody who has not seen the code are the only reading numbers I trust.</p>

@@ -6,9 +6,8 @@ import threading
 import time
 from collections import defaultdict, deque
 from datetime import date, datetime, timedelta
-from functools import partial
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request, WebSocket
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -20,7 +19,7 @@ from .agent import Agent, Frame, Look
 from .ai import AI
 from .assistant import CLOCK, Strict, TryFrame, Type, chat
 from .library import MEDIA, PLACES, Library, report
-from .rules import Site
+from .rules import Area, Site
 from .store import Store
 from .usage import VISITOR
 
@@ -73,19 +72,50 @@ class Marks(Strict):
     marks: list[Mark] = Field([], max_length=200)
 
 
+NAME = r"^[a-z][a-z0-9_]{0,29}$"
+Allowed = Literal["allowed", "night", "never"]
+
+
+class OwnArea(Strict):
+    """An area that the visitor drew on the model, with the rules for it."""
+    id: str = Field(pattern=NAME)
+    people: Allowed
+    vehicles: Allowed
+    linger: int = Field(0, ge=0, le=3600)
+    risk: Literal["low", "medium", "high", "critical"]
+    x: float = Field(0, ge=-500, le=500)
+    y: float = Field(0, ge=-500, le=500)
+
+
+class OwnSite(Strict):
+    areas: list[OwnArea] = Field(min_length=1, max_length=12)
+    night_from: int = Field(22, ge=0, le=23)
+    night_to: int = Field(6, ge=0, le=23)
+
+
+class OwnFrame(TryFrame):
+    zone: str = Field(pattern=NAME)
+
+
 class Try(Strict):
-    frames: list[TryFrame] = Field(min_length=1, max_length=12)
+    frames: list[OwnFrame] = Field(min_length=1, max_length=12)
+    site: OwnSite | None = None
+    quick: bool = False  # read by the word list, without AI
 
 
 CLOSER = {"real": ("It is clearly visible now", 0.92), "harmless": ("Nothing there, only a shadow", 0.05), "still unclear": ("A blurred shape", 0.52)}
 LATE = 6 * 60  # minutes. A time that goes back by less is a picture that arrived late. By more, midnight has passed
 
 
-def try_out(frames: list[TryFrame], ai: AI | None = None) -> dict:
-    """Runs the visitor's frames in a store of their own, which is then thrown away. The AI reads the text if it can, and the fixed rules decide."""
+def try_out(frames: list[TryFrame], ai: AI | None = None, own: OwnSite | None = None) -> dict:
+    """Runs the visitor's frames in a store of their own, which is then thrown away. The AI reads the text if it can, and the fixed rules decide.
+    With a site of their own, their rules count and not ours."""
+    places = {a.id: (a.x, a.y) for a in own.areas} if own else PLACES
     things, reader_name = reader.read_all(ai, [f.description for f in frames]) if ai else ([None] * len(frames), "word list")
     store = Store()
-    agent = Agent(store, Site(name="try"))
+    site = Site(name="try", restricted=frozenset(), night_from=own.night_from, night_to=own.night_to,
+                areas={a.id: Area(a.people, a.vehicles, a.linger, a.risk) for a in own.areas}) if own else Site(name="try")
+    agent = Agent(store, site)
     day, last = datetime.combine(date.today(), datetime.min.time()), 0
     for i, f in enumerate(frames):
         minute = int(f.time[:2]) * 60 + int(f.time[3:])
@@ -96,7 +126,7 @@ def try_out(frames: list[TryFrame], ai: AI | None = None) -> dict:
         looks = {} if f.clear else {"zoom": Look(*far, 54), "fly_closer": Look(*near, 45)}
         agent.process(Frame(f"try-{i + 1}", day + timedelta(minutes=minute), f.zone, f.description, 0.95 if f.clear else 0.52,
                             90 if f.clear else 18, altitude=f.altitude, battery=f.battery, looks=looks,
-                            x=PLACES[f.zone][0], y=PLACES[f.zone][1], drone=f.drone, things=things[i]))
+                            x=places[f.zone][0], y=places[f.zone][1], drone=f.drone, things=things[i]))
     return {**report(store, "try"), "read_by": reader_name}
 
 
@@ -110,7 +140,6 @@ def create_app(ai: AI | None = None, website: Path = WEBSITE) -> FastAPI:
     ai = ai or AI()
     threading.Thread(target=ai.warm_up, daemon=True).start()
     library = Library(ai)
-    test = partial(try_out, ai=ai)
     calls: dict[tuple, deque] = defaultdict(deque)
 
     def too_many(address: str, path: str) -> bool:
@@ -195,7 +224,7 @@ def create_app(ai: AI | None = None, website: Path = WEBSITE) -> FastAPI:
 
     @app.post("/api/chat")
     def assistant(body: Message):
-        return chat(library, ai, test, body.message, [t.model_dump() for t in body.history], body.at)
+        return chat(library, ai, lambda frames: try_out(frames, ai), body.message, [t.model_dump() for t in body.history], body.at)
 
     speakers: set[object] = set()
 
@@ -217,14 +246,16 @@ def create_app(ai: AI | None = None, website: Path = WEBSITE) -> FastAPI:
         speaker, began, used = object(), time.monotonic(), {"read": 0, "written": 0}
         speakers.add(speaker)
         try:
-            await voice.talk(ws, ai.speaker(), library, test, at, used)
+            await voice.talk(ws, ai.speaker(), library, lambda frames: try_out(frames, ai), at, used)
         finally:
             speakers.discard(speaker)
             ai.usage.finish(call, ai.speaker().name if used["read"] or used["written"] else "", used["read"], used["written"], began)
 
     @app.post("/api/try")
     def try_frames(body: Try):
-        return test(body.frames)
+        if unknown := {f.zone for f in body.frames} - ({a.id for a in body.site.areas} if body.site else set(PLACES)):
+            raise HTTPException(422, f"This place is not on the site: {sorted(unknown)[0].replace('_', ' ')}.")
+        return try_out(body.frames, None if body.quick else ai, body.site)
 
     @app.post("/api/control")
     def control_room(body: Marks):

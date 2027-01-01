@@ -6,7 +6,7 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { COLOURS, MARK } from './icons'
 
-type V3 = [number, number, number]
+export type V3 = [number, number, number]
 /** One stop of the flight: where the camera and the drone are, what colour the sky has, and on which side the words stand. */
 export type Stop = { eye: V3; at: V3; drone: V3; sky: string; side: -1 | 0 | 1; beam?: number; night?: number }
 
@@ -21,14 +21,14 @@ export const STOPS: Stop[] = [
 ]
 export const PLACES: Record<string, V3> = { main_gate: [7, 5, 18], garage: [15, 7.5, -8], fence: [26, 4.5, 4], storage: [-19, 10.5, 9] }
 
-const CLAY = '#f4f0ea', STONE = '#dcd8e6', YELLOW = '#f2c202', BLUE = '#1585c0', BROWN = '#43241a', ORANGE = '#d9660a', GREEN = '#4f8f4a'
+export const CLAY = '#f4f0ea', STONE = '#dcd8e6', YELLOW = '#f2c202', BLUE = '#1585c0', BROWN = '#43241a', ORANGE = '#d9660a', GREEN = '#4f8f4a'
 /** Where the drone hovers to look at a place. */
 const HOVER: Record<string, V3> = { main_gate: [9, 8.5, 17], garage: [12.5, 11, 0], fence: [22.5, 8.5, 7.5], storage: [-13, 12.5, 11] }
-const box = new BoxGeometry(1, 1, 1)
+export const box = new BoxGeometry(1, 1, 1)
 const paints = new Map<string, MeshLambertMaterial>()
-const paint = (c: string) => paints.get(c) ?? (paints.set(c, new MeshLambertMaterial({ color: c, flatShading: true })), paints.get(c)!)
+export const paint = (c: string) => paints.get(c) ?? (paints.set(c, new MeshLambertMaterial({ color: c, flatShading: true })), paints.get(c)!)
 
-function add(to: Group, geometry: BufferGeometry, color: string, at: V3, size: V3 = [1, 1, 1], turn: V3 = [0, 0, 0]) {
+export function add(to: Group, geometry: BufferGeometry, color: string, at: V3, size: V3 = [1, 1, 1], turn: V3 = [0, 0, 0]) {
   const m = new Mesh(geometry, paint(color))
   m.position.set(...at)
   m.scale.set(...size)
@@ -38,16 +38,16 @@ function add(to: Group, geometry: BufferGeometry, color: string, at: V3, size: V
   return m
 }
 /** A block that stands on the ground. */
-const block = (to: Group, color: string, x: number, z: number, w: number, h: number, d: number, y = 0) => add(to, box, color, [x, y + h / 2, z], [w, h, d])
+export const block = (to: Group, color: string, x: number, z: number, w: number, h: number, d: number, y = 0) => add(to, box, color, [x, y + h / 2, z], [w, h, d])
 
-function many(to: Group, geometry: BufferGeometry, color: string, places: { at: V3; size?: V3; turn?: number }[]) {
+export function many(to: Group, geometry: BufferGeometry, color: string, places: { at: V3; size?: V3; turn?: number }[]) {
   const all = new InstancedMesh(geometry, paint(color), places.length), m = new Matrix4(), s = new Matrix4()
   places.forEach(({ at, size = [1, 1, 1], turn = 0 }, i) => all.setMatrixAt(i, m.makeRotationY(turn).setPosition(...at).multiply(s.makeScale(...size))))
   all.castShadow = all.receiveShadow = true
   to.add(all)
 }
 
-function person(shirt: string, trousers = BROWN) {
+export function person(shirt: string, trousers = BROWN) {
   const g = new Group()
   block(g, trousers, -0.17, 0, 0.26, 0.8, 0.3)
   block(g, trousers, 0.17, 0, 0.26, 0.8, 0.3)
@@ -59,7 +59,7 @@ function person(shirt: string, trousers = BROWN) {
   return g
 }
 
-function car(color: string, truck = false) {
+export function car(color: string, truck = false) {
   const g = new Group(), long = truck ? 5 : 3.8
   block(g, color, 0, 0, long, 0.8, 1.8, 0.45)
   block(g, color, truck ? 0.35 : -0.2, 0, truck ? 1.7 : 2, 0.8, 1.6, 1.25)
@@ -69,7 +69,7 @@ function car(color: string, truck = false) {
   return g
 }
 
-function makeDrone() {
+export function makeDrone() {
   const g = new Group(), blades: Mesh[] = []
   block(g, BROWN, 0, 0, 1.7, 0.5, 1.1, -0.25)
   block(g, YELLOW, 0, 0, 1.3, 0.24, 1.14, 0.1)
@@ -88,7 +88,7 @@ function makeDrone() {
   return { g, blades }
 }
 
-function site() {
+export function site() {
   const g = new Group()
   // The slab the model stands on
   block(g, '#e9e4dc', 0, 0, 62, 1.6, 48, -1.6)
@@ -246,7 +246,7 @@ function furnish(g: Group) {
 }
 
 /** One mesh for each colour, so the many small parts stay quick to draw, and a thin ink line on the edges like in a comic. */
-function ink(g: Group) {
+export function ink(g: Group) {
   const same = new Map<MeshLambertMaterial, BufferGeometry[]>(), lines: BufferGeometry[] = [], out = new Group()
   for (const part of [...g.children]) {
     if (!(part instanceof Mesh) || part instanceof InstancedMesh) { out.add(part); continue }
@@ -265,7 +265,7 @@ function ink(g: Group) {
 }
 
 /** Things that move a little all the time. */
-function makeLife() {
+export function makeLife() {
   const g = new Group(), worker = person('#f2c202', '#31456f'), lift = new Group(), flag: Mesh[] = [], birds: Group[] = [], cups = new Group()
   block(worker, '#fffdf8', 0, 0, 0.6, 0.16, 0.56, 2.25)
   block(lift, YELLOW, 0, 0, 1.5, 0.8, 1, 0.3)
@@ -308,7 +308,7 @@ function makeLife() {
 }
 
 /** Smoke and small flames beside the tanks. */
-function makeSmoke() {
+export function makeSmoke() {
   const g = new Group(), puffs = Array.from({ length: 9 }, (_, i) => {
     const m = new Mesh(new IcosahedronGeometry(0.8, 0), new MeshLambertMaterial({ color: i % 2 ? '#8c8798' : '#b9b4c6', flatShading: true, transparent: true }))
     g.add(m)
@@ -321,7 +321,7 @@ function makeSmoke() {
   return { g, move(t: number) { puffs.forEach((m, i) => { const k = (t * 0.22 + i / 9) % 1; m.position.set(Math.sin(i * 2 + t) * 0.5 + k * 2, 1 + k * 8, Math.cos(i * 3) * 0.5); m.scale.setScalar(0.5 + k * 1.5); m.material.opacity = 1 - k }) } }
 }
 
-function cloud(x: number, y: number, z: number, size: number) {
+export function cloud(x: number, y: number, z: number, size: number) {
   const g = new Group()
   for (const [cx, cy, w, h] of [[0, 0, 7, 1.4], [-0.8, 1.2, 4.4, 1.5], [1.6, 0.9, 2.4, 1.2], [-0.4, 2.3, 2.2, 1]]) {
     const m = block(g, '#fff8e6', cx, 0, w, h, 2.2, cy)
