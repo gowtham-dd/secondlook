@@ -15,5 +15,8 @@ export type Source = Report & SourceCard & {
   video: string | null; restricted: string[]; summary: { text: string; by: string }; captions: Record<string, { text: string; concern: string; by: string }>
 }
 export type Found = Frame & { source: string; title: string }
-export type Rec = { id: string; kind: 'alert' | 'log' | 'check'; site: string; time: string; zone: string; text: string; frame: string }
-export type Reply = { answer: string; records: Rec[]; by: string }
+export type Rec = { id: string; kind: 'alert' | 'log' | 'check' | 'frame'; site: string; time: string; zone: string; text: string; frame: string }
+export type FoundAll = { frames: Found[]; total: number; words: string[]; when: [string, string] | null; near: boolean }
+export type Action = { name: string; to: string }
+export type Program = { code: string; worked: boolean; result: string }
+export type Chatted = { answer: string; records: Rec[]; actions: Action[]; programs: Program[]; by: string }

@@ -18,6 +18,9 @@ export function useData<T>(path: string) {
   return state.path === path ? state : { path }
 }
 
+/** Opens a page of this website, also when it is already open. */
+export const go = (to: string) => { if (location.hash === to) dispatchEvent(new Event('hashchange')); else location.hash = to }
+
 export const place = (zone: string) => zone.replaceAll('_', ' ')
 export const clock = (time: string, seconds = false) => time.slice(11, seconds ? 19 : 16)
 export const day = (time: string) => new Date(time.slice(0, 10) + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
