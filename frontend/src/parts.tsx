@@ -76,7 +76,7 @@ export function Log({ events, go }: { events: LogEvent[]; go?: Go }) {
   )
 }
 
-const ACTION = { zoom: 'Zoom in', fly_closer: 'Fly closer', decide: 'Decide', ask_human: 'Ask a human' }
+const ACTION = { zoom: 'Zoom in', fly_closer: 'Fly closer', compare: 'Compare moments', decide: 'Decide', ask_human: 'Ask a human' }
 
 /** Each second look as a small story: what was unclear, what the agent did, and why. */
 export function Looks({ looks, go, wide }: { looks: Look[]; go?: Go; wide?: boolean }) {

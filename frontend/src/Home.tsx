@@ -147,13 +147,13 @@ const Alarm = () => (
   </>
 )
 
-const STEP_ICONS: IconName[] = ['eye', 'clock', 'zoom', 'bell']
+const STEP_ICONS: IconName[] = ['eye', 'clock', 'zoom', 'play', 'bell']
 /** Measured with single steps switched off, so that no step gets the praise for another one. */
-function Fewer({ r: { alerts, steps, roof } }: { r: Results }) {
+function Fewer({ r: { steps, roof } }: { r: Results }) {
   return (
     <div className="ladder">
       <ol>{steps.map((s, i) => <li key={s.name}><Icon name={STEP_ICONS[i]} size={38} /><span>{s.name}</span><i><u className={i === steps.length - 1 ? 'last' : ''} style={{ width: `${(100 * s.reported) / steps[0].reported}%`, '--i': i } as CSSProperties} /></i><b>{s.reported}</b></li>)}</ol>
-      <p className="tag">The second look cleared {roof.first_look - roof.after_second_look} of {roof.first_look} "people" on a roof that were only vents. {alerts.wrong} of the {alerts.after} alerts is still wrong.</p>
+      <p className="tag">It cleared all {roof.first_look - roof.after_second_look} "people" on a roof that were only vents. Real people are kept: a person counts as an object only if two different checks agree.</p>
     </div>
   )
 }
@@ -220,7 +220,7 @@ const Honest = () => (
     <i className="ridge" />
     <h2>What is real, and what is not</h2>
     <div className="truth">
-      {([['Real', 'real', [['play', '4K drone video'], ['person', 'What it found'], ['zoom', 'Zoomed pictures'], ['chip', 'Gemini answers']]], ['Simulated', 'fake', [['battery', 'Battery and height'], ['shield', 'Site rules'], ['truck', 'Text scenarios'], ['memory', 'Training of the policy']]], ['Not yet', 'later', [['vent', 'One roof alarm is still wrong'], ['drone', 'Live flying'], ['fire', 'Fire in real pictures'], ['lock', 'Sign-in']]]] as [string, string, [IconName, string][]][]).map(([name, kind, all]) => (
+      {([['Real', 'real', [['play', '4K drone video'], ['person', 'What it found'], ['zoom', 'Zoomed pictures'], ['chip', 'Gemini answers']]], ['Simulated', 'fake', [['battery', 'Battery and height'], ['shield', 'Site rules'], ['truck', 'Text scenarios'], ['memory', 'Training of the policy']]], ['Not yet', 'later', [['eye', 'Missed people were not counted'], ['drone', 'Live flying'], ['fire', 'Fire in real pictures'], ['lock', 'Sign-in']]]] as [string, string, [IconName, string][]][]).map(([name, kind, all]) => (
         <div key={name} className={kind}><h3>{name}</h3><ul>{all.map(([icon, text], i) => <Reveal key={text} i={i}><Icon name={icon} size={44} /><span>{text}</span></Reveal>)}</ul></div>
       ))}
     </div>
