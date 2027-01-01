@@ -82,6 +82,7 @@ export function Setup() {
   return (
     <div className="page board setup">
       <header className="title"><h1>My site</h1><p>Every property is different. Pick your land, click an area, and say what is allowed there.</p></header>
+      <div className="landplan">
       <div className="lands" role="group" aria-label="Kind of land">
         {(Object.keys(LANDS) as Land[]).map((l) => <button key={l} aria-pressed={site.land === l} onClick={() => start(l)}><Icon name={LANDS[l].icon} size={34} />{LANDS[l].name}</button>)}
         <p className="nighttime"><Icon name="moon" size={24} />Night is from <select aria-label="Night starts" value={site.night_from} onChange={(e) => { clear(); change({ ...site, night_from: +e.target.value }) }}>{hours.map((h) => <option key={h} value={h}>{two(h)}</option>)}</select> to <select aria-label="Night ends" value={site.night_to} onChange={(e) => { clear(); change({ ...site, night_to: +e.target.value }) }}>{hours.map((h) => <option key={h} value={h}>{two(h)}</option>)}</select></p>
@@ -117,6 +118,7 @@ export function Setup() {
             </>
           ) : <div className="nothing"><Icon name="land" size={72} /><p><b>{site.areas.length ? 'No area is chosen' : 'There is no area yet'}</b>{site.areas.length ? 'Click an area on the model to see its rules.' : 'Click "Add an area", then click the spot on your land.'}</p></div>}
         </section>
+      </div>
       </div>
       <p className="always"><Icon name="lock" size={26} /><span><b>Always on:</b> fire, weapons, break-ins and injuries give an alert everywhere. Nobody can switch that off.</span><span>Your site is saved in this browser only. You can also use it in <a href="#/try">Try it</a>.</span></p>
     </div>

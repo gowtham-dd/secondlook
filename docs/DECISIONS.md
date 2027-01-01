@@ -478,3 +478,16 @@ Limits: the limit was chosen on the same pictures on which it was tested, and it
 Limits: the 3D model is a simple picture of a land, not a scan of the real one. The drone in the test is simulated. The recorded videos and the live patrol keep their own rules.
 
 While building this, a change broke the assistant. The automatic tests found it before the merge.
+
+## Version 3.7: a pointer in the tour, and a card that offers it
+
+**Gowtham's prompt, shortened**
+
+24. When the tour says "click this" or "I pressed search", show a cursor that clicks it, and no cursor at other times. After a refresh, show a small card that offers the tour. I do not see that the button at the bottom is a chatbot.
+
+| Decision | Why |
+|---|---|
+| The pointer appears only for a click, and goes away afterwards | It shows what to do without covering the page |
+| Each click waits for its sentence in the voice, not for a fixed number of seconds | A new recording keeps words and clicks together |
+| Where a real click would leave the page, such as an alert, the pointer only shows the place | The tour must go on |
+| The card comes back with every refresh, and the drone carries the words "Ask me" after that | Before, the card was shown once and never again, and the drone alone did not look like a chat |

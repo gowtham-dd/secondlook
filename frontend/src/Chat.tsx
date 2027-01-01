@@ -29,7 +29,7 @@ export function Chat({ page, tour }: { page: string; tour: boolean }) {
   const [note, setNote] = useState('')
   const [touring, setTouring] = useState(false)
   const landed = useCallback(() => setTouring(false), [])
-  const [greeted, setGreeted] = useState(() => { try { return !!localStorage.getItem('greeted') } catch { return false } })
+  const [greeted, setGreeted] = useState(false), [arrived] = useState(page) // the card comes back with every refresh
   const line = useRef<Line>(undefined), wanted = useRef(0), body = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null), opener = useRef<HTMLButtonElement>(null)
   const canTalk = useData<{ voice: boolean }>('/api/health').data?.voice && !!navigator.mediaDevices
   const last = turns[turns.length - 1], busy = voice === 'off' && !!last && !last.spoken && last.answer === undefined && !last.error
@@ -82,15 +82,20 @@ export function Chat({ page, tour }: { page: string; tour: boolean }) {
     }
   }
   function hangUp() { wanted.current++; line.current?.stop(); line.current = undefined; setVoice('off') }
-  function greet() { setGreeted(true); try { localStorage.setItem('greeted', 'yes') } catch { /* it greets again next time */ } }
-  function show() { greet(); hangUp(); setOpen(false); setTouring(true) }
+  function show() { setGreeted(true); hangUp(); setOpen(false); setTouring(true) }
   function close() { hangUp(); setTouring(false); setOpen(false); opener.current?.focus() }
 
   return (
     <>
       {touring && <Guide end={landed} />}
-      {page === 'dashboard' && !touring && <button ref={opener} className={`caller ${open ? 'away' : ''}`} onClick={() => setOpen(true)} aria-expanded={open} tabIndex={open ? -1 : 0} aria-label="Ask or talk to the drone" title="Ask or talk"><Pet height={66} /></button>}
-      {page === 'dashboard' && !open && !touring && !greeted && <div className="greeting" role="status"><p><b>New here?</b> I can show you everything, with my voice.</p><div><button className="main" onClick={show}>Show me around</button><button className="link" onClick={greet}>Not now</button></div></div>}
+      {page === 'dashboard' && !touring && <button ref={opener} className={`caller ${open ? 'away' : ''}`} onClick={() => setOpen(true)} aria-expanded={open} tabIndex={open ? -1 : 0} aria-label="Ask or talk to the drone" title="Ask or talk"><Pet height={66} />{!open && greeted && <span className="label">Ask me</span>}</button>}
+      {(page === 'dashboard' || (page === arrived && page !== 'home')) && !open && !touring && !greeted && (
+        <div className={`greeting ${page === 'dashboard' ? '' : 'alone'}`} role="status">
+          <button className="shut" onClick={() => setGreeted(true)} aria-label="Close this card"><Icon name="close" size={14} /></button>
+          <p><b>New here?</b>{page === 'dashboard' ? 'I am your assistant. I can show you everything with my voice, or answer your questions.' : 'Take the tour. The drone shows you everything with its voice.'}</p>
+          <div><button className="main" onClick={show}><Icon name="play" size={20} />Take a tour</button>{page === 'dashboard' && <button onClick={() => { setGreeted(true); setOpen(true) }}>Ask me</button>}</div>
+        </div>
+      )}
       {open && (
         <section className="assistant" role="dialog" aria-label="Assistant" onKeyDown={(e) => e.key === 'Escape' && close()}>
           <header className="bar blue">
