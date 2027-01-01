@@ -8,7 +8,7 @@ main.full > * { animation: none; }
 .flight { position: relative; }
 .sky { position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh; background: var(--sky); overflow: hidden; }
 .sky canvas, .sky img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.chapter { position: relative; height: 150vh; display: flex; align-items: center; padding: 0 max(56px, calc((100vw - 1240px) / 2)); pointer-events: none; }
+.chapter { position: relative; height: 150vh; display: flex; align-items: center; padding: 0 var(--side); pointer-events: none; }
 .chapter.right { justify-content: end; } .chapter.middle { justify-content: center; align-items: end; padding-bottom: 34vh; }
 .slab { background: var(--paper); border: var(--edge); border-radius: var(--round); box-shadow: 10px 10px 0 #3c1c1138; padding: 30px; display: grid; gap: 22px; align-content: start; min-width: 0; }
 .slab h2, .band h2, .card h2, .tapes h2 { text-wrap: balance; }
@@ -47,7 +47,7 @@ main.full > * { animation: none; }
 .key { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 15px; } .key span::before { content: ''; display: inline-block; width: 13px; height: 13px; margin-right: 8px; vertical-align: -1px; background: #e2d3ae; }
 
 /* Bands after the flight */
-.band { position: relative; overflow: hidden; display: grid; gap: 64px; justify-items: center; padding: 120px max(24px, calc((100vw - 1180px) / 2)); border-top: var(--edge); }
+.band { position: relative; overflow: hidden; display: grid; gap: 64px; justify-items: center; padding: 120px var(--side); border-top: var(--edge); }
 .band > * { position: relative; max-width: 100%; } .band h2 { font: 400 clamp(20px, 2.7vw, 34px)/1.5 var(--pixel); text-align: center; color: var(--orange); }
 .band h3 { font-size: 19px; color: var(--brown); } .ends { display: flex; justify-content: space-between; gap: 16px; font-size: 14px; color: var(--soft); }
 .cream { background: var(--page) radial-gradient(#3c1c1114 1.5px, transparent 1.6px) 0 0 / 22px 22px; } .yellow { background: var(--yellow); } .yellow h2 { color: var(--brown); } .yellow .ends { color: var(--brown); }
@@ -71,7 +71,7 @@ main.full > * { animation: none; }
 .pile i { position: absolute; left: 50%; top: 50%; width: var(--s); height: var(--s); margin: calc(var(--s) / -2); transform-style: preserve-3d; transform: translate3d(calc((var(--x) - var(--c)) * (var(--s) + 5px)), calc((var(--c) - var(--y)) * (var(--s) + 5px)), calc((var(--z) - var(--c)) * (var(--s) + 5px))); }
 .p1 { --c: 0; } .p2 { --c: .5; } .p3 { --c: 1; } .pile u { position: absolute; inset: 0; border: 2px solid var(--brown); } .pile u:nth-child(1) { background: #1585c0; transform: translateZ(calc(var(--s) / 2)); } .pile u:nth-child(2) { background: #00547f; transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); } .pile u:nth-child(3) { background: #bfe6f5; transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); }
 .truth { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; width: 100%; } .truth > div { background: var(--paper); border: var(--edge); box-shadow: var(--shadow); } .truth h3 { padding: 12px 24px; color: #fff; border-bottom: var(--edge); font: 400 15px/1.7 var(--pixel); } .real h3 { background: var(--green); } .fake h3 { background: var(--blue); } .later h3 { background: var(--orange); } .truth ul { padding: 24px; display: grid; gap: 20px; } .truth li { display: flex; gap: 18px; align-items: center; font-weight: 600; }
-.doors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; width: 100%; } .door { display: grid; justify-items: center; text-align: center; gap: 10px; height: 100%; padding: 34px 18px 28px; background: var(--yellow); border: var(--edge); box-shadow: 0 10px 0 #0b1228; color: var(--brown); text-decoration: none; line-height: 1.4; } .door:hover { background: #ffd93b; } .door b { font: 400 16px/1.6 var(--pixel); } .door .icon { transition: transform .3s var(--ease); } .door:hover .icon { transform: translateY(-8px) scale(1.08); }
+.doors { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px; width: 100%; } .door { display: grid; justify-items: center; text-align: center; gap: 10px; height: 100%; padding: 34px 18px 28px; background: var(--yellow); border: var(--edge); box-shadow: 0 10px 0 #0b1228; color: var(--brown); text-decoration: none; line-height: 1.4; } .door:hover { background: #ffd93b; } .door b { font: 400 16px/1.6 var(--pixel); } .door .icon { transition: transform .3s var(--ease); } .door:hover .icon { transform: translateY(-8px) scale(1.08); }
 
 @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
   .stack { animation: spread linear both; animation-timeline: view(); animation-range: entry 20% cover 45%; }
