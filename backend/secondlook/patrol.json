@@ -1,0 +1,21 @@
+{
+  "title": "Night patrol",
+  "frames": [
+    {"id": "p01", "time": "2027-01-02T21:40:00", "zone": "garage", "description": "Blue Ford F150 drives in at the garage", "battery": 96},
+    {"id": "p02", "time": "2027-01-02T21:46:00", "zone": "storage", "description": "Storage yard is quiet", "battery": 92},
+    {"id": "p03", "time": "2027-01-02T21:52:00", "zone": "fence", "description": "Possible person at the fence", "score": 0.55, "height_px": 18, "battery": 87,
+     "looks": {"zoom": {"description": "The shadow of a pole, no person", "score": 0.06, "height_px": 54}, "fly_closer": {"description": "The shadow of a pole, no person", "score": 0.04, "height_px": 45}}},
+    {"id": "p04", "time": "2027-01-02T22:05:00", "zone": "garage", "description": "Empty garage, no vehicles", "battery": 82},
+    {"id": "p05", "time": "2027-01-02T22:20:00", "zone": "garage", "description": "Blue Ford F150 drives in at the garage", "battery": 76},
+    {"id": "p06", "time": "2027-01-02T22:31:00", "zone": "fence", "description": "Security guard walks along the fence", "battery": 70},
+    {"id": "p07", "time": "2027-01-02T23:59:00", "zone": "main_gate", "description": "Possible person in dark clothing at the gate", "score": 0.55, "height_px": 16, "battery": 58,
+     "looks": {"zoom": {"description": "A person in dark clothing stands at the gate", "score": 0.91, "height_px": 48}, "fly_closer": {"description": "A person in dark clothing stands at the gate", "score": 0.95, "height_px": 40}}},
+    {"id": "p08", "time": "2027-01-03T00:00:00", "zone": "main_gate", "description": "Person in dark clothing at the gate", "battery": 56},
+    {"id": "p09", "time": "2027-01-03T00:01:00", "zone": "main_gate", "description": "Person in dark clothing at the gate", "battery": 54},
+    {"id": "p10", "time": "2027-01-03T00:09:00", "zone": "storage", "description": "Thin smoke near the storage area", "score": 0.6, "height_px": 30, "battery": 45,
+     "looks": {"zoom": {"description": "Smoke rising from a pallet", "score": 0.93, "height_px": 90}, "fly_closer": {"description": "Smoke and small flames at a pallet", "score": 0.97, "height_px": 80}}},
+    {"id": "p11", "time": "2027-01-03T00:20:00", "zone": "fence", "description": "Possible person at the fence", "score": 0.5, "height_px": 14, "battery": 24,
+     "looks": {"zoom": {"description": "A blurred dark shape", "score": 0.52, "height_px": 42}, "fly_closer": {"description": "A person climbing the fence", "score": 0.97, "height_px": 40}}},
+    {"id": "p12", "time": "2027-01-03T00:26:00", "zone": "main_gate", "description": "Empty gate, all quiet", "battery": 20}
+  ]
+}

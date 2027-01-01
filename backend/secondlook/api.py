@@ -1,6 +1,7 @@
 """The web server: a read-only view of the results, a search, questions, and a try-out that keeps nothing."""
 
 import json
+import os
 import threading
 import time
 from collections import defaultdict, deque
@@ -9,11 +10,11 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import analyst
+from . import analyst, live
 from .agent import Agent, Frame, Look
 from .ai import AI
 from .library import HERE, MEDIA, Library, report
@@ -25,12 +26,14 @@ MAX_BODY = 32_000
 CLOCK = r"^([01]\d|2[0-3]):[0-5]\d$"
 LIMITS = {"/api/ask": 10, "/api/try": 20}  # requests a minute for one address
 OTHER_LIMIT = 240
+VIEWERS = 30  # live streams at the same time
+ALL_VISITORS = {"/api/ask": 40, "/api/try": 200}  # together, so that a faked address does not help
 HEADERS = {
     "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()", "Strict-Transport-Security": "max-age=31536000",
 }
-Type = Literal["person", "car", "truck", "van", "motorcycle", "fire", "weapon", "break_in", "crowd"]
+Type = Literal["person", "car", "truck", "van", "motorcycle", "fire", "hazard", "weapon", "break_in", "crowd", "unread"]
 Zone = Literal["main_gate", "garage", "fence", "storage"]
 
 
@@ -98,12 +101,20 @@ def create_app(ai: AI | None = None, website: Path = WEBSITE) -> FastAPI:
             for k in [k for k, v in calls.items() if not v or now - v[-1] > 60]:
                 del calls[k]
         seen.append(now)
-        return len(seen) > LIMITS.get(group, OTHER_LIMIT)
+        return len(seen) > (ALL_VISITORS[group] if address == "everyone" else LIMITS.get(group, OTHER_LIMIT))
+
+    def address(request: Request) -> str:
+        """On Render, the network in front of the server writes this header itself. Elsewhere anyone could write it."""
+        return os.environ.get("RENDER") and request.headers.get("cf-connecting-ip") or (request.client.host if request.client else "")
+
+    def busy(request: Request) -> bool:
+        path = request.url.path
+        return path.startswith("/api/") and (too_many(address(request), path) or path in ALL_VISITORS and too_many("everyone", path))
 
     @app.middleware("http")
     async def protect(request: Request, call_next):
         answer = None
-        if request.url.path.startswith("/api/") and too_many(request.client.host if request.client else "", request.url.path):
+        if busy(request):
             answer = JSONResponse({"detail": "Too many requests. Please wait a minute."}, 429)
         elif request.method == "POST":
             size = request.headers.get("content-length", "")
@@ -154,6 +165,26 @@ def create_app(ai: AI | None = None, website: Path = WEBSITE) -> FastAPI:
     @app.post("/api/try")
     def try_frames(body: Try):
         return try_out(body)
+
+    viewers: set[object] = set()
+
+    @app.get("/api/live/{id}")
+    def watch_live(id: str):
+        if id != "patrol":
+            known(id)
+        if len(viewers) >= VIEWERS:
+            raise HTTPException(503, "Too many people are watching live. Please try again soon.")
+
+        async def watched():
+            me = object()
+            viewers.add(me)
+            try:
+                async for part in live.stream(id, 2.4 if id == "patrol" or library.sources[id]["kind"] == "text" else 1):
+                    yield part
+            finally:
+                viewers.discard(me)
+
+        return StreamingResponse(watched(), media_type="text/event-stream", headers={"X-Accel-Buffering": "no"})
 
     @app.get("/api/results")
     def results():

@@ -8,11 +8,12 @@ from datetime import datetime, timedelta
 from . import rules
 from .belief import ALERT_AT, CLEAR_HIGH, combine, is_unclear
 from .learning import SECONDS, Learned
-from .reading import Seen, may_be_same, read
+from .reading import Seen, may_be_same, read, unread
 from .safety import ASK_HUMAN, CLOSER, DECIDE, ZOOM, Situation, blocked
 from .store import Store
 
 NEW_VISIT_AFTER = timedelta(minutes=10)
+UNWATCHED = timedelta(minutes=60)  # the drone was elsewhere and nobody was seen leaving, so it may still be the same person or danger
 SAME_INCIDENT = timedelta(minutes=10)  # one alert for a rule and place, however many people take part
 VERDICT_LASTS = timedelta(minutes=2)  # then an unclear sighting is checked again
 WATCH_SECONDS = 3  # in video, see first whether it moves
@@ -61,7 +62,8 @@ class Frame:
     def objects(self) -> list[Sighting]:
         if self.sightings is not None:
             return self.sightings
-        return [Sighting(seen, self.score, self.height_px, self.zone, looks=self.looks) for seen in read(self.description)]
+        seen = read(self.description) or ([Seen("unread", "Note")] if unread(self.description) else [])
+        return [Sighting(s, self.score, self.height_px, self.zone, looks=self.looks) for s in seen]
 
     @classmethod
     def from_dict(cls, d: dict) -> "Frame":
@@ -117,6 +119,9 @@ class Agent:
         critical = level == "critical"
         scores = [sighting.score] + ([sighting.motion] if sighting.motion else [])
         belief, asked, wait = combine(scores), False, False
+        if seen.type == "unread":
+            self._alert(frame, seen, zone, visit, "needs a human")
+            return visit, is_new, True
         if critical:
             self._alert(frame, seen, zone, visit, "open")  # warn first, check afterwards
         fresh = visit["settled"] and frame.time - datetime.fromisoformat(visit["settled"]) <= VERDICT_LASTS
@@ -145,7 +150,7 @@ class Agent:
 
     def _remember(self, frame: Frame, seen: Seen, zone: str) -> tuple[dict, bool]:
         """The current visit of this object. Looks alone cannot prove it is the same one, so returns are called likely."""
-        now = frame.time.isoformat()
+        now, gap = frame.time.isoformat(), self._gap(frame, seen, zone)
         known = self.store.rows("SELECT id FROM entities WHERE site = ? AND type = ? AND name = ?", self.site.name, seen.type, seen.name)
         if frame.sightings is None and (same := self._still_here(frame, seen, zone)):
             known = [{"id": same}]
@@ -154,15 +159,21 @@ class Agent:
         last = self.store.rows("SELECT * FROM visits WHERE entity = ? ORDER BY id DESC LIMIT 1", entity)
         self.matched.add(entity)
         never_left = seen.still and last and not last[0]["left"]
-        is_new = not last or last[0]["zone"] != zone or bool(last[0]["left"]) or not never_left and frame.time - datetime.fromisoformat(last[0]["last_seen"]) > NEW_VISIT_AFTER
-        visit = self.store.add("visits", entity=entity, zone=zone, entered=now, belief=0.5) if is_new else last[0]["id"]
+        is_new = not last or last[0]["zone"] != zone or bool(last[0]["left"]) or not never_left and frame.time - datetime.fromisoformat(last[0]["last_seen"]) > gap
+        visit = self.store.add("visits", entity=entity, zone=zone, entered=now, since=now, belief=0.5) if is_new else last[0]["id"]
+        if not is_new and frame.time - datetime.fromisoformat(last[0]["last_seen"]) > NEW_VISIT_AFTER:
+            self.store.db.execute("UPDATE visits SET since = ? WHERE id = ?", (now, visit))  # nobody watched in between
         self.store.db.execute("UPDATE visits SET last_seen = ?, lying_since = CASE WHEN ? THEN COALESCE(lying_since, ?) END WHERE id = ?", (now, seen.lying, now, visit))
         return self.store.rows("SELECT * FROM visits WHERE id = ?", visit)[0], is_new
+
+    def _gap(self, frame: Frame, seen: Seen, zone: str) -> timedelta:
+        matters = seen.type not in rules.VEHICLES and rules.could_matter(seen, zone, frame.time, self.site)
+        return UNWATCHED if matters and frame.sightings is None else NEW_VISIT_AFTER
 
     def _still_here(self, frame: Frame, seen: Seen, zone: str) -> int | None:
         """Text describes the same person in different words, so a fitting description at the same place shortly before is the same visit."""
         recent = self.store.rows("SELECT e.id, e.name FROM visits v JOIN entities e ON e.id = v.entity WHERE e.site = ? AND e.type = ? AND v.zone = ? AND v.left = 0 AND v.last_seen >= ? ORDER BY e.name = ? DESC, v.id DESC",
-                                 self.site.name, seen.type, zone, (frame.time - NEW_VISIT_AFTER).isoformat(), seen.name)
+                                 self.site.name, seen.type, zone, (frame.time - self._gap(frame, seen, zone)).isoformat(), seen.name)
         return next((r["id"] for r in recent if r["id"] not in self.matched and may_be_same(r["name"], seen.name)), None)
 
     def _left(self, frame: Frame) -> None:
@@ -203,19 +214,22 @@ class Agent:
         return text
 
     def _alert(self, frame: Frame, seen: Seen, zone: str, visit: dict, status: str) -> None:
-        here = (frame.time - datetime.fromisoformat(visit["entered"])).total_seconds()
+        here, first_here = ((frame.time - datetime.fromisoformat(visit[k])).total_seconds() for k in ("since", "entered"))
         lying = (frame.time - datetime.fromisoformat(visit["lying_since"])).total_seconds() if visit["lying_since"] else 0
         broken = rules.met(seen, zone, frame.time, here, lying, self.site)
         if status == "needs a human" and not broken:
             broken = ["unclear"]
+        broken = [(name, status) for name in broken]
+        # Here before and here again, but not watched in between: only a human can tell whether it was loitering
+        broken = broken or [(name, "needs a human") for name in rules.met(seen, zone, frame.time, first_here, lying, self.site)]
         now = frame.time.isoformat()
-        for name in broken:
+        for name, status in broken:
             rule = rules.RULES.get(name) or rules.Rule("unclear", "medium", "Unclear {name} at {zone}, please check", "Look at the pictures and decide.")
             unsure = status == "needs a human"
             self.breaking[name, zone, unsure] += seen.count
             most = self.breaking[name, zone, unsure]
-            known = self.store.rows("SELECT * FROM alerts WHERE site = ? AND rule = ? AND zone = ? AND last_time >= ? ORDER BY id DESC LIMIT 1",
-                                    self.site.name, rule.name, zone, (frame.time - SAME_INCIDENT).isoformat())
+            known = self.store.rows("SELECT * FROM alerts WHERE site = ? AND rule = ? AND zone = ? AND (last_time >= ? OR visit = ?) ORDER BY id DESC LIMIT 1",
+                                    self.site.name, rule.name, zone, (frame.time - SAME_INCIDENT).isoformat(), visit["id"])
             if known and known[0]["status"] == "stood down":
                 known = []
             first = known[0] if known else None
@@ -228,11 +242,11 @@ class Agent:
             text = f"{rule.text.format(zone=label(zone), name=seen.name)}, {when:%H:%M}."
             if most > 1 and text.startswith("Person "):
                 text = f"{most} people {text.removeprefix('Person ')}"
-            if unsure and name != "unclear":
+            if unsure and name not in ("unclear", "unread"):
                 text = "Please check: possible " + text[0].lower() + text[1:] if most == 1 else f"Please check: possibly {text}"
             if not first:
                 self.store.add("alerts", site=self.site.name, time=now, zone=zone, rule=rule.name, level=rule.level, status=status, text=text, advice=rule.advice,
-                               frame=frame.id, last_time=now, most=most)
+                               frame=frame.id, last_time=now, most=most, visit=visit["id"])
             elif upgrade:
                 self.store.db.execute("UPDATE alerts SET time = ?, status = ?, text = ?, frame = ?, last_time = ?, most = ? WHERE id = ?", (now, status, text, frame.id, now, most, first["id"]))
             else:
@@ -241,9 +255,12 @@ class Agent:
     def _log_each(self, frame: Frame, new: list[tuple[Sighting, dict, bool]]) -> None:
         for sighting, visit, real in new:
             seen, zone = sighting.seen, sighting.zone
+            if seen.type == "unread":
+                self._event(frame, zone, None, f"Not understood at {label(zone)}, {frame.time:%H:%M}: \"{frame.description}\"")
+                continue
             name = seen.name if real else "Possible " + seen.name[0].lower() + seen.name[1:]
             again = self._visits_today(frame, zone, visit, seen.name) if seen.type in rules.VEHICLES and real else ""
-            self._event(frame, zone, visit["entity"], f"{name} spotted at {label(zone)}, {frame.time:%H:%M}.{again}")
+            self._event(frame, zone, visit["entity"], f"{name} spotted at {label(zone)}, {frame.time:%H:%M}.{again}{' Looks like security, so no alert.' if seen.guard else ''}")
 
     def _log_counts(self, frame: Frame, real: list[Sighting]) -> None:
         """Busy video: a line when people or vehicles appear at a place, and when there are clearly more than before."""
