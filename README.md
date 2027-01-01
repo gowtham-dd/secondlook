@@ -1,5 +1,75 @@
 # SecondLook
 
-A drone security analyst that checks before it alerts.
+**A drone security analyst that checks before it alerts.**
 
-When a sighting is unclear and would matter, the agent looks again before it wakes anyone up. Critical dangers are reported at once.
+Most systems analyse what the drone saw. SecondLook also decides where it should look next. When a sighting is unclear and would matter, it looks again before it wakes anyone up. Critical dangers are reported at once.
+
+## What it does
+- **Watch:** real drone video with the people and vehicles it found, its alerts, and every second look with the reason
+- **Search:** every frame by object, place and time
+- **Ask:** "What happened at the gate after midnight?" Answers name the frames that prove them
+- **Try it:** write your own frames and see what the agent does
+
+## How it works
+
+```mermaid
+flowchart LR
+    V[Video or text frames] --> M[Memory and<br/>frame index]
+    M --> U{Unclear and<br/>would matter?}
+    U -- yes --> S[Safety limits] --> P[Trained policy:<br/>zoom, fly closer,<br/>decide or ask a human] --> M
+    U -- no --> R[Fixed alert rules]
+    R --> D[Dashboard]
+    M --> Q[Search and AI answers] --> D
+```
+
+The policy is trained with reinforcement learning. Alerts come from fixed rules, never from AI, so the same event always gives the same alert.
+
+## Results
+
+| Question | Result |
+|---|---|
+| Does zooming help tell people from objects? | Yes, separation rose from 0.60 to 0.86 (0.5 is guessing), on 80 finds judged by eye |
+| Alerts on three real clips | From 69 to 5 after watching first and grouping. One of the 5 is a false alarm |
+| Trained policy against a handwritten rule | Misses 2.4% against 3.9%, but false alarms 3.6% against 1.6%. In a simulator with assumed numbers |
+
+All experiments, including what did not work, are in [docs/DECISIONS.md](docs/DECISIONS.md).
+
+## Run it
+You need [uv](https://docs.astral.sh/uv/) and Node.js 24.
+
+```bash
+cd frontend
+npm ci
+npm run build
+cd ../backend
+uv sync --no-group video
+uv run --no-sync uvicorn secondlook.api:create_app --factory
+```
+
+Open http://localhost:8000. AI is optional: copy `backend/.env.example` to `backend/.env` and add your keys. Without them, answers come from plain search.
+
+| In `backend` | Command |
+|---|---|
+| Tests | `uv run --no-sync pytest` |
+| Scenarios in the terminal | `uv run --no-sync python -m secondlook demo` |
+| Compare the policies | `uv run --no-sync python -m secondlook compare` |
+| Train again | `uv run --no-sync python -m secondlook train` |
+
+## Documents
+
+| Document | What is in it |
+|---|---|
+| [Feature spec](docs/FEATURE_SPEC.md) | The value, requirements, alert rules and test scenarios |
+| [High-level design](docs/HLD.md) | The parts, the main decisions, failures and growth |
+| [Low-level design](docs/LLD.md) | Agent loop, policy, tables, API and security |
+| [Decisions and results](docs/DECISIONS.md) | Prompts, choices and measurements |
+
+## Branches
+`main` is the released version and `develop` is the next one. Each large part gets one `feature/` branch and arrives by pull request after the tests pass.
+
+## Credits
+- Drone video: [MEVA](https://mevadata.org), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shortened and made smaller
+- Detector: [D-FINE](https://github.com/Peterande/D-FINE), Apache 2.0
+- The idea of looking twice grew out of NEXUS AI, an earlier team project
+
+Telemetry, site rules and text scenarios are simulated.

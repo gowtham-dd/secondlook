@@ -49,3 +49,62 @@ RL does not win on everything: at x3 it misses a little less and asks less, but 
 In a harder world than it was trained for, it still had the lowest cost (1.12 against 1.19) but missed 18.1% against 9.6% by hand.
 
 **AI tool use:** Claude Code wrote the engine, the simulator and the tests from these decisions.
+
+## Version 1, 1 January 2027
+
+**Gowtham's prompts, shortened**
+6. Build version 1: dashboard, backend, security checks, AI with Gemini on Vertex AI and Groq as fallback, real videos, FlytBase's look, simple to use.
+7. Commit everything, use pull requests, write the HLD and LLD, and keep a few valuable branches instead of one for each small feature.
+
+**Decisions**
+
+| Decision | Why |
+|---|---|
+| Three MEVA clips: a crowd, people on a road, a morning drop-off | Real DJI drone video in 4K, free to use with credit |
+| React and Vite instead of Next.js | The Python server can serve the finished pages, so there is only one server and a stricter browser policy |
+| A missed threat now costs three times more | The first policy missed more than the handwritten rule |
+| Watch for 3 seconds before a second look in video | Movement tells people from roof equipment |
+| One alert for each rule and place in 10 minutes | A guard needs one message for a group, not one for each person |
+| Branches: `main`, `develop`, and one for each large part | Easy to follow |
+
+**Result 3: full clips, whole frame against 16 parts.** Average number found in a frame, 31 frames a clip. Finds, not checked people.
+
+| Clip | People, whole | People, parts | Vehicles, whole | Vehicles, parts |
+|---|---|---|---|---|
+| Crowd at the entrance | 8.5 | 39.8 | 9.6 | 11.7 |
+| People on the service road | 0.3 | 19.3 | 16.3 | 21.5 |
+| Morning drop-off | 2.1 | 6.9 | 18.9 | 47.3 |
+
+Time for a frame: about 1.1 s whole and 16.6 s in parts, with three videos running at once on a laptop.
+
+**Result 4: can the detector tell people from objects?** 80 finds judged by eye, 54 were people. The judging was done by Claude Code from enlarged pictures, and Gowtham has not yet checked it. 0.5 is guessing, 1 is perfect.
+
+| Evidence | Separation (AUC) |
+|---|---|
+| First score | 0.60 |
+| Zoom, 4 times taller than the person | 0.76 |
+| Zoom, 6 times | 0.83 |
+| Zoom, 10 times | **0.86** |
+| Movement | 0.73 |
+
+Of 28 finds that moved clearly, 25 were people. The best zoom was picked on these same 80 finds, so expect a little less on new video.
+
+**Result 5: alerts on the real clips.** The first version gave 69 alerts. Watching first, movement and grouping brought it to 5. One of the 5 is wrong: air conditioners on a roof are reported as 2 people.
+
+**Result 6: the policy trained again**, with a dearer miss and the zoom strength from result 4. Simulator, 40,000 sightings.
+
+| Policy | Cost | Missed | False alarms | Human asked |
+|---|---|---|---|---|
+| Never look | 6.36 | 87.6% | 2.6% | 0% |
+| Zoom once | 2.74 | 35.3% | 4.0% | 0% |
+| Written by hand | 1.10 | 3.9% | 1.6% | 22.0% |
+| Learned (RL) | **1.04** | **2.4%** | 3.6% | 24.6% |
+
+In a harder world: by hand 1.93, 10.8%, 5.8%, 30.7%. Learned 1.74, 7.3%, 10.3%, 31.1%.
+RL misses less and costs less, but the handwritten rule gives about half the false alarms.
+
+**Mistakes found on the way**
+- Downloads were cut off, and the video archive holds a damaged copy of one file. The fetch script now handles both.
+- Some "first view" pictures showed the wrong place, because the cut was taller than the frame. Detections were not affected.
+
+**Not tested yet:** Gemini and Groq with real keys (only with stand-ins), and the running site on Render.

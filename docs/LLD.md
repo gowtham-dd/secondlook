@@ -1,0 +1,129 @@
+# Low-level design
+
+The details of each part. The overall picture is in [HLD.md](HLD.md).
+
+## Code
+
+| File in `backend/secondlook` | Job |
+|---|---|
+| `agent.py` | Takes frames in order: remember, look again, apply rules, log |
+| `belief.py` | Adds up evidence from several looks |
+| `safety.py` | What the agent may do now, and why not |
+| `learning.py` | Simulator, Q-learning, handwritten policies, comparison |
+| `rules.py` | Alert rules and settings of a site |
+| `reading.py` | Reads objects from a text frame |
+| `store.py` | Tables and frame search |
+| `analyst.py`, `ai.py` | Answers, summaries and captions. AI services and their limits |
+| `library.py`, `api.py` | Loads all recordings. Web server and security |
+| `video/` | Fetch, detect, track and build. Runs on a laptop only |
+
+The website is in `frontend/src`, with one file for each page.
+
+## One frame
+
+```mermaid
+sequenceDiagram
+    participant F as Frame
+    participant A as Agent
+    participant M as Memory
+    participant S as Safety limits
+    participant P as Policy
+    participant R as Rules
+    F->>A: telemetry and objects
+    A->>M: seen before? same visit?
+    opt Critical danger
+        A->>R: alert at once
+    end
+    loop Unclear and would matter, 2 looks at most
+        A->>S: what is allowed?
+        S->>P: allowed actions only
+        P->>A: zoom, fly closer, decide or ask a human
+        A->>M: store the look, the reason and the result
+    end
+    A->>R: does a real sighting break a rule?
+    R->>M: one alert for each rule and place, updated while it goes on
+```
+
+**In video** the agent first watches an unclear person for 3 seconds, so movement can count as evidence. Text frames are minutes apart, so there it looks at once.
+
+**One alert for one incident:** the same rule at the same place within 10 minutes updates the open alert, and keeps the largest number of people seen. A critical danger that was checked and turned out harmless never silences a later one.
+
+## How sure the agent is
+Each look gives a score, where 0.5 says nothing. Scores are added as log odds to a starting value of 30% (*assumed*).
+
+| Sure | Meaning |
+|---|---|
+| 10% or less | Harmless |
+| Between 10% and 80% | Unclear, a second look is considered |
+| 60% or more, when it decides | Counts as real, so the rules apply |
+
+In video, scores come from measurement: 80 finds were judged by eye, and each detector score was turned into how often such a find was a real person. Walking also counts as evidence for a person.
+
+Two looks at the same moment are not fully independent, so the real certainty is a little lower than the number shown.
+
+## The learned policy
+- **State:** how sure (11 steps), size (4 steps), zoomed or not, looks used, whether flying closer is allowed, and the level of the rule
+- **Actions:** zoom, fly closer, decide, ask a human
+- **Costs** (*assumed*): missed threat 30 or 15, false alarm 4, asking a human 2, flying closer 1, zoom 0.1
+- **Learning:** Q-learning with a table, 300,000 simulated sightings, seconds on a laptop
+- **Use:** always the action with the lowest expected cost, so the same input gives the same choice
+
+The strength of a zoom in the simulator was set from the 80 judged finds. The costs stay assumed.
+
+## Safety limits
+
+| Limit | Effect |
+|---|---|
+| Battery 30% or lower | No flying closer |
+| Would go below 15 m | No flying closer |
+| No-fly area or recorded video | No flying closer |
+| 2 looks used | Only decide or ask a human |
+
+## Tables
+
+| Table | Main fields |
+|---|---|
+| `frames` | site, id, time, zone, position, altitude, battery, description, second, image |
+| `detections` | site, frame, entity, type, name, zone, score, height, how sure, box |
+| `entities` | site, type, name, first and last seen |
+| `visits` | entity, zone, entered, last seen, lying since, how sure, settled |
+| `events` | site, time, zone, entity, text, frame |
+| `alerts` | site, time, zone, rule, level, status, text, advice, frame, last time, most people |
+| `looks` | site, frame, step, action, reason, before, after, pictures |
+
+`frames` is unique by site and id. `settled` means the agent has decided about this visit and does not look again.
+
+## Real video
+1. **Sample** one frame a second from the 4K clip.
+2. **Detect** in 16 overlapping parts, because small people disappear when the whole frame is made small. The whole frame is also measured, for comparison.
+3. **Measure the movement** of the drone with optical flow, so places on the ground stay in place.
+4. **Track** by distance, not by overlap: small people do not overlap from one second to the next.
+5. **Zoom** on unclear people in restricted areas: a new detection on a cut from the 4K original, 10 times taller than the person. Cuts of 4 and 6 times were worse at telling people from objects.
+
+## API
+
+| Request | Answer |
+|---|---|
+| `GET /api/sources`, `/api/sources/{id}` | Recordings, and everything about one |
+| `GET /api/search?type&zone&source&start&end` | Frames, by object, place and hours |
+| `POST /api/ask` | An answer with the records that prove it |
+| `POST /api/try` | Runs up to 12 frames of the visitor, and keeps nothing |
+| `GET /api/results`, `/api/health` | Experiment results. Which AI services are set up |
+
+**How a question is answered:** search the records, give only those to the AI, and accept the answer only if it names records that were really given. Otherwise the reply is "I have no record of that".
+
+## Security
+
+| Risk | Protection |
+|---|---|
+| Keys leak | Only on the server, in files that git ignores. Error messages of AI services are never logged or shown |
+| High AI bill | 10 questions a minute for each address, and a limit a day for everybody together |
+| Instructions hidden in text or pictures | Marked as data, cannot close the data block, and AI cannot raise or stop an alert |
+| Invented answers | Must name real records |
+| Harmful input | Every field has a type, a length and a list of allowed values. Requests over 32 KB are refused |
+| Database attacks | Values are never part of the SQL text |
+| Attacks on the browser | Only own scripts run, no embedding in other sites, no outside fonts |
+| Visitors disturb each other | Recordings are read-only, and each try-out has its own memory |
+| Privacy | No face recognition, nobody is named |
+
+Known gap: there is no sign-in, because the demo is public and holds no private data. A real product needs one.
