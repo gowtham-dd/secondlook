@@ -39,8 +39,8 @@ The policy is trained with reinforcement learning. Alerts come from fixed rules.
 |---|---|
 | Does zooming help tell people from objects? | Yes, separation rose from 0.60 to 0.86 (0.5 is guessing), on 80 finds judged by eye |
 | Can Gemini tell people from objects in the zoomed picture? | 79 of 80 right, where the detector alone separates them with 0.86. The answers it is checked against came from another AI, not yet from a person |
-| People reported on three real clips | 29 if every first look counts, 22 after watching first, 19 after the second look, 4 alerts after grouping. One of the 4 is wrong |
-| What did the second look do there? | It cleared 5 of 6 "people" on a roof that were only vents, and it found one person on the road who was missed before |
+| People reported on three real clips | 29 if every first look counts, 22 after watching first, 19 after the second look, 16 after comparing several moments, 3 alerts after grouping. None of the 3 is known to be wrong |
+| What did the second look do there? | It cleared 5 of 6 "people" on a roof that were only vents. The sixth went when two different AI checks agreed. It also found one person on the road who was missed before |
 | 60 written cases that the system had never seen | AI reader with fixed rules: 60 right. Word list, used when no AI answers: 25 right, 21 passed to a human, 9 missed without a word |
 | How often can a drone fly closer when it is needed? | 58% if only the drone that saw it may go, 90% if the best of three goes. In a simulation with assumed numbers |
 | Trained policy (RL) against a tuned handwritten rule | Almost equal: cost 1.04 against 1.06. In a simulator with assumed numbers |

@@ -22,6 +22,7 @@ SILENT = timedelta(minutes=30)  # a drone that did not report for this long is n
 ROAMING = timedelta(minutes=30)
 ON_THE_WAY = timedelta(minutes=2)  # a drone that was sent looks at one place only
 RUNNING = 7.0  # metres a second. Nobody gets from one place to another faster
+COMPARED = 0.04  # how sure it still is when two different AI checks of several moments say that nothing is there
 WATCH_SECONDS = 3  # in video, see first whether it moves
 
 
@@ -45,6 +46,7 @@ class Sighting:
     looks: dict[str, Look] = field(default_factory=dict)
     watched: int | None = None    # seconds in view so far, for video
     motion: float | None = None   # evidence from how it moved meanwhile
+    not_real: str = ""            # what it is instead, when two AI checks agree. Made beforehand, see video/agree.py
 
 
 @dataclass(frozen=True)
@@ -81,7 +83,7 @@ class Frame:
         d["looks"] = {k: Look(**v) for k, v in d.get("looks", {}).items()}
         if "sightings" in d:
             d["sightings"] = [Sighting(Seen(s["type"], s["name"]), s["score"], s["height_px"], s["zone"], tuple(s["box"]),
-                                       {k: Look(**v) for k, v in s.get("looks", {}).items()}, s.get("watched"), s.get("motion")) for s in d["sightings"]]
+                                       {k: Look(**v) for k, v in s.get("looks", {}).items()}, s.get("watched"), s.get("motion"), s.get("not_real", "")) for s in d["sightings"]]
         return cls(**d)
 
 
@@ -161,6 +163,11 @@ class Agent:
             if not wait:
                 belief, asked = self._look_again(frame, sighting, scores, level)
                 self.store.db.execute("UPDATE visits SET settled = ? WHERE id = ?", (frame.time.isoformat(), visit["id"]))
+                if sighting.not_real and (asked or belief >= ALERT_AT):
+                    self._compare(frame, sighting, belief)
+                    asked = False
+        if sighting.not_real and not critical:
+            belief = min(belief, COMPARED)
 
         self.store.db.execute("UPDATE visits SET belief = ? WHERE id = ?", (belief, visit["id"]))
         self.store.add("detections", site=self.site.name, frame=frame.id, entity=visit["entity"], type=seen.type, name=seen.name, zone=zone,
@@ -255,6 +262,13 @@ class Agent:
             scores = scores + [look.score]
             now = replace(now, belief=after, height_px=look.height_px, looks=now.looks + 1, zoomed=now.zoomed or action == ZOOM,
                           altitude=now.altitude / 2 if action == CLOSER else now.altitude)
+
+    def _compare(self, frame: Frame, sighting: Sighting, belief: float) -> None:
+        """The last step in video: the best pictures of several moments. Only noted here, the two AI checks were made beforehand."""
+        last = self.store.rows("SELECT step FROM looks WHERE site = ? ORDER BY id DESC LIMIT 1", self.site.name)[0]
+        self.store.add("looks", site=self.site.name, frame=frame.id, step=last["step"] + 1, action="compare",
+                       reason=f"Two different AI checks compared the best pictures of several moments. Both say that there is no {sighting.seen.type}.",
+                       before=round(belief, 3), after=COMPARED, seen=f"Gemini sees {sighting.not_real}", seconds=0, zone=sighting.zone, drone=frame.drone)
 
     def _who(self, frame: Frame) -> tuple[fleet.Option | None, list[fleet.Option]]:
         """Which drone would fly closer. With one drone there is nothing to choose."""

@@ -81,9 +81,9 @@ def test_the_chat_moves_the_screen_in_one_step():
 
 
 def test_facts_are_told_only_after_the_result_was_seen():
-    ai = Scripted({"code": "len(alerts())", "answer": "There are 99 alerts.", "done": True}, {"answer": "There are 7 alerts.", "done": True})
+    ai = Scripted({"code": "len(alerts())", "answer": "There are 99 alerts.", "done": True}, {"answer": "There are 6 alerts.", "done": True})
     reply = say(client(ai), "how many alerts?")
-    assert reply["answer"] == "There are 7 alerts." and '"result": 7' in ai.prompts[1]
+    assert reply["answer"] == "There are 6 alerts." and '"result": 6' in ai.prompts[1]
 
 
 def test_proof_comes_only_from_records_that_were_read():
@@ -101,12 +101,12 @@ def test_a_failed_program_is_repaired_and_does_not_move_the_screen():
 def test_unchecked_counts_are_never_given_for_a_place():
     """The detector sees six people on the roof. The second look found that they are vents, so only the log may say who was there."""
     ai = Scripted({"code": "['raw_people' in f for f in search(place='roof')][0]"}, {"code": "max(f['raw_people'] for f in search())"}, {"answer": "ok", "done": True})
-    assert [json.loads(p["result"])["result"] for p in say(client(ai), "roof?")["programs"]] == [False, 47]
+    assert [json.loads(p["result"])["result"] for p in say(client(ai), "roof?")["programs"]] == [False, 46]
 
 
 def test_the_checked_log_says_who_was_on_the_roof():
-    ai = Scripted({"code": "[r['text'] for r in log(place='roof') + alerts(place='roof')]"}, {"answer": "ok", "done": True})
-    assert json.loads(say(client(ai), "roof?")["programs"][0]["result"])["result"] == ["1 person spotted at roof, 10:22.", "Person in restricted area at roof, 10:22."]
+    ai = Scripted({"code": "[len(log(place='roof') + alerts(place='roof')), len(second_looks(place='roof', ended='harmless')) > 0]"}, {"answer": "ok", "done": True})
+    assert json.loads(say(client(ai), "roof?")["programs"][0]["result"])["result"] == [0, True]
 
 
 def test_the_agent_can_be_tested_from_the_chat():
@@ -161,11 +161,6 @@ def test_only_important_words_are_repaired(plain, text, words):
     assert found["words"] == words
     if words == ["truck"]:
         assert "truck_twice" in {f["source"] for f in found["frames"]}
-
-
-def test_a_known_wrong_alert_is_marked_for_the_assistant():
-    ai = Scripted({"code": "[a['place'] for a in alerts() if 'known_error' in a]"}, {"answer": "ok", "done": True})
-    assert json.loads(say(client(ai), "x")["programs"][0]["result"])["result"] == ["roof"]
 
 
 def test_a_tie_between_two_actions_is_explained(plain):

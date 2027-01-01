@@ -7,7 +7,7 @@ import { useWorld } from './useWorld'
 import type { Flight } from './world'
 
 type Step = { index: number; total: number; frame: Frame; events: LogEvent[]; looks: Look[]; alerts: Alert[]; took: number }
-const MOVES: Record<Look['action'], [IconName, string]> = { zoom: ['zoom', 'Zoom in'], fly_closer: ['closer', 'Fly closer'], decide: ['check', 'Decide'], ask_human: ['ask', 'Ask a human'] }
+const MOVES: Record<Look['action'], [IconName, string]> = { zoom: ['zoom', 'Zoom in'], fly_closer: ['closer', 'Fly closer'], compare: ['zoom', 'Compare moments'], decide: ['check', 'Decide'], ask_human: ['ask', 'Ask a human'] }
 
 /** The server runs the agent frame by frame and sends each decision when it is made. */
 export function Live({ rest: [wanted] }: { rest: string[] }) {
