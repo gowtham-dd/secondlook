@@ -16,7 +16,7 @@ class Fake:
     def __init__(self, name, reply=None):
         self.name, self.reply, self.prompts = name, reply, []
 
-    def ask(self, system, prompt, schema, pictures):
+    def ask(self, system, prompt, schema, pictures, **_):
         self.prompts.append((system, prompt))
         if self.reply is None:
             raise RuntimeError("down")
@@ -66,7 +66,7 @@ def test_no_record_is_said_openly(plain):
 
 def test_search_by_object_and_hours_across_midnight(plain):
     found = plain.get("/api/search", params={"type": "person", "zone": "main_gate", "start": "23:30", "end": "00:30"}).json()
-    assert [f["id"] for f in found] == ["g1", "g2", "g3"]
+    assert [f["id"] for f in found["frames"]] == ["g1", "g2", "g3"]
 
 
 def test_every_source_opens_and_has_a_sentence(plain):
@@ -123,7 +123,7 @@ def test_security_headers_are_on_every_answer(plain):
 
 
 def test_health_names_services_but_no_settings():
-    assert client(Fake("Gemini"), groq_api_key="secret-key").get("/api/health").json() == {"ok": True, "ai": ["Gemini"]}
+    assert client(Fake("Gemini"), groq_api_key="secret-key").get("/api/health").json() == {"ok": True, "ai": ["Gemini"], "voice": False}
 
 
 @pytest.mark.parametrize("path", ["/docs", "/openapi.json", "/media/../api.py", "/media/%2e%2e/api.py", "/media/..%5capi.py", "/.env"])
@@ -139,7 +139,7 @@ def test_unknown_sources_are_refused(plain, source):
 
 
 def test_search_text_is_never_run_as_sql(plain):
-    assert plain.get("/api/search", params={"zone": "x' OR '1'='1"}).json() == []
+    assert plain.get("/api/search", params={"zone": "x' OR '1'='1"}).json()["frames"] == []
 
 
 @pytest.mark.parametrize("change", [{"time": "25:00"}, {"zone": "moon"}, {"description": "x" * 201}, {"battery": 500}, {"extra": 1}])

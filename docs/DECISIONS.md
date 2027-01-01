@@ -213,3 +213,37 @@ RL is 2% cheaper here and 5% cheaper in the harder world. The big win comes from
 - Someone dressed as a guard is logged, but does not alert. A real product would check the guard plan or a badge.
 - Typing mistakes are only understood for a few important words in English. Other languages go to a human.
 - Alerts are shown on our pages only. The next step is to send them to the system that the guard already uses.
+
+## Version 2.2, 1 January 2027
+
+**Gowtham's prompt, shortened**
+
+13. The Search page has no search bar. Replace the Ask page by a chatbot that can operate everything through code mode, with real-time voice over the Google Live API. Neat and clear.
+
+**Decisions**
+
+| Decision | Why |
+|---|---|
+| The assistant is a window on every page, not a page | You see the screen move while you talk |
+| Code mode instead of one tool for each endpoint | One program reads, counts and opens in one step. The website shows the program, so the answer can be checked |
+| Our own small runner instead of Python's `exec` | No list of forbidden words makes `exec` safe. A list of allowed parts does |
+| The search bar works without AI | It answers at once, costs nothing and gives the same result each time |
+| `gemini-3.8-live` in `us-central1` | Tried with our account: this model and two older ones answered. The older native-audio model has passed its listed end date |
+
+**Found by trying it with the real AI, and fixed**
+
+| What happened | Now |
+|---|---|
+| "Was anyone on the roof?" gave six people. They were roof vents that the second look had already rejected | Detector counts are called raw and never given for a place. The answer is the one person in the log |
+| It added up people over 31 frames and said 1,400 vehicles | It compares the highest single frame |
+| It looked only at the open recording and said nobody was on the roof | It looks at the whole site, unless the visitor says "this" or "here" |
+| "Open that moment" was not understood | Earlier answers are sent with their proof |
+| It called a separation of 0.98 "98% accuracy" | The meaning of each result is explained to the AI |
+| The first answer after a start sometimes took 50 seconds | A lost sign-in connection is given up after 3 seconds. Later answers take about 2 to 8 seconds |
+
+**Measured:** in two spoken questions the voice started 1.4 and 2.5 seconds after the question ended. These are single tries, not an average.
+
+**Still open**
+- The one person on the roof is most likely roof equipment too. It is the false alarm we already report.
+- Voice was tested with a computer voice and a recorded question, not yet with many people, accents or noise.
+- The assistant reads only. Closing an alert or changing a rule would need sign-in first.

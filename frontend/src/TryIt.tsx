@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { call, place } from './api'
 import { Alerts, Bar, Head, Log, Looks, Panel } from './parts'
 import type { Report } from './types'
@@ -14,8 +14,17 @@ const EXAMPLES: [string, Row[]][] = [
 ]
 const PLACES = ['main_gate', 'garage', 'fence', 'storage']
 
-export function TryIt({ rest: _ }: { rest: string[] }) {
-  const [rows, setRows] = useState(EXAMPLES[0][1])
+/** The assistant can open this page with frames in the address. Anything else gives no frames. */
+function sent(text = ''): Row[] {
+  try {
+    const all = JSON.parse(text)
+    return Array.isArray(all) ? all.slice(0, 12).filter((r) => typeof r?.time === 'string' && typeof r.zone === 'string' && typeof r.description === 'string').map((r) => row(r.time, r.zone, r.description, { clear: r.clear !== false, closer: String(r.closer ?? 'real'), battery: Number(r.battery ?? 80) })) : []
+  } catch { return [] }
+}
+
+export function TryIt({ rest: [asked] }: { rest: string[] }) {
+  const [rows, setRows] = useState(() => { const given = sent(asked); return given.length ? given : EXAMPLES[0][1] })
+  useEffect(() => { if (sent(asked).length) run() }, [])
   const [report, setReport] = useState<Report>()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)

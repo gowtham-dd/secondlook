@@ -6,9 +6,10 @@ import './style.css'
 import './home.css'
 import './board.css'
 import './detail.css'
+import './chat.css'
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Ask } from './Ask'
+import { Chat } from './Chat'
 import { Dashboard } from './Dashboard'
 import { Home } from './Home'
 import { Live } from './Live'
@@ -16,17 +17,19 @@ import { Search } from './Search'
 import { TryIt } from './TryIt'
 import { Watch } from './Watch'
 
-const PAGES = { home: ['Story', Home], dashboard: ['Dashboard', Dashboard], live: ['Live', Live], watch: ['Replay', Watch], search: ['Search', Search], ask: ['Ask', Ask], try: ['Try it', TryIt] } as const
+const PAGES = { home: ['Story', Home], dashboard: ['Dashboard', Dashboard], live: ['Live', Live], watch: ['Replay', Watch], search: ['Search', Search], try: ['Try it', TryIt] } as const
 type Page = keyof typeof PAGES
 
+const decoded = (part: string) => { try { return decodeURIComponent(part) } catch { return '' } }
+
 function App() {
-  const [hash, setHash] = useState(location.hash)
+  const [{ hash, visit }, setAt] = useState({ hash: location.hash, visit: 0 })
   useEffect(() => {
-    const changed = () => setHash(location.hash)
+    const changed = () => setAt((old) => ({ hash: location.hash, visit: old.visit + 1 }))
     addEventListener('hashchange', changed)
     return () => removeEventListener('hashchange', changed)
   }, [])
-  const parts = hash.replace(/^#\//, '').split('/').map(decodeURIComponent)
+  const parts = hash.replace(/^#\//, '').split('/').map(decoded)
   const page = (parts[0] in PAGES ? parts[0] : 'home') as Page
   const View = PAGES[page][1]
   return (
@@ -38,12 +41,13 @@ function App() {
           {(Object.keys(PAGES) as Page[]).map((p) => <a key={p} href={`#/${p}`} aria-current={p === page ? 'page' : undefined}>{PAGES[p][0]}</a>)}
         </nav>
       </header>
-      <main id="main" className={page === 'home' || page === 'dashboard' || page === 'live' ? 'full' : ''} tabIndex={-1} key={page}><View key={page} rest={parts.slice(1)} /></main>
+      <main id="main" className={page === 'home' || page === 'dashboard' || page === 'live' ? 'full' : ''} tabIndex={-1} key={page}><View key={page === 'watch' ? page : visit} rest={parts.slice(1)} /></main>
       <footer>
         <div className="ridge" aria-hidden="true" />
         <p className="brand"><img src="/icon.svg" alt="" width="30" height="30" />SecondLook</p>
         <p>Drone video: <a href="https://mevadata.org" target="_blank" rel="noreferrer">MEVA</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>, shortened and made smaller. Telemetry and site rules are simulated.</p>
       </footer>
+      <Chat />
     </>
   )
 }

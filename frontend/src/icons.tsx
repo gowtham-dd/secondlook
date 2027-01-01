@@ -25,6 +25,9 @@ export const MAPS = {
   note: ['.kkkkkkkk..', '.kwwwwwwkk.', '.kwwwwwwwk.', '.kwkkkkwwk.', '.kwwwwwwwk.', '.kwkkkkkwk.', '.kwwwwwwwk.', '.kwkkkwwwk.', '.kwwwwwwwk.', '.kkkkkkkkk.', '...........'],
   eye: ['...........', '...kkkkk...', '..kwwwwwk..', '.kwwbbbwwk.', 'kwwbbkbbwwk', 'kwwbkkkbwwk', 'kwwbbkbbwwk', '.kwwbbbwwk.', '..kwwwwwk..', '...kkkkk...', '...........'],
   lock: ['...kkkkk...', '..kk...kk..', '..kk...kk..', '..kk...kk..', '.kkkkkkkkk.', '.kyyyyyyyk.', '.kyyykyyyk.', '.kyyykyyyk.', '.kyyyyyyyk.', '.kkkkkkkkk.', '...........'],
+  mic: ['....kkk....', '...krrrk...', '...krwrk...', '...krrrk...', '.k.krrrk.k.', '.k.krrrk.k.', '.k..kkk..k.', '.kk.....kk.', '..kkkkkkk..', '.....k.....', '...kkkkk...'],
+  send: ['kk.........', 'kbkk.......', 'kbbbkk.....', '.kbbbbkk...', '.kbbbbbbkk.', '..kkkkkbbbk', '.kbbbbbbkk.', '.kbbbbkk...', 'kbbbkk.....', 'kbkk.......', 'kk.........'],
+  close: ['kk.......kk', 'kkk.....kkk', '.kkk...kkk.', '..kkk.kkk..', '...kkkkk...', '....kkk....', '...kkkkk...', '..kkk.kkk..', '.kkk...kkk.', 'kkk.....kkk', 'kk.......kk'],
 } as const
 export type IconName = keyof typeof MAPS
 
