@@ -19,6 +19,7 @@ flowchart LR
     subgraph Laptop["On a laptop, once for each video"]
         V[4K drone video] --> D[Detector and tracker]
         D --> Z[Zoomed second views]
+        Z --> O[Second opinion<br/>by Gemini]
         V --> C[Captions by Gemini]
     end
     subgraph Server["Web server"]
@@ -31,7 +32,7 @@ flowchart LR
         DB --> Q[Search and questions]
         Q <--> AI[Gemini, then Groq]
     end
-    Z --> F
+    O --> F
     C --> F
     DB --> W[Dashboard]
     Q --> W
@@ -43,6 +44,7 @@ flowchart LR
 | Memory and index | Keeps frames, objects, visits and events | No |
 | Learned policy | Picks zoom, fly closer, decide or ask a human | Yes, Q-learning |
 | Safety limits | Removes actions that are not allowed, before the policy chooses | **No** |
+| Second opinion | Says what a zoomed picture shows, as evidence | Yes, Gemini |
 | Alert rules | Decide when to alert | **No** |
 | Analyst | Describes, summarises and answers from the records | Yes, Gemini or Groq |
 

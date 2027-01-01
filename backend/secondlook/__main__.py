@@ -27,12 +27,12 @@ def demo() -> None:
 
 
 def compare() -> None:
-    policies = {"never look": learning.never_look, "zoom once": learning.zoom_once, "by hand": learning.by_hand, "learned": learning.Learned()}
+    policies = {"never look": learning.never_look, "zoom once": learning.zoom_once, "by hand": learning.by_hand, "by hand, tuned": learning.by_hand_tuned, "learned": learning.Learned()}
     for title, scale in (("World as assumed", learning.CLARITY), ("Harder world (half as clear), not retrained", 2 * learning.CLARITY)):
-        print(f"\n{title}\n{'policy':12}{'cost':>8}{'missed':>9}{'false al.':>11}{'asked':>8}{'looks':>7}{'seconds':>9}")
+        print(f"\n{title}\n{'policy':15}{'cost':>8}{'missed':>9}{'false al.':>11}{'asked':>8}{'looks':>7}{'seconds':>9}")
         for name, policy in policies.items():
             r = learning.evaluate(policy, scale=scale)
-            print(f"{name:12}{r['cost']:8.2f}{r['missed_of_real']:9.1%}{r['false_alarm_of_harmless']:11.1%}{r['asked_human']:8.1%}{r['looks']:7.2f}{r['seconds']:9.1f}")
+            print(f"{name:15}{r['cost']:8.2f}{r['missed_of_real']:9.1%}{r['false_alarm_of_harmless']:11.1%}{r['asked_human']:8.1%}{r['looks']:7.2f}{r['seconds']:9.1f}")
 
 
 def train() -> None:

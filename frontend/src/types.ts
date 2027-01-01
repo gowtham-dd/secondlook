@@ -10,7 +10,7 @@ export type Look = {
   seen: string | null; zone: string; image_before: string | null; image_after: string | null
 }
 export type Report = { frames: Frame[]; events: LogEvent[]; alerts: Alert[]; looks: Look[] }
-export type SourceCard = { id: string; kind: 'text' | 'video'; title: string; about: string; alerts: number }
+export type SourceCard = { id: string; kind: 'text' | 'video'; title: string; about: string; alerts: number; image: string | null }
 export type Source = Report & SourceCard & {
   video: string | null; restricted: string[]; summary: { text: string; by: string }; captions: Record<string, { text: string; concern: string; by: string }>
 }

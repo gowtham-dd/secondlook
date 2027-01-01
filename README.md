@@ -29,8 +29,9 @@ The policy is trained with reinforcement learning. Alerts come from fixed rules,
 | Question | Result |
 |---|---|
 | Does zooming help tell people from objects? | Yes, separation rose from 0.60 to 0.86 (0.5 is guessing), on 80 finds judged by eye |
-| Alerts on three real clips | From 69 to 5 after watching first and grouping. One of the 5 is a false alarm |
-| Trained policy against a handwritten rule | Misses 2.4% against 3.9%, but false alarms 3.6% against 1.6%. In a simulator with assumed numbers |
+| Can Gemini tell people from objects in the zoomed picture? | 79 of 80 right, where the detector alone separates them with 0.86. The answers it is checked against came from another AI, not yet from a person |
+| Alerts on three real clips | From 69 to 4 after watching first, zooming and grouping. One of the 4 is a false alarm |
+| Trained policy (RL) against a tuned handwritten rule | Almost equal: cost 1.04 against 1.06. In a simulator with assumed numbers |
 
 All experiments, including what did not work, are in [docs/DECISIONS.md](docs/DECISIONS.md).
 
@@ -54,6 +55,7 @@ Open http://localhost:8000. AI is optional: copy `backend/.env.example` to `back
 | Scenarios in the terminal | `uv run --no-sync python -m secondlook demo` |
 | Compare the policies | `uv run --no-sync python -m secondlook compare` |
 | Train again | `uv run --no-sync python -m secondlook train` |
+| Second opinion and captions by Gemini | `uv run python -m secondlook.video.opinion`, then `uv run python -m secondlook describe` |
 
 ## Documents
 

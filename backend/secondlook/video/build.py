@@ -53,13 +53,13 @@ def cut(frame: np.ndarray, box: Box, times: float) -> tuple[np.ndarray, int, int
     return frame[y:y + h, x:x + w], x, y
 
 
-def marked(frame: np.ndarray, box: Box, times: float, small: float = 1) -> np.ndarray:
-    """The same cut as a picture for the website, with a box around the object."""
+def marked(frame: np.ndarray, box: Box, times: float, small: float = 1, size: tuple = (480, 300)) -> np.ndarray:
+    """The same cut as a picture, with a box around the object."""
     part, x, y = cut(frame, box, times)
     if small < 1:  # as coarse as in the whole frame
         part = cv2.resize(part, None, fx=small, fy=small, interpolation=cv2.INTER_AREA)
-    picture = cv2.resize(part, (480, 300), interpolation=cv2.INTER_NEAREST if small < 1 else cv2.INTER_CUBIC)
-    sx, sy = 480 * small / part.shape[1], 300 * small / part.shape[0]
+    picture = cv2.resize(part, size, interpolation=cv2.INTER_NEAREST if small < 1 else cv2.INTER_CUBIC)
+    sx, sy = size[0] * small / part.shape[1], size[1] * small / part.shape[0]
     corners = (int((box.left - x) * sx) - 6, int((box.top - y) * sy) - 6), (int((box.right - x) * sx) + 6, int((box.bottom - y) * sy) + 6)
     return cv2.rectangle(picture, *corners, (0, 196, 245), 2)
 
@@ -91,7 +91,7 @@ def build(name: str, detector: Detector) -> None:
     for s in seconds:
         for b, i in zip(s["parts"], s["ids"]):
             votes.setdefault(i, Counter())[b[5]] += b[4]
-    names, numbers, past, out = {}, Counter(), {}, []
+    names, numbers, past, entered, out = {}, Counter(), {}, {}, []
     for (second, frame), s in zip(frames(name), seconds):
         height, width = frame.shape[:2]
         move, objects = np.array(s["move"]), []
@@ -103,6 +103,8 @@ def build(name: str, detector: Detector) -> None:
             track = past.setdefault(i, [])
             track.append((second, middle, box.height))
             type = votes[i].most_common(1)[0][0]
+            if entered.get(i, ("", 0))[0] != zone:
+                entered[i] = zone, second
             watched = type == "person" and zone in clip["restricted"]
             if (type != "person" and zone == "roof") or not (box.score >= KEEP and seen[i] > 1 or watched and box.score >= KEEP_UNCLEAR):
                 continue
@@ -115,7 +117,8 @@ def build(name: str, detector: Detector) -> None:
                 o["watched"] = second - track[0][0]
                 if evidence_of_movement := motion([p for p in track if second - p[0] <= 6]):
                     o["motion"] = evidence_of_movement
-            if watched and WATCH_SECONDS <= o["watched"] <= WATCH_SECONDS + 2:
+            # A picture for the moments in which the agent can ask for one: after watching, or on entering the area
+            if watched and o["watched"] >= WATCH_SECONDS and second - max(entered[i][1], track[0][0] + WATCH_SECONDS) <= 2:
                 o["looks"] = {"zoom": zoom(detector, frame, box, name, f"{second:02d}_{names[i].replace(' ', '_').lower()}")}
             objects.append(o)
         people = Counter(o["zone"] for o in objects if o["type"] == "person")
