@@ -1,14 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { clock, day, place, useData, watch } from './api'
 import { Icon, type IconName } from './icons'
-import { State, Tilt } from './parts'
+import { ALERT_ICONS, Bar, State, Tilt } from './parts'
 import type { Alert, SourceCard } from './types'
 import { useWorld } from './useWorld'
 
 type Point = { id: string; time: string; people: number; vehicles: number }
 type Recording = SourceCard & { series: Point[] }
 type Overview = { frames: number; cases: { harmless: number; real: number; human: number }; alerts: (Alert & { site: string })[]; recordings: Recording[] }
-const ICONS: Record<string, IconName> = { fire: 'fire', restricted: 'person', loitering: 'clock', crowd: 'person', vehicle_night: 'truck', unclear: 'ask', lying: 'person', weapon: 'shield', break_in: 'lock' }
 
 export function Dashboard({ rest: _ }: { rest: string[] }) {
   const { data: d, error } = useData<Overview>('/api/overview')
@@ -20,18 +19,18 @@ export function Dashboard({ rest: _ }: { rest: string[] }) {
     <div className="page board">
       <header className="title"><h1>Dashboard</h1><p>3 real drone videos and 5 text scenarios. Position, battery and rules are simulated.</p></header>
       <ul className="kpis">
-        <Kpi icon="drone" value={d.frames} name="frames watched" />
-        <Kpi icon="zoom" value={looks} name="second looks" />
-        <Kpi icon="check" value={d.cases.harmless} name="judged harmless" />
-        <Kpi icon="bell" value={d.alerts.length} name="alerts" hot />
+        <Kpi icon="drone" value={d.frames} name="frames watched" tone="blue"><Pips n={d.recordings.length} label={`${d.recordings.length} recordings`} /></Kpi>
+        <Kpi icon="zoom" value={looks} name="second looks" tone="yellow"><Share n={looks - d.cases.human} of={looks} label={`${looks - d.cases.human} solved without a human`} /></Kpi>
+        <Kpi icon="check" value={d.cases.harmless} name="judged harmless" tone="green"><Share n={d.cases.harmless} of={looks} label={`${Math.round((100 * d.cases.harmless) / looks)}% of second looks`} /></Kpi>
+        <Kpi icon="bell" value={d.alerts.length} name="alerts" tone="red"><Levels alerts={d.alerts} /></Kpi>
       </ul>
       <div className="wide">
         <SiteMap alerts={d.alerts} zone={zone} setZone={setZone} />
         <section className="card queue">
-          <header><h2>{zone ? `Alerts at ${place(zone)}` : 'Alerts'}</h2>{zone && <button onClick={() => setZone('')}>Show all</button>}</header>
+          <Bar icon="bell" title={zone ? `Alerts at ${place(zone)}` : 'Alerts'} tone="red">{zone && <button onClick={() => setZone('')}>Show all</button>}</Bar>
           <ul>
             {shown.map((a) => (
-              <li key={a.id}><a href={watch(a.site, a.frame)} className={a.level}><Icon name={ICONS[a.rule] ?? 'bell'} size={36} /><span><b>{a.text}</b><small>{a.level}{a.status === 'open' ? '' : `, ${a.status}`}. {a.advice}</small></span></a></li>
+              <li key={a.id}><a href={watch(a.site, a.frame)} className={a.level}><Icon name={ALERT_ICONS[a.rule] ?? 'bell'} size={36} /><span><b>{a.text}</b><small>{a.level}{a.status === 'open' ? '' : `, ${a.status}`}. {a.advice}</small></span></a></li>
             ))}
             {shown.length === 0 && <li className="empty">All calm here.</li>}
           </ul>
@@ -50,9 +49,12 @@ export function Dashboard({ rest: _ }: { rest: string[] }) {
   )
 }
 
-const Kpi = ({ icon, value, name, hot }: { icon: IconName; value: number; name: string; hot?: boolean }) => (
-  <li><Tilt className={hot ? 'kpi hot' : 'kpi'}><Icon name={icon} size={52} /><b>{value}</b><span>{name}</span></Tilt></li>
+const Kpi = ({ icon, value, name, tone, children }: { icon: IconName; value: number; name: string; tone: string; children: ReactNode }) => (
+  <li><Tilt className={`kpi ${tone}`}><span className="well"><Icon name={icon} size={50} /></span><b>{value}</b><span>{name}</span><div className="foot">{children}</div></Tilt></li>
 )
+const Pips = ({ n, label }: { n: number; label: string }) => <><i className="pips">{Array.from({ length: n }, (_, i) => <u key={i} />)}</i><small>{label}</small></>
+const Share = ({ n, of, label }: { n: number; of: number; label: string }) => <><i className="share"><u style={{ width: `${(100 * n) / of}%` }} /></i><small>{label}</small></>
+const Levels = ({ alerts }: { alerts: Alert[] }) => <><i className="pips">{[...alerts].sort((a, b) => a.level.localeCompare(b.level)).map((a) => <u key={a.id} className={a.level} />)}</i><small>{(['critical', 'high', 'medium'] as const).map((l) => [l, alerts.filter((a) => a.level === l).length]).filter(([, n]) => n).map(([l, n]) => `${n} ${l}`).join(', ')}</small></>
 
 /** The 3D site. A pin stands over every place of the text scenarios. */
 function SiteMap({ alerts, zone, setZone }: { alerts: Overview['alerts']; zone: string; setZone: (z: string) => void }) {
@@ -69,14 +71,17 @@ function SiteMap({ alerts, zone, setZone }: { alerts: Overview['alerts']; zone: 
   }, [world])
   return (
     <section className="card map">
+      <Bar icon="eye" title="The example site" tone="blue"><a className="go" href="#/live"><Icon name="live" size={22} />Watch live</a></Bar>
+      <div className="ground">
       {failed ? <img src="/world.jpg" alt="" /> : <canvas ref={canvas} role="img" aria-label="The site in 3D with a drone on patrol" />}
       <div className={failed ? 'pins still' : 'pins'} ref={pins}>
         {Object.keys(here).map((z) => {
           const n = alerts.filter((a) => a.zone === z)
-          return <button key={z} data-zone={z} className={n.some((a) => a.level === 'critical') ? 'critical' : n.length ? 'high' : 'calm'} aria-pressed={z === zone} onClick={() => setZone(z === zone ? '' : z)}><Icon name={n.length ? ICONS[n[0].rule] ?? 'bell' : 'check'} size={22} />{place(z)}</button>
+          return <button key={z} data-zone={z} className={n.some((a) => a.level === 'critical') ? 'critical' : n.length ? 'high' : 'calm'} aria-pressed={z === zone} onClick={() => setZone(z === zone ? '' : z)}><Icon name={n.length ? ALERT_ICONS[n[0].rule] ?? 'bell' : 'check'} size={22} />{place(z)}</button>
         })}
       </div>
-      <p>Example site. Click a place to see its alerts.</p>
+      <p>Click a place to see its alerts.</p>
+      </div>
     </section>
   )
 }
@@ -100,7 +105,8 @@ function Traffic({ recordings, alerts }: { recordings: Recording[]; alerts: Over
   const near = Math.abs(y(end.people) - y(end.vehicles)) < 18 ? 9 : 0, up = end.people >= end.vehicles ? -1 : 1
   return (
     <section className="card traffic">
-      <header><h2>Who was there, second by second</h2><div className="tabs">{recordings.map((r) => <button key={r.id} aria-pressed={r.id === id} onClick={() => { setId(r.id); setAt(null) }}>{r.title}</button>)}</div></header>
+      <Bar icon="chart" title="Who was there, second by second" />
+      <div className="tabs">{recordings.map((r) => <button key={r.id} aria-pressed={r.id === id} onClick={() => { setId(r.id); setAt(null) }}>{r.title}</button>)}</div>
       <p className="names"><span className="people">People</span><span className="vehicles">Vehicles</span><span className="mark">Alert</span></p>
       <div className="plot" ref={box}>
         <svg width={width} height={H} role="img" aria-label={`People and vehicles found in each second of ${recordings.find((r) => r.id === id)!.title}`}
@@ -123,7 +129,7 @@ function Outcomes({ harmless, real, human }: Overview['cases']) {
   const all = harmless + real + human, parts = [['harmless', harmless, 'Harmless', 'check'], ['real', real, 'Real', 'person'], ['human', human, 'Asked a human', 'ask']] as const
   return (
     <section className="card">
-      <h2>How second looks ended</h2>
+      <Bar icon="zoom" title="How second looks ended" />
       <div className="split" aria-hidden="true">{parts.map(([k, n]) => <i key={k} className={k} style={{ flexGrow: n }} title={`${n} of ${all}`} />)}</div>
       <ul className="ended">{parts.map(([k, n, name, icon]) => <li key={k} className={k}><Icon name={icon} size={34} /><b>{n}</b><span>{name}</span></li>)}</ul>
     </section>
@@ -136,7 +142,7 @@ function Hours({ alerts }: { alerts: Overview['alerts'] }) {
   for (const a of alerts) spots.set(a.time.slice(11, 13), [...(spots.get(a.time.slice(11, 13)) ?? []), a])
   return (
     <section className="card">
-      <h2>When alerts happen</h2>
+      <Bar icon="moon" title="When alerts happen" />
       <div className="hours">
         {Array.from({ length: 24 }, (_, h) => {
           const all = spots.get(String(h).padStart(2, '0')) ?? []

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { call, clock, useData, watch } from './api'
-import { By, Head } from './parts'
+import { Bar, By, Head } from './parts'
 import type { Reply, SourceCard } from './types'
 
 const IDEAS = ['What objects were in the video?', 'Show all truck events', 'What happened at the gate after midnight?', 'Were there any alerts?', 'Did anyone climb the roof?']
@@ -29,6 +29,7 @@ export function Ask({ rest: _ }: { rest: string[] }) {
     <>
       <Head title="Ask about the property" lead="Answers come only from what was recorded, and show the proof." icon="ask" />
       <div className="chat">
+        <Bar icon="memory" title="Records of the property" />
         <div aria-live="polite">
           {turns.length === 0 && <div className="chips">{IDEAS.map((i) => <button key={i} onClick={() => ask(i)}>{i}</button>)}</div>}
           {turns.map((t, i) => (

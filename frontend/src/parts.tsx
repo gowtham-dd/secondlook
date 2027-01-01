@@ -25,6 +25,13 @@ export function Reveal({ i = 0, className = '', children }: { i?: number; classN
   return <li ref={ref} className={`reveal ${seen ? 'seen' : ''} ${className}`} style={{ '--i': i % 4 } as CSSProperties}>{children}</li>
 }
 
+export const ALERT_ICONS: Record<string, IconName> = { fire: 'fire', hazard: 'drop', restricted: 'person', loitering: 'clock', crowd: 'person', vehicle_night: 'truck', unclear: 'ask', unread: 'note', lying: 'person', weapon: 'shield', break_in: 'lock' }
+
+/** The title bar of a card, like the window of an old computer. */
+export const Bar = ({ icon, title, tone = '', children }: { icon: IconName; title: string; tone?: string; children?: ReactNode }) => (
+  <header className={`bar ${tone}`}><Icon name={icon} size={30} /><h2>{title}</h2>{children}<span className="lights" aria-hidden="true"><i /><i /><i /></span></header>
+)
+
 /** A block that leans towards the pointer, like an object on a table. */
 export function Tilt({ className = '', children }: { className?: string; children: ReactNode }) {
   const move = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -48,9 +55,11 @@ export function Alerts({ alerts, go }: { alerts: Alert[]; go?: Go }) {
     <ul className="alerts">
       {alerts.map((a) => (
         <li key={a.id} className={`alert ${a.level}`}>
+          <Icon name={ALERT_ICONS[a.rule] ?? 'bell'} size={46} />
           <p className="tags"><b>{a.level}</b>{a.status !== 'open' && <span>{a.status}</span>}</p>
           <p className="what">{a.text}</p>
           <p className="advice"><b>What to do:</b> {a.advice}</p>
+          {clock(a.last_time) !== clock(a.time) && <p className="advice">Still there at {clock(a.last_time)}.</p>}
           {go && <button className="link" onClick={() => go(a.frame)}>Show the moment</button>}
         </li>
       ))}
@@ -117,6 +126,6 @@ const Sure = ({ before, after }: { before: number; after: number }) => (
   </span>
 )
 
-export const Panel = ({ title, hint, children, className = '' }: { title: string; hint?: string; children: ReactNode; className?: string }) => (
-  <section className={`panel ${className}`}><h2>{title}</h2>{hint && <p className="hint">{hint}</p>}{children}</section>
+export const Panel = ({ title, icon, hint, children, className = '' }: { title: string; icon: IconName; hint?: string; children: ReactNode; className?: string }) => (
+  <section className={`panel ${className}`}><Bar icon={icon} title={title} />{hint && <p className="hint">{hint}</p>}{children}</section>
 )

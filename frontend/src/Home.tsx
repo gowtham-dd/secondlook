@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { percent, useData } from './api'
 import { Clouds, Icon, type IconName } from './icons'
-import { Reveal, Tilt } from './parts'
+import { Bar, Reveal, Tilt } from './parts'
 import { useWorld } from './useWorld'
 
 type Pair = { before: string; after: string; first: number; then: number; seen: string; icon: IconName; real: boolean }
@@ -44,14 +44,14 @@ export function Home({ rest: _ }: { rest: string[] }) {
         <Chapter side="left" bare>
           <h1>The drone that looks twice</h1>
           <p className="lead">It checks what it saw before it wakes you up.</p>
-          <p className="actions"><a className="main" href="#/dashboard">Open dashboard</a><button onClick={() => jump(1)}>See the story</button></p>
+          <p className="actions"><a className="main" href="#/live">Watch it live</a><a href="#/dashboard">Dashboard</a><button onClick={() => jump(1)}>See the story</button></p>
         </Chapter>
-        <Chapter side="right" title="Can you spot the person?"><Spot alerts={r?.alerts.before ?? 69} /></Chapter>
-        <Chapter side="left" title="So it looks again">{r && <Compare pairs={r.pairs} />}</Chapter>
-        <Chapter side="right" title="It picks a safe next move"><Choose /></Chapter>
-        <Chapter side="left" title="It remembers who came back"><Remember /></Chapter>
-        <Chapter side="right" title="Fixed rules raise the alarm"><Alarm /></Chapter>
-        <Chapter side="middle" title="Fewer alarms, same watch">{r && <Fewer {...r.alerts} />}</Chapter>
+        <Chapter side="right" icon="eye" tone="blue" title="Can you spot the person?"><Spot alerts={r?.alerts.before ?? 69} /></Chapter>
+        <Chapter side="left" icon="zoom" title="So it looks again">{r && <Compare pairs={r.pairs} />}</Chapter>
+        <Chapter side="right" icon="shield" tone="green" title="It picks a safe next move"><Choose /></Chapter>
+        <Chapter side="left" icon="memory" tone="orange" title="It remembers who came back"><Remember /></Chapter>
+        <Chapter side="right" icon="bell" tone="red" title="Fixed rules raise the alarm"><Alarm /></Chapter>
+        <Chapter side="middle" icon="check" tone="green" title="Fewer alarms, same watch">{r && <Fewer {...r.alerts} />}</Chapter>
       </div>
 
       {r && <Proof r={r} />}
@@ -63,8 +63,8 @@ export function Home({ rest: _ }: { rest: string[] }) {
   )
 }
 
-const Chapter = ({ side, title, bare, children }: { side: 'left' | 'right' | 'middle'; title?: string; bare?: boolean; children: ReactNode }) => (
-  <section className={`chapter ${side}`}>{bare ? <div className="hero">{children}</div> : <Tilt className="slab"><h2>{title}</h2>{children}</Tilt>}</section>
+const Chapter = ({ side, title, icon, tone, bare, children }: { side: 'left' | 'right' | 'middle'; title?: string; icon?: IconName; tone?: string; bare?: boolean; children: ReactNode }) => (
+  <section className={`chapter ${side}`}>{bare ? <div className="hero">{children}</div> : <Tilt className="slab"><Bar icon={icon!} title={title!} tone={tone} />{children}</Tilt>}</section>
 )
 
 /** The person is drawn to scale: 34 of 2,160 pixels. */
@@ -120,11 +120,11 @@ function Choose() {
       <ul className="moves">
         {MOVES.map(([icon, name, cost]) => {
           const shut = low && icon === 'closer'
-          return <li key={name} className={shut ? 'shut' : ''}><Icon name={shut ? 'lock' : icon} size={52} /><b>{name}</b><span className="coins" aria-label={`Cost ${cost}`}>{Array.from({ length: Math.ceil(cost) }, (_, i) => <i key={i} style={{ width: cost < 1 ? 6 : 16 }} />)}</span></li>
+          return <li key={name} className={shut ? 'shut' : ''}><Icon name={shut ? 'lock' : icon} size={52} /><b>{name}</b><span className="coins" aria-label={`Cost ${cost}`}>{Array.from({ length: Math.ceil(cost) }, (_, i) => <i key={i} className={cost < 1 ? 'part' : ''} />)}</span></li>
         })}
       </ul>
       <label className="charge"><Icon name="battery" size={36} /><span>Battery <b>{battery}%</b></span><input type="range" min="5" max="100" value={battery} onChange={(e) => setBattery(+e.target.value)} /></label>
-      <p className="tag">{low ? 'Too low to fly closer. Zoom still works.' : 'Coins are the cost. Drag the battery to 30% and see what locks.'}</p>
+      <p className="tag">{low ? 'Too low to fly closer. Zoom still works.' : 'Coins are the cost, and a zoom costs a tenth of one. Drag the battery to 30% and see what locks.'}</p>
     </>
   )
 }
@@ -162,20 +162,21 @@ function Fewer({ before, after, wrong }: { before: number; after: number; wrong:
 
 const Proof = ({ r }: { r: Results }) => (
   <section className="band cream">
+    <i className="ridge" />
     <h2>Does a second look really help?</h2>
     <div className="boards">
       <Tilt className="slab">
-        <h3>Telling people from things</h3>
+        <Bar icon="person" title="People or things?" tone="blue" />
         <ul className="meters">{r.separation.map((s, i) => <li key={s.name}><span>{s.name}</span><i><u style={{ width: `${(s.value - 0.5) * 200}%` }} className={i === r.separation.length - 1 ? 'best' : ''} /></i><b>{s.value.toFixed(2)}</b></li>)}</ul>
         <p className="ends"><span>0.5 guessing</span><span>1.0 perfect</span></p>
       </Tilt>
       <Tilt className="slab">
-        <h3>{r.check.gemini} of {r.check.looked_at} pictures right</h3>
+        <Bar icon="eye" title={`${r.check.gemini} of ${r.check.looked_at} right`} tone="green" />
         <ul className="eighty" aria-hidden="true">{Array.from({ length: r.check.looked_at }, (_, i) => <li key={i} className={i < r.check.gemini ? '' : 'miss'} />)}</ul>
         <p className="ends">Gemini as the second pair of eyes. Checked by another AI, not yet by a person.</p>
       </Tilt>
       <Tilt className="slab">
-        <h3>Real threats missed</h3>
+        <Bar icon="shield" title="Real threats missed" tone="red" />
         <ul className="towers">{r.policies.filter((p) => p.name !== 'Handwritten rule').map((p) => <li key={p.name}><b>{(p.missed * 100).toFixed(1)}%</b><i style={{ height: `${Math.max(2, p.missed * 100)}%` }} /><span>{p.name.replace('Handwritten rule, tuned', 'Tuned rule').replace('Trained policy (RL)', 'Trained (RL)')}</span></li>)}</ul>
         <p className="ends">In a simulator with assumed numbers. Training only just beats a tuned rule.</p>
       </Tilt>
@@ -192,6 +193,7 @@ function Layers() {
   const [open, setOpen] = useState(2)
   return (
     <section className="band blue">
+      <i className="ridge" />
       <Clouds />
       <h2>Inside the machine</h2>
       <div className="machine">
@@ -204,6 +206,7 @@ function Layers() {
 
 const Scale = () => (
   <section className="band yellow">
+    <i className="ridge" />
     <h2>From one site to a thousand</h2>
     <ul className="cubes">
       {[['1 site', '14,400', 'one small server', 1], ['100 sites', '1.4 million', 'queue and GPU workers', 2], ['1,000 sites', '14 million', 'the same agent, split by site', 3]].map(([sites, frames, how, n]) => (
@@ -216,6 +219,7 @@ const Scale = () => (
 
 const Honest = () => (
   <section className="band cream">
+    <i className="ridge" />
     <h2>What is real, and what is not</h2>
     <div className="truth">
       {([['Real', 'real', [['play', '4K drone video'], ['person', 'What it found'], ['zoom', 'Zoomed pictures'], ['chip', 'Gemini answers']]], ['Simulated', 'fake', [['battery', 'Battery and height'], ['shield', 'Site rules'], ['truck', 'Text scenarios'], ['memory', 'Training of the policy']]], ['Not yet', 'later', [['vent', 'One roof alarm is still wrong'], ['drone', 'Live flying'], ['fire', 'Fire in real pictures'], ['lock', 'Sign-in']]]] as [string, string, [IconName, string][]][]).map(([name, kind, all]) => (
@@ -227,11 +231,12 @@ const Honest = () => (
 
 const Doors = () => (
   <section className="band night">
+    <i className="ridge" />
     <Clouds tone="#24355c" />
     <h2>Your turn</h2>
     <div className="doors">
-      {([['dashboard', 'chart', 'Dashboard', 'The whole site at a glance'], ['watch', 'play', 'Replay', 'Watch the agent work'], ['ask', 'ask', 'Ask', 'Talk to the records'], ['try', 'chip', 'Try it', 'Write your own scene']] as [string, IconName, string, string][]).map(([to, icon, name, text]) => (
-        <Tilt key={to}><a className="door" href={`#/${to}`}><Icon name={icon} size={76} /><b>{name}</b><span>{text}</span></a></Tilt>
+      {([['live', 'live', 'Live', 'Follow a night patrol'], ['dashboard', 'chart', 'Dashboard', 'The whole site at a glance'], ['watch', 'play', 'Replay', 'Watch the agent work'], ['ask', 'ask', 'Ask', 'Talk to the records']] as [string, IconName, string, string][]).map(([to, icon, name, text]) => (
+        <Tilt key={to}><a className="door" href={`#/${to}`}><span className="stand"><Icon name={icon} size={76} /></span><b>{name}</b><span>{text}</span></a></Tilt>
       ))}
     </div>
   </section>

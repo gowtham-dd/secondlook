@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { clock, day, place, useData, watch } from './api'
-import { Alerts, By, Head, Log, Looks, State } from './parts'
+import { Alerts, Bar, By, Head, Log, Looks, State } from './parts'
+import { Icon } from './icons'
 import type { Frame, Obj, Source, SourceCard } from './types'
 
 export function Watch({ rest: [id, frame] }: { rest: string[] }) {
@@ -52,7 +53,7 @@ function Recording({ id, wanted }: { id: string; wanted?: string }) {
   const caption = source.captions[frame.id]
   return (
     <>
-      <section className="summary" aria-label="In one sentence"><small>In one sentence</small><p>{source.summary.text}</p><By by={source.summary.by} /></section>
+      <section className="summary" aria-label="In one sentence"><Icon name="note" size={64} /><small>In one sentence</small><p>{source.summary.text}</p><By by={source.summary.by} /></section>
       <div className="grid">
         <div className="stage" ref={stage}>
           {source.video ? <Video src={source.video} frames={source.frames} index={index} jump={jump} onIndex={setIndex} /> : <TextFrame frame={frame} />}
@@ -63,7 +64,7 @@ function Recording({ id, wanted }: { id: string; wanted?: string }) {
               .map(([k, v]) => <div key={k} className={k === 'Battery' && frame.battery <= 30 ? 'low' : ''}><dt>{k}</dt><dd>{v}</dd></div>)}
           </dl>
         </div>
-        <section className="side"><h2>Alerts</h2><Alerts alerts={source.alerts} go={go} /></section>
+        <section className="side panel"><Bar icon="bell" title="Alerts" /><Alerts alerts={source.alerts} go={go} /></section>
       </div>
       <section className="side">
         <div className="tabs">

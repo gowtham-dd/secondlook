@@ -1,6 +1,6 @@
 /** Pixel pictures, drawn from small maps. Each letter is a colour. */
-const COLOURS: Record<string, string> = { k: '#3c1c11', y: '#f2c202', o: '#d9660a', b: '#1585c0', w: '#fffaf0', g: '#00702f', r: '#c9261e', s: '#e8b48c', m: '#a9a2bd', l: '#9bbc0f' }
-const MAPS = {
+export const COLOURS: Record<string, string> = { k: '#3c1c11', y: '#f2c202', o: '#d9660a', b: '#1585c0', w: '#fffaf0', g: '#00702f', r: '#c9261e', s: '#e8b48c', m: '#a9a2bd', l: '#9bbc0f' }
+export const MAPS = {
   person: ['....kkk....', '...kkkkk...', '...ksssk...', '...sssss...', '....sss....', '..ooooooo..', '.oo.ooo.oo.', '.s..ooo..s.', '....kkk....', '....k.k....', '...kk.kk...'],
   truck: ['...........', '......kkkk.', '......bwwbk', '......bwwbk', 'bbbbbbbbbbb', 'bbbbbbbbbby', 'bbbbbbbbbbb', '.kkk...kkk.', '.kmk...kmk.', '.kkk...kkk.', '...........'],
   drone: ['kkk.....kkk', '.k.......k.', '.kkk...kkk.', '...kkkkk...', '..kkyyykk..', '..kyyyyyk..', '..kkkkkkk..', '....bbb....', '....bwb....', '....bbb....', '...........'],
@@ -19,6 +19,11 @@ const MAPS = {
   chart: ['k..........', 'k.......oo.', 'k.......oo.', 'k....yy.oo.', 'k....yy.oo.', 'k....yy.oo.', 'k.bb.yy.oo.', 'k.bb.yy.oo.', 'k.bb.yy.oo.', 'k.bb.yy.oo.', 'kkkkkkkkkkk'],
   play: ['.kkkkkkkkk.', 'kbbbbbbbbbk', 'kbbwbbbbbbk', 'kbbwwwbbbbk', 'kbbwwwwwbbk', 'kbbwwwwwwbk', 'kbbwwwwwbbk', 'kbbwwwbbbbk', 'kbbwbbbbbbk', 'kbbbbbbbbbk', '.kkkkkkkkk.'],
   chip: ['..k.k.k.k..', '.kkkkkkkkk.', 'kkgggggggkk', '.kgyyyyygk.', 'kkgygggygkk', '.kgygwgygk.', 'kkgygggygkk', '.kgyyyyygk.', 'kkgggggggkk', '.kkkkkkkkk.', '..k.k.k.k..'],
+  live: ['...........', '.r.......r.', 'r..r...r..r', 'r.r.....r.r', 'r.r.rrr.r.r', 'r.r.rrr.r.r', 'r.r.rrr.r.r', 'r.r.....r.r', 'r..r...r..r', '.r.......r.', '...........'],
+  guard: ['....bbb....', '...bbbbb...', '...ksssk...', '...sssss...', '....sss....', '..bbbbbbb..', '.bb.byb.bb.', '.s..bbb..s.', '....kkk....', '....k.k....', '...kk.kk...'],
+  drop: ['.....b.....', '.....b.....', '....bbb....', '....bbb....', '...bbbbb...', '...bbbbb...', '..bbwbbbb..', '..bwbbbbb..', '..bbbbbbb..', '...bbbbb...', '....bbb....'],
+  note: ['.kkkkkkkk..', '.kwwwwwwkk.', '.kwwwwwwwk.', '.kwkkkkwwk.', '.kwwwwwwwk.', '.kwkkkkkwk.', '.kwwwwwwwk.', '.kwkkkwwwk.', '.kwwwwwwwk.', '.kkkkkkkkk.', '...........'],
+  eye: ['...........', '...kkkkk...', '..kwwwwwk..', '.kwwbbbwwk.', 'kwwbbkbbwwk', 'kwwbkkkbwwk', 'kwwbbkbbwwk', '.kwwbbbwwk.', '..kwwwwwk..', '...kkkkk...', '...........'],
   lock: ['...kkkkk...', '..kk...kk..', '..kk...kk..', '..kk...kk..', '.kkkkkkkkk.', '.kyyyyyyyk.', '.kyyykyyyk.', '.kyyykyyyk.', '.kyyyyyyyk.', '.kkkkkkkkk.', '...........'],
 } as const
 export type IconName = keyof typeof MAPS
