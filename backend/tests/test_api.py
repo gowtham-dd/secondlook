@@ -173,3 +173,16 @@ def test_visitors_together_have_a_limit_that_a_faked_address_cannot_avoid(monkey
     site = TestClient(api.create_app(AI(services=[])))
     body = {"frames": [{"time": "12:00", "zone": "garage", "description": "Blue truck"}]}
     assert [site.post("/api/try", json=body, headers={"X-Forwarded-For": f"1.1.1.{i}"}).status_code for i in range(4)] == [200, 200, 200, 429]
+
+
+def test_the_dashboard_gets_one_sentence_for_each_video(plain):
+    videos = [r for r in plain.get("/api/overview").json()["recordings"] if r["kind"] == "video"]
+    assert len(videos) == 3 and all(len(r["summary"]) > 20 for r in videos)
+
+
+def test_gemini_works_with_only_a_key():
+    from secondlook.ai import AI, Settings
+
+    ai = AI(Settings(_env_file=None, google_application_credentials="", gemini_api_key="not-a-real-key", groq_api_key=""))
+    assert [s.name for s in ai.services] == ["Gemini"] and ai.speaker()
+    ai.warm_up()  # a key needs no sign-in, so nothing is called

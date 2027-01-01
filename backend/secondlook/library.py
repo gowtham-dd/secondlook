@@ -76,7 +76,7 @@ class Library:
                 n = counts.get((f["site"], f["id"]), {})
                 series.setdefault(f["site"], []).append({"id": f["id"], "time": f["time"], "people": n.get("people") or 0, "vehicles": n.get("vehicles") or 0})
             self._overview = {"frames": rows("SELECT COUNT(*) AS n FROM frames")[0]["n"], "cases": cases, "alerts": rows("SELECT * FROM alerts ORDER BY time DESC, id"),
-                              "recordings": [{**s, "series": series.get(s["id"], [])} for s in self.list()]}
+                              "recordings": [{**s, "series": series.get(s["id"], []), "summary": (self.sources[s["id"]]["summary"] or {}).get("text", "")} for s in self.list()]}
         return self._overview
 
     @staticmethod

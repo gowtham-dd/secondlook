@@ -1,12 +1,12 @@
 :root {
   --side: clamp(16px, 2.6vw, 72px);
-  --page: #f6ecd2; --paper: #fffaf0; --tint: #f3e6c6; --ink: #2f2620; --brown: #3c1c11; --green: #00602b; --yellow: #f2c202; --orange: #b85500; --blue: #00659a; --sky: #8fd0ee;
+  --page: #fcf8ee; --paper: #fffefb; --rim: #ddcda8; --tint: #f3e6c6; --ink: #2f2620; --brown: #3c1c11; --green: #00602b; --yellow: #f2c202; --orange: #b85500; --blue: #00659a; --sky: #8fd0ee;
   --red: #b3261e; --soft: #645748; --line: #e2d3ae; --round: 6px; --edge: 3px solid var(--brown); --shadow: 6px 6px 0 #3c1c1126; --hard: 0 6px 0 var(--brown);
   --pixel: 'Press Start 2P', monospace; --mono: 'JetBrains Mono', monospace; --ease: cubic-bezier(.2, .8, .2, 1);
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 100px; }
-body { margin: 0; color: var(--ink); background: var(--page) radial-gradient(#3c1c1114 1.5px, transparent 1.6px) 0 0 / 22px 22px; overflow-x: clip; font: 16px/1.6 'DM Sans Variable', system-ui, sans-serif; }
+body { margin: 0; color: var(--ink); background: var(--page); overflow-x: clip; font: 16px/1.6 'DM Sans Variable', system-ui, sans-serif; }
 h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 fieldset { border: 0; min-width: 0; }

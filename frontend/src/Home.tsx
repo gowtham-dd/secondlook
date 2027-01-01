@@ -41,7 +41,7 @@ export function Home({ rest: _ }: { rest: string[] }) {
         <Chapter side="left" bare>
           <h1>The drone that looks twice</h1>
           <p className="lead">It checks what it saw before it wakes you up.</p>
-          <p className="actions"><a className="main" href="#/live">Watch it live</a><a href="#/dashboard">Dashboard</a><button onClick={() => jump(1)}>See the story</button></p>
+          <p className="actions"><a className="main" href="#/dashboard/tour">Show me around</a><a href="#/live">Watch it live</a><button onClick={() => jump(1)}>See the story</button></p>
         </Chapter>
         <Chapter side="right" icon="eye" tone="blue" title="Can you spot the person?"><Spot alerts={r?.alerts.before ?? 29} /></Chapter>
         <Chapter side="left" icon="zoom" title="So it looks again">{r && <Compare pairs={r.pairs} />}</Chapter>

@@ -378,3 +378,21 @@ Meaning finds much more but also shows a lot that is wrong. The check by the AI 
 Limits: the searches were written by an AI from the same texts that are searched, so this shows that the search works, not that every colour is right. Claude compared 30 descriptions with their pictures: 29 were right, and one person in olive was called "red jacket". No person has checked them yet.
 
 **Result 16: the detector sees things that are not there.** When Gemini described the largest pictures, it said that 60 of 234 "people" and 72 of 177 "vehicles" are something else, mostly roof equipment, shadows, bins and buildings. In "Morning drop-off" that is 32 of 37 "people". One of them is our known wrong alert: the "person" on the roof is now called "roof equipment". The alert is still there, because this description does not feed the agent yet. That change would need its own measurement, as it could also hide a real person. The counts in the dashboard charts are too high as well. Only the search leaves these things out so far.
+
+## Version 3.2: a guide for new visitors
+
+**Gowtham's prompts, shortened**
+
+18. Use the full width on all pages.
+19. As a new user I do not know what to do here. Guide me in the chat, with a voice, and give me small things to click. Do not show the program. Make the page lighter. Why are AI calls gone when my usage is 0?
+
+**Decisions**
+
+| Decision | Why |
+|---|---|
+| The voice of the tour is recorded once and shipped with the website | It always works: no AI call, no key, no waiting and no microphone. Gemini wrote down all nine recordings and the words were right |
+| The visitor clicks "Next", the tour does not run on by itself | Everybody reads and looks at their own speed |
+| The small program is no longer shown in the chat | It explains the builder's work, not the visitor's question. The records that prove an answer stay |
+| The usage page starts with everyone, and says how much was used by you and by others | The daily limit is shared. "0 used, 241 left" looked like a mistake |
+| The dashboard shows alerts and videos first, charts only on request | A guard needs the alerts. Less on the screen is easier to read |
+| A Google AI Studio key is enough, a service account is optional | One line to paste on the server |
