@@ -6,8 +6,9 @@ from pathlib import Path
 
 from .agent import Agent, Frame
 from .ai import AI
-from .analyst import summary
+from .analyst import summary, within
 from .belief import ALERT_AT
+from .finder import find, index
 from .rules import Site
 from .store import Store
 
@@ -23,6 +24,7 @@ class Library:
         self.ai, self.store, self.lock = ai, Store(), threading.RLock()
         self.sources: dict[str, dict] = {}
         self._overview: dict | None = None
+        self._words: dict[tuple, str] = {}
         for id, scenario in SCENARIOS.items():
             self._add(id, scenario, "text")
         for file in sorted(VIDEOS.glob("*.json")):
@@ -44,6 +46,14 @@ class Library:
         return [{"id": s["id"], "kind": s["kind"], "title": s["title"], "about": s["about"], "alerts": alerts.get(s["id"], 0),
                  "image": s["video"] and s["video"].replace("video.mp4", "08.jpg")} for s in self.sources.values()]
 
+    def search(self, text: str = "", source: str | None = None, type: str | None = None, zone: str | None = None, clock: tuple[str, str] | None = None, limit: int = 200) -> dict:
+        """Free words and filters together. Recordings never change, so the words are collected once."""
+        self._words = self._words or index(self.store, {s["id"]: s["title"] for s in self.sources.values()})
+        meant = find(text, self._words)
+        found = [{**f, "source": f["site"], "title": self.sources[f["site"]]["title"]} for f in self.store.frames(source, type, zone, clock=clock, limit=5_000)
+                 if (f["site"], f["id"]) in meant["frames"] and (not meant["when"] or within(f["time"], meant["when"]))]
+        return {**meant, "frames": found[:limit], "total": len(found)}
+
     def overview(self) -> dict:
         """Everything the dashboard shows, in one small answer. Recordings never change, so it is counted once."""
         if self._overview is None:
@@ -61,6 +71,11 @@ class Library:
             self._overview = {"frames": rows("SELECT COUNT(*) AS n FROM frames")[0]["n"], "cases": cases, "alerts": rows("SELECT * FROM alerts ORDER BY time DESC, id"),
                               "recordings": [{**s, "series": series.get(s["id"], [])} for s in self.list()]}
         return self._overview
+
+    @staticmethod
+    def results() -> dict:
+        """What was measured beforehand, on the laptop."""
+        return json.loads((HERE / "results.json").read_text(encoding="utf-8"))
 
     def show(self, id: str) -> dict:
         source = self.sources[id]

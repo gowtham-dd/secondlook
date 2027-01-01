@@ -1,49 +1,43 @@
 """The web server: a read-only view of the results, a search, questions, and a try-out that keeps nothing."""
 
-import json
 import os
 import threading
 import time
 from collections import defaultdict, deque
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from typing import Literal
+from typing import Annotated
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import FastAPI, HTTPException, Query, Request, WebSocket
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
-from . import analyst, live
+from . import analyst, live, voice
 from .agent import Agent, Frame, Look
 from .ai import AI
-from .library import HERE, MEDIA, Library, report
+from .assistant import CLOCK, Strict, TryFrame, Type, chat
+from .library import MEDIA, Library, report
 from .rules import Site
 from .store import Store
 
 WEBSITE = Path(__file__).parents[2] / "frontend" / "dist"
 MAX_BODY = 32_000
-CLOCK = r"^([01]\d|2[0-3]):[0-5]\d$"
-LIMITS = {"/api/ask": 10, "/api/try": 20}  # requests a minute for one address
+LIMITS = {"/api/ask": 10, "/api/chat": 15, "/api/voice": 5, "/api/try": 20}  # requests a minute for one address
 OTHER_LIMIT = 240
 VIEWERS = 30  # live streams at the same time
-ALL_VISITORS = {"/api/ask": 40, "/api/try": 200}  # together, so that a faked address does not help
+SPEAKERS = 3  # voice conversations at the same time
+ALL_VISITORS = {"/api/ask": 40, "/api/chat": 60, "/api/voice": 10, "/api/try": 200}  # together, so that a faked address does not help
 HEADERS = {
     "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer",
-    "Permissions-Policy": "camera=(), microphone=(), geolocation=()", "Strict-Transport-Security": "max-age=31536000",
+    "Permissions-Policy": "camera=(), microphone=(self), geolocation=()", "Strict-Transport-Security": "max-age=31536000",
 }
-Type = Literal["person", "car", "truck", "van", "motorcycle", "fire", "hazard", "weapon", "break_in", "crowd", "unread"]
-Zone = Literal["main_gate", "garage", "fence", "storage"]
-
-
-class Strict(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-
 
 class Turn(Strict):
     question: str = Field(max_length=300)
     answer: str = Field(max_length=1000)
+    proof: list[Annotated[str, Field(max_length=300)]] = Field([], max_length=12)  # the moments shown with the answer
 
 
 class Question(Strict):
@@ -52,14 +46,10 @@ class Question(Strict):
     history: list[Turn] = Field([], max_length=4)
 
 
-class TryFrame(Strict):
-    time: str = Field(pattern=CLOCK)
-    zone: Zone
-    description: str = Field(min_length=3, max_length=200)
-    clear: bool = True
-    closer: Literal["real", "harmless", "still unclear"] = "real"  # what a closer look would show
-    battery: float = Field(80, ge=0, le=100)
-    altitude: float = Field(40, ge=5, le=120)
+class Message(Strict):
+    message: str = Field(min_length=1, max_length=500)
+    at: str = Field("", max_length=200)  # the page the visitor is on
+    history: list[Turn] = Field([], max_length=6)
 
 
 class Try(Strict):
@@ -69,12 +59,12 @@ class Try(Strict):
 CLOSER = {"real": ("It is clearly visible now", 0.92), "harmless": ("Nothing there, only a shadow", 0.05), "still unclear": ("A blurred shape", 0.52)}
 
 
-def try_out(body: Try) -> dict:
+def try_out(frames: list[TryFrame]) -> dict:
     """Runs the visitor's frames in a store of their own, which is then thrown away."""
     store = Store()
     agent = Agent(store, Site(name="try"))
     day, last = datetime.combine(date.today(), datetime.min.time()), ""
-    for i, f in enumerate(body.frames):
+    for i, f in enumerate(frames):
         if f.time < last:  # past midnight
             day += timedelta(days=1)
         last = f.time
@@ -103,7 +93,7 @@ def create_app(ai: AI | None = None, website: Path = WEBSITE) -> FastAPI:
         seen.append(now)
         return len(seen) > (ALL_VISITORS[group] if address == "everyone" else LIMITS.get(group, OTHER_LIMIT))
 
-    def address(request: Request) -> str:
+    def address(request: Request | WebSocket) -> str:
         """On Render, the network in front of the server writes this header itself. Elsewhere anyone could write it."""
         return os.environ.get("RENDER") and request.headers.get("cf-connecting-ip") or (request.client.host if request.client else "")
 
@@ -135,7 +125,7 @@ def create_app(ai: AI | None = None, website: Path = WEBSITE) -> FastAPI:
 
     @app.get("/api/health")
     def health():
-        return {"ok": True, "ai": [s.name for s in ai.services]}
+        return {"ok": True, "ai": [s.name for s in ai.services], "voice": ai.speaker() is not None}
 
     @app.get("/api/sources")
     def sources():
@@ -150,21 +140,46 @@ def create_app(ai: AI | None = None, website: Path = WEBSITE) -> FastAPI:
         return library.show(known(id))
 
     @app.get("/api/search")
-    def search(source: str | None = None, type: Type | None = None, zone: str | None = Query(None, max_length=40),
+    def search(text: str = Query("", max_length=200), source: str | None = None, type: Type | None = None, zone: str | None = Query(None, max_length=40),
                start: str = Query("00:00", pattern=CLOCK), end: str = Query("23:59", pattern=CLOCK)):
         known(source)
-        with library.lock:
-            found = library.store.frames(source, type, zone, clock=(start, end), limit=200)
-        return [{**f, "source": f["site"], "title": library.sources[f["site"]]["title"]} for f in found]
+        return library.search(text, source, type, zone, (start, end))
 
     @app.post("/api/ask")
     def ask(body: Question):
         known(body.source)
         return analyst.answer(library.store, ai, body.question, body.source, [t.model_dump() for t in body.history])
 
+    @app.post("/api/chat")
+    def assistant(body: Message):
+        return chat(library, ai, try_out, body.message, [t.model_dump() for t in body.history], body.at)
+
+    speakers: set[object] = set()
+
+    @app.websocket("/api/voice")
+    async def speak(ws: WebSocket, at: str = Query("", max_length=200)):
+        """The rules above only see normal requests, so the same checks are made here."""
+        who, host = address(ws), ws.headers.get("host", "")
+        if ws.headers.get("origin", "").partition("://")[2] != host or not host:  # another website must not use a visitor's browser to come in
+            return await ws.close(1008)
+        await ws.accept()
+        reason = ("Too many requests. Please wait a minute." if too_many(who, "/api/voice") or too_many("everyone", "/api/voice") else
+                  "Voice is not set up on this server. You can still type." if not ai.speaker() else
+                  "Too many people are talking right now. Please try again soon." if len(speakers) >= SPEAKERS else
+                  "The AI has reached its limit for today. You can still type." if not ai.may_call() else "")
+        if reason:
+            await ws.send_json({"type": "end", "why": reason})
+            return await ws.close()
+        me = object()
+        speakers.add(me)
+        try:
+            await voice.talk(ws, ai.speaker(), library, try_out, at)
+        finally:
+            speakers.discard(me)
+
     @app.post("/api/try")
     def try_frames(body: Try):
-        return try_out(body)
+        return try_out(body.frames)
 
     viewers: set[object] = set()
 
@@ -188,7 +203,7 @@ def create_app(ai: AI | None = None, website: Path = WEBSITE) -> FastAPI:
 
     @app.get("/api/results")
     def results():
-        return json.loads((HERE / "results.json").read_text(encoding="utf-8"))
+        return library.results()
 
     MEDIA.mkdir(exist_ok=True)
     app.mount("/media", StaticFiles(directory=MEDIA))

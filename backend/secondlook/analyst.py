@@ -54,7 +54,7 @@ def _clock(text: str) -> str:
     return f"{h % 12 + 12 if half == 'pm' else h % 12 if half == 'am' else h:02d}:{m or '00'}"
 
 
-def _hours(words: str) -> tuple[str, str] | None:
+def hours(words: str) -> tuple[str, str] | None:
     """From when to when the question asks. The end is not included."""
     if m := re.search(rf"\bbetween {TIME} and {TIME}|\bfrom {TIME} (?:to|until) {TIME}", words):
         start, end = [x for x in m.groups() if x]
@@ -68,6 +68,11 @@ def _hours(words: str) -> tuple[str, str] | None:
         h, minute = int(at[:2]), at[3:]
         return (at, f"{h:02d}:{int(minute) + 1:02d}" if minute != "59" else f"{h + 1:02d}:00") if ":" in m[2] else (f"{h:02d}:00", f"{h + 1:02d}:00")
     return None
+
+
+def within(time: str, when: tuple[str, str]) -> bool:
+    start, end = when
+    return start <= time[11:16] < end if start < end else time[11:16] >= start or time[11:16] < end  # the second one goes past midnight
 
 
 def objects(store: Store, site: str | None) -> dict:
@@ -115,15 +120,14 @@ def relevant(store: Store, question: str, site: str | None) -> tuple[list[dict],
         found = [r for r in found if all(re.search(rf"\b{c}\b", r["text"].lower()) for c in colours)]
     if alerts_only and not checked:
         found = [r for r in found if r["kind"] == "alert"]
-    if hours := _hours(words):
-        start, end = hours
-        found = [r for r in found if (start <= r["time"][11:16] < end if start < end else r["time"][11:16] >= start or r["time"][11:16] < end)]
-    return found, bool(types or zones or checked or alerts_only or topics or colours or hours)
+    if when := hours(words):
+        found = [r for r in found if within(r["time"], when)]
+    return found, bool(types or zones or checked or alerts_only or topics or colours or when)
 
 
-def _plain(text: str) -> str:
+def plain(text: str) -> str:
     """Ids are for us, not for the owner: "came twice (E1, E2)" becomes "came twice"."""
-    text = re.sub(r"(,|\band\b)?\s*\b[AEC]\d+\b", "", text)
+    text = re.sub(r"(,|\band\b)?\s*\b(?:[AEC]\d+|P\w+/\w+)\b", "", text)
     return re.sub(r"\s+([.,)])", r"\1", re.sub(r"\s*\([\s,;]*\)", "", text)).strip()
 
 
@@ -145,7 +149,7 @@ def answer(store: Store, ai: AI, question: str, site: str | None = None, history
             if text.found and used:
                 if found and re.match(r"\W*(show|list|give)\b.*\b(all|every)\b", question.lower()):
                     used = found[:30]  # "show all" means all, whatever the AI picked
-                return {"answer": _plain(text.answer), "records": used, "by": by}
+                return {"answer": plain(text.answer), "records": used, "by": by}
             return {"answer": NOTHING, "records": [], "by": by}
     if not named and re.search(r"\b(objects?|things?|what (was|were|is|can|did))\b", question.lower()):
         return objects(store, site)

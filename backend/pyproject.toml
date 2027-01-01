@@ -1,6 +1,6 @@
 [project]
 name = "secondlook"
-version = "2.1.0"
+version = "2.2.0"
 description = "A drone security analyst that checks before it alerts"
 requires-python = ">=3.12,<3.14"
 dependencies = [
@@ -8,6 +8,7 @@ dependencies = [
     "uvicorn>=0.30",
     "pydantic-settings>=2.4",
     "google-genai>=1.30",
+    "websockets>=13",
     "groq>=0.30",
     "truststore>=0.10; sys_platform == 'win32'",
 ]
