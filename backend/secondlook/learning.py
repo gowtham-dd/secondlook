@@ -1,7 +1,7 @@
 """Learns which look is worth taking, with Q-learning in a simulator.
 
-Every number below is ASSUMED and has to be checked against real drone footage. The result shows what the best
-behaviour is if these numbers hold, not how a real drone performs.
+CLARITY was set after a test on 80 real sightings: zooming separated people from false finds with 0.86 (0.5 is guessing).
+All other numbers are ASSUMED. The result shows what the best behaviour is if they hold, not how a real drone performs.
 """
 
 import json
@@ -15,10 +15,11 @@ from .safety import ACTIONS, ASK_HUMAN, CLOSER, DECIDE, ZOOM, Situation, allowed
 
 POLICY_FILE = Path(__file__).with_name("policy.json")
 
-COST = {"miss_high": 10.0, "miss_medium": 5.0, "false_alarm": 4.0, ASK_HUMAN: 2.0, ZOOM: 0.1, CLOSER: 1.0}
+COST = {"miss_high": 30.0, "miss_medium": 15.0, "false_alarm": 4.0, ASK_HUMAN: 2.0, ZOOM: 0.1, CLOSER: 1.0}
 SECONDS = {ZOOM: 2, CLOSER: 20}
 ZOOM_GAIN, CLOSER_GAIN = 3.0, 2.5   # how much taller an object becomes
-CLARITY = 30.0                      # pixels of height for one unit of clarity
+CLOSE = 0.1
+CLARITY = 42.0                      # pixels of height for one unit of clarity
 
 
 def clarity(height_px: float, scale: float = CLARITY) -> float:
@@ -28,7 +29,7 @@ def clarity(height_px: float, scale: float = CLARITY) -> float:
 
 def key(s: Situation) -> str:
     """The situation in a few steps, so that a table is enough and every choice can be read."""
-    belief = min(9, int(s.belief * 10))
+    belief = 0 if s.belief < 0.05 else 1 + min(9, int(s.belief * 10))  # with a dear miss, 3% and 8% are not the same
     size = sum(s.height_px >= x for x in (20, 40, 80))
     return f"{belief}|{size}|{int(s.zoomed)}|{s.looks}|{int(CLOSER in allowed(s))}|{'high' if s.level != 'medium' else 'medium'}"
 
@@ -117,7 +118,11 @@ class Learned:
 
     def __call__(self, s: Situation) -> str:
         values = self.values(s)
-        return max(values, key=values.get) if values else by_hand(s)  # a situation never met in training
+        if not values:
+            return by_hand(s)  # a situation never met in training
+        best = max(values.values())
+        # Values this close are noise from training. Then take the one that keeps the drone on patrol
+        return min((a for a, v in values.items() if v >= best - CLOSE), key=lambda a: (SECONDS.get(a, 0), -values[a]))
 
 
 def evaluate(policy, episodes: int = 40_000, seed: int = 999, scale: float = CLARITY) -> dict[str, float]:

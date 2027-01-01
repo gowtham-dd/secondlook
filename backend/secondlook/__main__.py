@@ -1,4 +1,4 @@
-"""python -m secondlook demo | train | compare"""
+"""python -m secondlook demo | train | compare | describe"""
 
 import json
 import sys
@@ -28,7 +28,7 @@ def demo() -> None:
 
 def compare() -> None:
     policies = {"never look": learning.never_look, "zoom once": learning.zoom_once, "by hand": learning.by_hand, "learned": learning.Learned()}
-    for title, scale in (("World as assumed", 30.0), ("Harder world (half as clear), not retrained", 60.0)):
+    for title, scale in (("World as assumed", learning.CLARITY), ("Harder world (half as clear), not retrained", 2 * learning.CLARITY)):
         print(f"\n{title}\n{'policy':12}{'cost':>8}{'missed':>9}{'false al.':>11}{'asked':>8}{'looks':>7}{'seconds':>9}")
         for name, policy in policies.items():
             r = learning.evaluate(policy, scale=scale)
@@ -40,5 +40,29 @@ def train() -> None:
     print("saved", learning.POLICY_FILE)
 
 
+def describe() -> None:
+    """Lets the AI caption every fifth frame of the videos and write their summaries, once. The website then needs no AI call for them."""
+    from .ai import AI
+    from .analyst import caption, summary
+    from .library import MEDIA, VIDEOS, Library, report
+
+    ai = AI()
+    if not ai.services:
+        sys.exit("No AI service is set up. See .env.example")
+    library = Library(ai)
+    for file in sorted(VIDEOS.glob("*.json")):
+        saved, captions = json.loads(file.read_text(encoding="utf-8")), {}
+        for f in report(library.store, file.stem)["frames"][::5]:
+            picture = (MEDIA / f["image"].removeprefix("/media/")).read_bytes()
+            if found := caption(ai, picture, {"detector": f["description"]}):
+                captions[f["id"]] = found
+        saved["captions"] = captions
+        written = summary(library.store, ai, file.stem)
+        if written["by"] != "log":
+            saved["summary"] = written
+        file.write_text(json.dumps(saved, separators=(",", ":")), encoding="utf-8")
+        print(file.stem, len(captions), "captions,", written)
+
+
 if __name__ == "__main__":
-    {"demo": demo, "train": train, "compare": compare}[sys.argv[1] if len(sys.argv) > 1 else "demo"]()
+    {"demo": demo, "train": train, "compare": compare, "describe": describe}[sys.argv[1] if len(sys.argv) > 1 else "demo"]()

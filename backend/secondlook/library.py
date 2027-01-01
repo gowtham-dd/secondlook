@@ -13,6 +13,7 @@ from .store import Store
 HERE = Path(__file__).parent
 SCENARIOS = json.loads((HERE / "scenarios.json").read_text(encoding="utf-8"))
 VIDEOS = HERE / "videos"      # results of the video analysis
+PLACES = {"main_gate": (0, 60), "garage": (45, 20), "fence": (-70, 15), "storage": (30, -40)}  # metres from the dock, for text scenarios
 MEDIA = HERE / "media"        # small videos and pictures for the website
 
 
@@ -30,7 +31,8 @@ class Library:
         site = Site(name=id, **({"restricted": frozenset(settings["restricted"])} if "restricted" in settings else {}))
         agent = Agent(self.store, site)
         for d in source["frames"]:
-            agent.process(Frame.from_dict(d))
+            x, y = PLACES.get(d["zone"], (0, 0))
+            agent.process(Frame.from_dict({"x": x, "y": y, **d}))
         self.sources[id] = {"id": id, "kind": kind, "title": source["title"], "about": source.get("about", ""), "video": source.get("video"),
                             "zones": source.get("zones", {}), "restricted": sorted(site.restricted), "captions": source.get("captions", {}), "summary": source.get("summary")}
 

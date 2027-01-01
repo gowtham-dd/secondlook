@@ -5,8 +5,8 @@ import pytest
 
 from secondlook import learning
 from secondlook.__main__ import SCENARIOS
-from secondlook.agent import Agent, Frame
-from secondlook.reading import read
+from secondlook.agent import Agent, Frame, Look, Sighting
+from secondlook.reading import Seen, read
 from secondlook.safety import ACTIONS, ASK_HUMAN, CLOSER, ZOOM, Situation, allowed
 from secondlook.store import Store
 
@@ -112,3 +112,41 @@ def test_learned_policy_never_picks_a_blocked_action():
         s = Situation(rng.random(), rng.uniform(1, 400), rng.uniform(0, 100), rng.uniform(5, 80), rng.choice(("critical", "high", "medium")),
                       rng.random() < 0.5, rng.randrange(3), rng.random() < 0.2)
         assert policy(s) in allowed(s)
+
+
+def smoke(id, minute, score):
+    return Frame(id, datetime(2027, 1, 2, 15, minute), "storage", "Smoke at the storage", 0.6, 30, looks={"zoom": Look("", score, 90), "fly_closer": Look("", score, 90)})
+
+
+def test_harmless_smoke_does_not_silence_a_later_fire():
+    store = run(frames=[smoke("a", 0, 0.01), smoke("b", 2, 0.97)])
+    assert [r["status"] for r in store.rows("SELECT status FROM alerts ORDER BY id")] == ["stood down", "confirmed"]
+
+
+def people(second, n, **more):
+    return Frame(f"v{second}", datetime(2027, 1, 2, 12, 0, second), "fence", "", second=second, recorded=True,
+                 sightings=[Sighting(Seen("person", f"Person {i}"), 0.75, 33, "fence", (0, 0, 1, 1), **more) for i in range(n)])
+
+
+def test_many_people_make_one_alert_with_the_largest_number():
+    clear = {"watched": 3, "motion": 0.78, "looks": {"zoom": Look("", 0.9, 60)}}
+    store = run(frames=[people(0, 2, **clear), people(1, 5, **clear), people(2, 3, **clear)])
+    assert texts(store, "alerts") == ["5 people in restricted area at fence, 12:00."]
+
+
+def test_video_is_watched_before_anything_is_reported():
+    store = run(frames=[people(0, 1, watched=0), people(1, 1, watched=1)])
+    assert not texts(store, "alerts") and not store.rows("SELECT * FROM looks")
+
+
+def test_recorded_video_never_flies_closer():
+    store = run(frames=[people(0, 1, watched=3, motion=0.36, looks={"zoom": Look("", 0.5, 60)})])
+    actions = [r["action"] for r in store.rows("SELECT action FROM looks")]
+    assert actions[0] == ZOOM and CLOSER not in actions
+
+
+def test_a_group_of_people_is_reported_once():
+    yard = [Frame(f"c{s}", datetime(2027, 1, 2, 12, 0, s), "gate", "", sightings=[Sighting(Seen("person", f"Person {i}"), 0.8, 33, "gate") for i in range(14)]) for s in range(3)]
+    store = run(frames=yard)
+    assert texts(store, "alerts") == ["Group of 12 or more people at gate, 12:00."]
+    assert texts(store, "events") == ["14 people spotted at gate, 12:00."]
