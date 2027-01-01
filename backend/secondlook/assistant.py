@@ -17,7 +17,7 @@ from .script import Script, ScriptError, shown
 
 CLOCK = r"^([01]\d|2[0-3]):[0-5]\d$"
 Type = Literal["person", "car", "truck", "van", "motorcycle", "fire", "hazard", "weapon", "break_in", "crowd", "unread"]
-PAGES = {"home": "Story", "dashboard": "Dashboard", "control": "Control room", "live": "Live", "watch": "Replay", "search": "Search", "try": "Try it"}
+PAGES = {"home": "Story", "dashboard": "Dashboard", "control": "Control room", "live": "Live", "watch": "Replay", "search": "Search", "try": "Try it", "profile": "AI usage"}
 # Alerts that were found wrong when the pictures were looked at again. The assistant has to say so
 KNOWN_WRONG = {("morning_drop_off", "roof"): "The enlarged picture was looked at again afterwards: this alert is WRONG, it shows roof equipment. Say so."}
 MAX_CALLS, ROUNDS = 25, 4
@@ -46,6 +46,7 @@ recordings()                      # [{{"recording", "title", "about", "kind": "v
 recording(recording)              # {{"title", "about", "summary", "restricted": [places], "frames": number, "first", "last", "alerts", "second_looks", "log"}} (the last three are numbers)
 search(text="", type="", place="", recording="", start="00:00", end="23:59")   # frames in order of time: [{{"id", "recording", "frame", "time", "place", "sees", "raw_people": number, "raw_vehicles": number, "battery", "altitude"}}], without the raw numbers if a place is given
                                   # text takes plain words like "blue truck at night". type: person car truck van motorcycle fire hazard weapon break_in crowd
+find(text, place="", recording="")  # the best way to look for a person or vehicle by clothes, colour or meaning, such as "guy in a blue shirt": [{{"id", "recording", "frame", "time", "last", "place", "text", "why"}}]. An empty list means that nobody like this was recorded
 alerts(recording="", level="", place="")    # [{{"id", "recording", "frame", "time", "place", "level": "critical"|"high"|"medium", "status", "text", "advice", "known_error" if we know it is wrong: always tell the visitor}}]
 second_looks(recording="", ended="", place="")  # cases that were unclear at first. ended: "harmless"|"real"|"human". [{{"id", "recording", "frame", "time", "place", "ended", "text"}}]
 log(recording="", text="", place="")        # everything logged: [{{"id", "recording", "frame", "time", "place", "text"}}]
@@ -59,8 +60,9 @@ test_agent(frames)                # runs the real agent on invented frames, keep
 control_room(site="", level="")   # the many-sites night, which is made up and separate from the recordings: the alerts of 12 sites in the order a guard should look at them.
                                   # [{{"id", "site", "time", "place", "level", "status", "drone", "text", "sees", "advice", "why_here", "looks": [{{"action", "drone" that took this look, "saw", "why": the whole reason, with the other drones and why they did not go}}]}}]. They cannot be given to proof()
 control_sites()                   # the 12 sites of that night: [{{"site", "alerts": number, "drones": [{{"drone": "Harbour warehouse D1", "place", "battery"}}] at the end of the night}}]. Every site has its own D1, so always name the site with the drone
+ai_usage()                        # how much AI was used today: {{"limit", "used", "left" (calls, shared by all), "mine", "everyone": {{"calls", "read", "written" (tokens), "what": [{{"what", "calls", "tokens"}}]}}}}. Alerts never use AI
 # Move the visitor's screen. Call only the one that fits best.
-open_page(page)                   # home dashboard control live watch search try
+open_page(page)                   # home dashboard control live watch search try profile (how much AI was used)
 show_search(text="", type="", place="", recording="", start="", end="")   # opens the search page with these filters
 open_recording(recording, frame="")   # plays a recording, at one frame if given
 start_live(recording="patrol")    # the agent works live: "patrol" is a night patrol with three drones in 3D, or a video recording
@@ -107,7 +109,7 @@ class Desk:
         self.proven: list[str] = []
         self.actions: list[dict] = []
         self.calls, self.read = 0, False  # whether a program looked at records, and not only moved the screen
-        names = ("recordings", "recording", "search", "alerts", "second_looks", "log", "overview", "results", "control_room", "control_sites", "test_agent", "open_page", "show_search", "open_recording", "start_live", "show_test", "proof")
+        names = ("recordings", "recording", "search", "find", "ai_usage", "alerts", "second_looks", "log", "overview", "results", "control_room", "control_sites", "test_agent", "open_page", "show_search", "open_recording", "start_live", "show_test", "proof")
         self.functions = {n: self._counted(getattr(self, n)) for n in names}
 
     def _counted(self, function):
@@ -169,6 +171,16 @@ class Desk:
         found = self.library.search(str(text)[:200], self._known(recording), type or None, place or None, (str(start), str(end)))["frames"]
         counts = {(r["id"], x["id"]): {"raw_people": x["people"], "raw_vehicles": x["vehicles"]} for r in self.library.overview()["recordings"] for x in r["series"]}
         return self._keep([{**f, "id": f"P{f['site']}/{f['id']}", "kind": "frame", "frame": f["id"], "text": f["description"], **({} if place else counts[f["site"], f["id"]])} for f in found])
+
+    def find(self, text, place="", recording=""):
+        found = self.library.entries.search(self.library.ai, str(text)[:200], self._known(recording), zone=str(place).replace(" ", "_") or None)["matches"]
+        why = {f"X{m['id']}": (m["why"], m["last"]) for m in found}
+        kept = self._keep([{"id": f"X{m['id']}", "kind": "frame", "site": m["site"], "time": m["first"], "zone": m["zones"][0], "frame": m["frame"], "text": m["text"]} for m in found])
+        return [{**{k: v for k, v in r.items() if k != "sees"}, "text": r["sees"], "last": why[r["id"]][1], "why": why[r["id"]][0]} for r in kept]
+
+    def ai_usage(self):
+        r = self.library.ai.usage.report(self.library.ai.settings.ai_calls_a_day)
+        return {**{k: r[k] for k in ("limit", "used", "left")}, **{who: {k: r[who][k] for k in ("calls", "read", "written", "what")} for who in ("mine", "everyone")}}
 
     def alerts(self, recording="", level="", place=""):
         return self._keep([{**r, "known_error": KNOWN_WRONG.get((r["site"], r["zone"]))} for r in records(self.library.store, self._known(recording)) if r["kind"] == "alert" and level in ("", r["level"]) and self._there(r, place)])
@@ -254,7 +266,7 @@ def chat(library: Library, ai: AI, test, question: str, history: list[dict], at:
     desk, ran, told = Desk(library, test), [], ""
     earlier = f"Earlier in this conversation:\n{_said(json.dumps(history, ensure_ascii=False))}\n" if history else ""
     for turn in range(ROUNDS):
-        reply = ai.ask(CHAT, f"{earlier}The visitor is on the page {_said(at)} and asks: {_said(question)}{told}", Step, quick=True)
+        reply = ai.ask(CHAT, f"{earlier}The visitor is on the page {_said(at)} and asks: {_said(question)}{told}", Step, quick=True, what="chat")
         if not reply:
             break
         step, by = reply
@@ -272,7 +284,7 @@ def chat(library: Library, ai: AI, test, question: str, history: list[dict], at:
     return {**without_ai(library, desk, question), "programs": ran}
 
 
-WORDS = {"dashboard": "dashboard|overview", "control": "control( room)?|all sites", "live": "live|patrol", "watch": "replay|recordings?", "search": "search", "try": "try|test", "home": "story|home"}
+WORDS = {"dashboard": "dashboard|overview", "control": "control( room)?|all sites", "live": "live|patrol", "watch": "replay|recordings?", "search": "search", "try": "try|test", "profile": "profile|(ai )?usage", "home": "story|home"}
 
 
 def without_ai(library: Library, desk: Desk, question: str) -> dict:

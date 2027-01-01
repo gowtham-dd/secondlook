@@ -6,7 +6,7 @@ import type { Chatted, Program, Rec } from './types'
 import { talk, type Heard, type Line } from './voice'
 
 type Turn = Partial<Chatted> & { question: string; error?: string; spoken?: boolean }
-const IDEAS: [IconName, string][] = [['live', 'Start the night patrol'], ['fire', 'Open the most serious alert'], ['truck', 'Show me blue trucks'], ['person', 'Was anyone on the roof?'],
+const IDEAS: [IconName, string][] = [['live', 'Start the night patrol'], ['fire', 'Open the most serious alert'], ['person', 'Find a guy in a blue shirt'], ['zoom', 'Was anyone on the roof?'],
   ['chip', 'Test a person at the fence at 2 am'], ['check', 'How often was a second look harmless?']]
 
 /** Opened from the dashboard. It then stays beside the other pages, because it moves the screen, and closes on the home page. */

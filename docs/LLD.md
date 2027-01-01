@@ -17,7 +17,10 @@ The details of each part. The overall picture is in [HLD.md](HLD.md).
 | `control.py`, `night.json` | The many-sites night, the order of its alerts, and what marks change |
 | `store.py` | Tables and frame search |
 | `analyst.py`, `ai.py` | Answers, summaries and captions. AI services and their limits |
-| `finder.py` | The search bar: understands plain words, hours and typing mistakes, without AI |
+| `finder.py` | The search bar while typing: understands plain words, hours and typing mistakes, without AI |
+| `looks.py`, `looks.json` | Clothes and colours of people and vehicles, and whether they fit a search |
+| `meaning.py`, `vectors.json` | The hybrid search |
+| `usage.py` | Counts AI calls and tokens, for the limit and the profile page |
 | `assistant.py` | The functions of the assistant, its rules and the chat |
 | `script.py` | Runs the programs that the AI writes, safely |
 | `voice.py` | Connects the microphone with the Gemini Live API |
@@ -166,12 +169,27 @@ The strength of a zoom in the simulator was set from the 80 judged finds. The co
 | `GET /api/search?text&type&zone&source&start&end` | Frames, by free words, object, place and hours, and how the words were understood |
 | `POST /api/chat` | The assistant: answer, proof, where to move the screen, and the programs it ran |
 | `WS /api/voice` | The same assistant as a conversation, 3 minutes at most |
+| `POST /api/find` | The hybrid search: what fits, what comes closest, and how many were left after each step |
+| `GET /api/usage` | AI calls and tokens, for this browser and for everyone, and what is left today |
 | `POST /api/ask` | One question, answered only from search results. Not used by the website |
 | `POST /api/try` | Runs up to 12 frames of up to 3 drones, says who read them, and keeps nothing |
 | `POST /api/control` | The many-sites night, in the order that fits the given marks |
 | `GET /api/overview` | All numbers of the dashboard, counted once from the recordings |
 | `GET /api/live/{id}` | A stream of decisions, at most 30 viewers at once |
 | `GET /api/results`, `/api/health` | Experiment results. Which AI services are set up |
+
+**How `/api/find` searches:**
+
+1. Every person, vehicle, alert and harmless second look is one entry, linked to all its frames. What each person and vehicle looks like was written down once by Gemini, from up to three of its largest pictures (`python -m secondlook.video.describe`). What the detector got wrong, such as a building taken for a truck, is left out.
+2. Exact filters: object, place, recording and time.
+3. Three ways to find: facts (a colour belongs to its thing, so "blue shirt" never finds a blue truck), words (SQLite full text, BM25), and meaning (256 numbers from `gemini-embedding-2`, compared by angle).
+4. Reciprocal rank fusion puts the three lists together. A fact counts twice.
+5. Gemini checks up to 24 different texts and may say that none fits. Equal texts are asked once. It can only choose from the given numbers.
+6. Without AI, only what the facts or every single word can prove is shown. The same search is not asked twice.
+
+After a change of the entries, `python -m secondlook.meaning` makes the missing vectors. A test fails if one is missing.
+
+**How AI use is counted:** one row for each question to the AI, with its purpose, tokens and time, never the text. The browser sends a random name that it made up, so a visitor can see their own part. It gives no rights. The limit is shared by all. With `USAGE_FILE` the numbers survive a restart, otherwise they start again.
 
 **How `/api/ask` answers:** search the records, give only those to the AI, and accept the answer only if it names records that were really given. Otherwise the reply is "I have no record of that".
 

@@ -19,7 +19,7 @@ WORTH_REPAIRING = sorted({w for p in ALSO.values() for w in p.split("|") if len(
                          | set("garage fence storage entrance driveway roof grounds midnight loitering restricted".split()))
 
 
-def index(store: Store, titles: dict[str, str]) -> dict[tuple, str]:
+def index(store: Store, titles: dict[str, str], entries: list[dict] = ()) -> dict[tuple, str]:
     """All words that belong to a frame: what was seen, logged and alerted there, its place and its recording."""
     words = {(f["site"], f["id"]): [f["description"], f["zone"].replace("_", " "), titles.get(f["site"], "")] for f in store.rows("SELECT site, id, zone, description FROM frames")}
     for d in store.rows("SELECT site, frame, type, name, zone FROM detections WHERE belief >= 0.6"):
@@ -30,6 +30,10 @@ def index(store: Store, titles: dict[str, str]) -> dict[tuple, str]:
         words[a["site"], a["frame"]] += ["alert", a["level"], a["rule"].replace("_", " "), a["text"]]
     for look in store.rows("SELECT site, frame, action, after, seen FROM looks"):
         words[look["site"], look["frame"]] += ["checked", look["seen"] or "", "harmless" if look["action"] == "decide" and look["after"] < 0.6 else ""]
+    for e in entries:  # clothes and colours that were written down later
+        if e["image"]:
+            for f in e["frames"]:
+                words[e["site"], f].append(e["text"])
     return {k: " ".join(v).lower() for k, v in words.items()}
 
 
@@ -55,9 +59,16 @@ def pattern(word: str) -> str:
     return rf"\b({same})" if same else rf"\b{re.escape(word[:-1] if len(word) > 3 and word.endswith('s') else word)}" + ("" if len(word) > 3 else r"\b")
 
 
-def find(text: str, words_of: dict[tuple, str]) -> dict:
-    """The frames that fit, the words and hours that were understood, and whether the frames only fit in part."""
+def find(text: str, words_of: dict[tuple, str], only: set[tuple] | None = None, known: set[str] = frozenset()) -> dict:
+    """The frames that fit, the words and hours that were understood, and whether the frames only fit in part.
+
+    Only: the frames that show the wanted clothes or colour. The known words are then already settled."""
     words, when = understand(text, {w for line in words_of.values() for w in re.findall(r"[a-z0-9][a-z0-9-]*", line)})
+    if only is not None:
+        rest = [w for w in words if w not in known]
+        hits = {k: sum(bool(re.search(pattern(w), words_of[k])) for w in rest) for k in only if k in words_of}
+        best = max(hits.values(), default=0)
+        return {"frames": {k for k, n in hits.items() if n == best}, "words": words, "when": when, "near": bool(hits) and best < len(rest)}
     hits = {k: sum(bool(re.search(pattern(w), line)) for w in words) for k, line in words_of.items()}
     best = max(hits.values(), default=0)
     enough = best == len(words) or best and best * 2 >= len(words)

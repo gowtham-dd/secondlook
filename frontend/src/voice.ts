@@ -1,3 +1,4 @@
+import { visitor } from './api'
 import type { Action, Program, Rec } from './types'
 
 export type Heard = { type: 'you' | 'agent'; text: string } | { type: 'ran'; program: Program; actions: Action[]; records: Rec[] } | { type: 'turn' } | { type: 'interrupted' }
@@ -11,7 +12,7 @@ export async function talk(at: string, on: On): Promise<Line> {
   let over = false, ready = false, next = 0
   const early: ArrayBuffer[] = [] // the last 4 seconds, said while the line was still opening
   const playing = new Set<AudioBufferSourceNode>()
-  const line = new WebSocket(`${location.origin.replace(/^http/, 'ws')}/api/voice?at=${encodeURIComponent(at.slice(0, 200))}`)
+  const line = new WebSocket(`${location.origin.replace(/^http/, 'ws')}/api/voice?at=${encodeURIComponent(at.slice(0, 200))}&me=${visitor}`)
   line.binaryType = 'arraybuffer'
   const end = (why: string) => {
     if (over) return

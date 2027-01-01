@@ -8,7 +8,7 @@ from .reading import COLOURS
 from .store import Store
 
 NOTHING = "I have no record of that."
-TYPES = {"truck": "truck|trucks|lorry|f150|f-150|pickup", "van": "van|vans|bus", "car": "car|cars", "person": "person|people|who|anyone|someone|somebody|man|woman|child|children|men|women|intruder",
+TYPES = {"truck": "truck|trucks|lorry|f150|f-150|pickup", "van": "van|vans|bus", "car": "car|cars", "person": "person|people|who|anyone|someone|somebody|man|guy|lady|woman|child|children|men|women|intruder",
          "fire": "fire|smoke", "hazard": "leak|flood|flooding|spill|sparks", "motorcycle": "motorcycle|motorbike"}
 TOPICS = {"weapon|gun|knife|rifle": "weapon", "loiter|waiting|hanging around": "loitering", "break.?in|broke|burglar": "break-in", "crowd|group": "group|crowd",
           "restricted|trespass": "restricted", "on the ground|collapsed|injured": "on the ground"}
@@ -127,7 +127,7 @@ def relevant(store: Store, question: str, site: str | None) -> tuple[list[dict],
 
 def plain(text: str) -> str:
     """Ids are for us, not for the owner: "came twice (E1, E2)" becomes "came twice"."""
-    text = re.sub(r"(,|\band\b)?\s*\b(?:[AEC]\d+|P\w+/\w+)\b", "", text)
+    text = re.sub(r"(,|\band\b)?\s*\b(?:[AECX]\d+|P\w+/\w+)\b", "", text)
     return re.sub(r"\s+([.,)])", r"\1", re.sub(r"\s*\([\s,;]*\)", "", text)).strip()
 
 
@@ -142,7 +142,7 @@ def answer(store: Store, ai: AI, question: str, site: str | None = None, history
     about = about[:80]
     if about:
         facts = [{k: r[k] for k in ("id", "kind", "time", "zone", "object", "text", "status", "advice") if r.get(k)} for r in about]
-        reply = ai.ask(ANSWER, f"Records:\n{as_data(facts)}\nEarlier in this conversation:\n{as_data(list(history))}\nQuestion:\n{as_data(question)}", Answer)
+        reply = ai.ask(ANSWER, f"Records:\n{as_data(facts)}\nEarlier in this conversation:\n{as_data(list(history))}\nQuestion:\n{as_data(question)}", Answer, what="chat")
         if reply:
             text, by = reply
             used = [r for r in about if r["id"] in text.used]
@@ -163,7 +163,7 @@ def answer(store: Store, ai: AI, question: str, site: str | None = None, history
 
 def summary(store: Store, ai: AI, site: str) -> dict:
     found = records(store, site)
-    reply = ai.ask(SUMMARY, f"Records:\n{as_data([{k: r[k] for k in ('kind', 'time', 'zone', 'text', 'status') if k in r} for r in found[:80]])}", Sentence) if found else None
+    reply = ai.ask(SUMMARY, f"Records:\n{as_data([{k: r[k] for k in ('kind', 'time', 'zone', 'text', 'status') if k in r} for r in found[:80]])}", Sentence, what="summary") if found else None
     if reply:
         return {"text": reply[0].sentence, "by": reply[1]}
     alerts, logs = [r for r in found if r["kind"] == "alert"], [r for r in found if r["kind"] == "log"]
@@ -176,5 +176,5 @@ def summary(store: Store, ai: AI, site: str) -> dict:
 
 
 def caption(ai: AI, picture: bytes, objects: dict) -> dict | None:
-    reply = ai.ask(CAPTION, f"Counted by the detector:\n{as_data(objects)}", Caption, [picture])
+    reply = ai.ask(CAPTION, f"Counted by the detector:\n{as_data(objects)}", Caption, [picture], what="summary")
     return {"text": reply[0].description, "concern": reply[0].concern, "by": reply[1]} if reply else None

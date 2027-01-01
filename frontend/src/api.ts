@@ -1,7 +1,17 @@
 import { useEffect, useState } from 'react'
 
+/** A random name for this browser, so that it can see its own AI use. It says nothing about the person. */
+export const visitor = (() => {
+  const made = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('')
+  try {
+    const kept = localStorage.getItem('visitor') ?? made()
+    localStorage.setItem('visitor', kept)
+    return kept
+  } catch { return made() }
+})()
+
 export async function call<T>(path: string, body?: unknown): Promise<T> {
-  const answer = await fetch(path, body === undefined ? undefined : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  const answer = await fetch(path, body === undefined ? { headers: { 'X-Visitor': visitor } } : { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Visitor': visitor }, body: JSON.stringify(body) })
   if (answer.ok) return answer.json()
   const detail = (await answer.json().catch(() => null))?.detail
   throw new Error(typeof detail === 'string' ? detail : answer.status === 422 ? 'Something in the form is not filled in correctly.' : 'The server did not answer. Please try again.')
