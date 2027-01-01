@@ -1,5 +1,6 @@
 """Holes that an independent review found in version 1. Each stays closed."""
 
+import json
 from datetime import datetime
 
 import pytest
@@ -174,3 +175,31 @@ def test_the_live_patrol_decides_step_by_step():
                                                        "Person in restricted area at fence, 00:12.", "Possible break-in at fence, 00:12."]
     assert said[8]["alerts"] == said[7]["alerts"] and len(said[9]["alerts"]) == 2  # nothing is told before it happens
     assert [(x["drone"], x["seconds"]) for s in said for x in s["looks"] if x["action"] == "fly_closer"] == [("D2", 28)]
+
+
+def sighted(not_real: str) -> Store:
+    """Clear at first look and in the zoom, like the one wrong alert on a roof."""
+    person = Sighting(Seen("person", "Person 1"), 0.9, 33, "fence", (0, 0, 1, 1), {"zoom": Look("Gemini sees a person", 0.95, 60)}, 3, 0.78, not_real)
+    Agent(store := Store()).process(Frame("v", datetime(2027, 1, 2, 12), "fence", "", second=3, recorded=True, sightings=[person]))
+    return store
+
+
+def test_what_two_checks_call_an_object_gives_no_alert_and_says_why():
+    store = sighted("roof equipment")
+    assert not store.rows("SELECT * FROM alerts") and store.rows("SELECT belief FROM detections")[0]["belief"] < 0.1
+    last = store.rows("SELECT * FROM looks ORDER BY id")[-1]
+    assert last["action"] == "compare" and last["step"] == 3 and "roof equipment" in last["seen"]
+
+
+def test_a_person_that_nobody_doubts_still_gives_an_alert():
+    assert [a["rule"] for a in sighted("").rows("SELECT rule FROM alerts")] == ["restricted"]
+
+
+def test_one_answer_alone_never_takes_a_person_away():
+    """Gemini called a person in a turquoise jacket "a pillar". The second question kept that person."""
+    from secondlook.library import LOOKS, VIDEOS
+    told = json.loads(LOOKS.read_text(encoding="utf-8"))
+    gone = {(name, s["name"]) for name in told for f in json.loads((VIDEOS / f"{name}.json").read_text(encoding="utf-8"))["frames"] for s in f["sightings"] if s.get("not_real")}
+    assert gone and all(not told[n][w]["real"] and told[n][w]["still"] <= 5 for n, w in gone)
+    seen_by_eye = {("crowd_at_entrance", "Person 26"), *(("people_on_road", f"Person {i}") for i in (30, 59, 83, 89, 97)), *(("morning_drop_off", f"Car {i}") for i in (23, 67, 74))}
+    assert not gone & seen_by_eye

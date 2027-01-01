@@ -396,3 +396,37 @@ Limits: the searches were written by an AI from the same texts that are searched
 | The usage page starts with everyone, and says how much was used by you and by others | The daily limit is shared. "0 used, 241 left" looked like a mistake |
 | The dashboard shows alerts and videos first, charts only on request | A guard needs the alerts. Less on the screen is easier to read |
 | A Google AI Studio key is enough, a service account is optional | One line to paste on the server |
+
+## Version 3.3: the wrong roof alert
+
+**Gowtham's prompt, shortened**
+
+20. Remove the wrong roof alert, and write the video script.
+
+**Result 17: one AI answer is not enough to take a person away.** The obvious way was to use the descriptions of Result 16: whatever Gemini calls "not a person" no longer counts. Claude first looked at the pictures of all 60 such "people" and 72 "vehicles". At least five of them are real people: one in a turquoise jacket was called "a light blue pillar", others "dog" and "shadow". Three real cars were called "boom lift", "bin" and "roof equipment". So this simple way would have removed the wrong alert and hidden real people.
+
+Now Gemini gets a second, different question about each of them, with the surroundings, for each moment alone: how likely is a real person inside the box? The highest answer counts. Only at 5% or less the sighting is marked as not real.
+
+| | Doubted by the first answer | Taken away after the second | Kept |
+|---|---|---|---|
+| "People" | 60 | 37 | 23 |
+| "Vehicles" | 72 | 47 | 25 |
+
+All of the real people and cars that Claude had found by eye are among the kept ones. At a limit of 20%, one person half hidden in a shadow would have been lost (10%), so the limit is 5%. The roof equipment behind the wrong alert got exactly 5%.
+
+| Steps switched on | People reported one by one | Alerts |
+|---|---|---|
+| Every first look | 29 | 4 |
+| + watch for 3 seconds | 22 | 4 |
+| + second look | 19 | 4 |
+| + compare several moments | 16 | 3 |
+
+Limits: the limit was chosen on the same pictures on which it was tested, and it is close. The pictures were judged by an AI, not by a person. The check runs beforehand over the whole recording, so a live flight would only have it after several moments. 23 doubted "people" stay in the counts, and most of them are objects: too many is safer than too few.
+
+**Decisions**
+
+| Decision | Why |
+|---|---|
+| Two different questions must agree before a person is taken away | Hiding a real person is worse than one wrong alert |
+| The agent shows this as its own step, "Compare moments" | A guard can see why there was no alert |
+| A fire, a weapon or a break-in is never cleared this way | Critical dangers warn first |

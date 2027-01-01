@@ -18,8 +18,6 @@ from .script import Script, ScriptError, shown
 CLOCK = r"^([01]\d|2[0-3]):[0-5]\d$"
 Type = Literal["person", "car", "truck", "van", "motorcycle", "fire", "hazard", "weapon", "break_in", "crowd", "unread"]
 PAGES = {"home": "Story", "dashboard": "Dashboard", "control": "Control room", "live": "Live", "watch": "Replay", "search": "Search", "try": "Try it", "profile": "AI usage"}
-# Alerts that were found wrong when the pictures were looked at again. The assistant has to say so
-KNOWN_WRONG = {("morning_drop_off", "roof"): "The enlarged picture was looked at again afterwards: this alert is WRONG, it shows roof equipment. Say so."}
 MAX_CALLS, ROUNDS = 25, 4
 SCREEN = {"open_page", "show_search", "open_recording", "start_live", "show_test"}
 
@@ -47,7 +45,7 @@ recording(recording)              # {{"title", "about", "summary", "restricted":
 search(text="", type="", place="", recording="", start="00:00", end="23:59")   # frames in order of time: [{{"id", "recording", "frame", "time", "place", "sees", "raw_people": number, "raw_vehicles": number, "battery", "altitude"}}], without the raw numbers if a place is given
                                   # text takes plain words like "blue truck at night". type: person car truck van motorcycle fire hazard weapon break_in crowd
 find(text, place="", recording="")  # the best way to look for a person or vehicle by clothes, colour or meaning, such as "guy in a blue shirt": [{{"id", "recording", "frame", "time", "last", "place", "text", "why"}}]. An empty list means that nobody like this was recorded
-alerts(recording="", level="", place="")    # [{{"id", "recording", "frame", "time", "place", "level": "critical"|"high"|"medium", "status", "text", "advice", "known_error" if we know it is wrong: always tell the visitor}}]
+alerts(recording="", level="", place="")    # [{{"id", "recording", "frame", "time", "place", "level": "critical"|"high"|"medium", "status", "text", "advice"}}]
 second_looks(recording="", ended="", place="")  # cases that were unclear at first. ended: "harmless"|"real"|"human". [{{"id", "recording", "frame", "time", "place", "ended", "text"}}]
 log(recording="", text="", place="")        # everything logged: [{{"id", "recording", "frame", "time", "place", "text"}}]
 overview()                        # {{"frames", "recordings", "alerts", "second_looks", "harmless", "real", "human"}} (numbers for the whole site)
@@ -153,7 +151,7 @@ class Desk:
         out = []
         for r in rows:
             self.seen[r["id"]] = {k: r[k] for k in ("id", "kind", "site", "time", "zone", "text", "frame")}
-            out.append({"id": r["id"], "recording": r["site"], "frame": r["frame"], "time": r["time"], "place": r["zone"], **{k: r[k] for k in ("level", "status", "advice", "ended", "known_error", "raw_people", "raw_vehicles", "battery", "altitude") if r.get(k) is not None},
+            out.append({"id": r["id"], "recording": r["site"], "frame": r["frame"], "time": r["time"], "place": r["zone"], **{k: r[k] for k in ("level", "status", "advice", "ended", "raw_people", "raw_vehicles", "battery", "altitude") if r.get(k) is not None},
                         "sees" if r["kind"] == "frame" else "text": r["text"]})
         return out
 
@@ -183,14 +181,14 @@ class Desk:
         return {**{k: r[k] for k in ("limit", "used", "left")}, **{who: {k: r[who][k] for k in ("calls", "read", "written", "what")} for who in ("mine", "everyone")}}
 
     def alerts(self, recording="", level="", place=""):
-        return self._keep([{**r, "known_error": KNOWN_WRONG.get((r["site"], r["zone"]))} for r in records(self.library.store, self._known(recording)) if r["kind"] == "alert" and level in ("", r["level"]) and self._there(r, place)])
+        return self._keep([r for r in records(self.library.store, self._known(recording)) if r["kind"] == "alert" and level in ("", r["level"]) and self._there(r, place)])
 
     def second_looks(self, recording="", ended="", place=""):
         found = [{**r, "ended": "human" if "human was asked" in r["text"] else "harmless" if "harmless" in r["text"] else "real"} for r in checks(self.library.store, self._known(recording))]
         return self._keep([r for r in found if ended in ("", r["ended"]) and self._there(r, place)])
 
     def log(self, recording="", text="", place=""):
-        return self._keep([{**r, "known_error": KNOWN_WRONG.get((r["site"], r["zone"]))} for r in records(self.library.store, self._known(recording)) if r["kind"] == "log" and str(text).lower() in r["text"].lower() and self._there(r, place)])
+        return self._keep([r for r in records(self.library.store, self._known(recording)) if r["kind"] == "log" and str(text).lower() in r["text"].lower() and self._there(r, place)])
 
     def overview(self):
         all = self.library.overview()

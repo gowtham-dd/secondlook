@@ -28,12 +28,12 @@ svg { display: block; width: 100%; height: auto; } svg text { font-family: inher
 
 <p><b>SecondLook is a drone security analyst that checks before it alerts.</b> When a sighting is unclear and would matter, the agent looks again: it zooms, sends the best placed drone closer, or asks a human. Real dangers are reported at once. AI sees and reads. Fixed rules decide every alert.</p>
 <div class="key">
-<div><b>29 → 4</b><span>reports of people became 4 alerts, on 90 seconds of real 4K drone video. One of the 4 is wrong</span></div>
+<div><b>29 → 3</b><span>reports of people became 3 alerts, on 90 seconds of real 4K drone video. None of the 3 is known to be wrong</span></div>
 <div><b>60 of 60</b><span>written cases right that the system had never seen. Another AI wrote them</span></div>
 <div><b>58% → 90%</b><span>of closer looks possible when the best of three drones goes, in a simulation</span></div>
-<div><b>275</b><span>automatic tests, run before every merge</span></div>
+<div><b>277</b><span>automatic tests, run before every merge</span></div>
 </div>
-<p>What is not solved: no live drone is connected, one roof alert is still wrong, and no person has yet checked the pictures that an AI judged.</p>
+<p>What is not solved: no live drone is connected, nobody has counted the people it missed, and no person has yet checked the pictures that an AI judged.</p>
 
 <h3>What was asked, and where to see it</h3>
 <table>
@@ -46,7 +46,7 @@ svg { display: block; width: 100%; height: auto; } svg text { font-family: inher
 <tr><td>One-sentence video summary</td><td>Written by Gemini for each video</td><td>Replay</td></tr>
 <tr><td>Follow-up questions</td><td>By text or by voice: "What objects were in the video?"</td><td>Chat</td></tr>
 <tr><td>A way to try it</td><td>A spoken tour, and a page where you write what the drone sees</td><td>Tour, Try it</td></tr>
-<tr><td>Tests</td><td>275 automatic tests, and checks of reading and searching</td><td>Section 5</td></tr>
+<tr><td>Tests</td><td>277 automatic tests, and checks of reading and searching</td><td>Section 5</td></tr>
 <tr><td>Scale</td><td>Twelve sites and 27 simulated drones for one guard, and a plan for a thousand sites</td><td>Control</td></tr>
 </table>
 
@@ -128,7 +128,7 @@ svg { display: block; width: 100%; height: auto; } svg text { font-family: inher
 <tr><td>SQLite</td><td>Frame index and memory</td><td>No extra server. A question by time, place or object is one query</td></tr>
 <tr><td>FastAPI, React, three.js</td><td>Server, website, 3D site</td><td>One small server carries everything. The 3D site is built from simple shapes, with no downloaded models</td></tr>
 </table>
-<p>Three things I left out on purpose. <b>A separate vector database:</b> there are 339 records, so their vectors fit into SQLite. Time, place and object stay exact filters. <b>One large model for everything:</b> easier to build, but it cannot be tested for giving the same alert twice. <b>An agent framework:</b> the loop has four actions, and a framework would hide the part I most need to explain.</p>
+<p>Three things I left out on purpose. <b>A separate vector database:</b> there are 340 records, so their vectors fit into SQLite. Time, place and object stay exact filters. <b>One large model for everything:</b> easier to build, but it cannot be tested for giving the same alert twice. <b>An agent framework:</b> the loop has four actions, and a framework would hide the part I most need to explain.</p>
 
 <h2>5. Testing and results</h2>
 <h3>Real video: what does each step do?</h3>
@@ -137,9 +137,11 @@ svg { display: block; width: 100%; height: auto; } svg text { font-family: inher
 <div><span>Every first look counts</span><i><u style="width:100%"></u></i><b>29</b></div>
 <div><span>Watch for 3 seconds first</span><i><u style="width:76%"></u></i><b>22</b></div>
 <div><span>Look again</span><i><u style="width:66%"></u></i><b>19</b></div>
-<div class="good"><span>One alert per incident</span><i><u style="width:14%"></u></i><b>4</b></div>
+<div><span>Compare several moments</span><i><u style="width:55%"></u></i><b>16</b></div>
+<div class="good"><span>One alert per incident</span><i><u style="width:10%"></u></i><b>3</b></div>
 </div>
-<p>Grouping makes the biggest difference to the <b>number</b> of alerts, not the second look. The second look makes them <b>right</b>: it cleared 5 of 6 "people" on a roof that were only vents, and it found one more person on the road. The sixth is still reported, and it is the one wrong alert. I do not know how many people were missed completely, because nobody has counted them by hand.</p>
+<p>Grouping makes the biggest difference to the <b>number</b> of alerts, not the second look. The second look makes them <b>right</b>: it cleared 5 of 6 "people" on a roof that were only vents, and it found one more person on the road. The sixth stayed as a wrong alert for a long time.</p>
+<p><b>How the last wrong alert was removed.</b> Gemini described the best pictures of each "person" and called 60 of 234 something else, such as roof equipment. Trusting that one answer would have hidden at least five real people: it called a person in a turquoise jacket "a pillar". So Gemini is now asked a second, different question: how likely is a person inside this box? Only if both agree, and the chance is 5% or less, the person no longer counts. That took away 37 objects and no real person that we could see. I chose the 5% after looking at these same pictures, so new video has to show whether it holds. I also do not know how many people were missed completely, because nobody has counted them by hand.</p>
 
 <h3>Can it tell a person from an object?</h3>
 <p>80 sightings, judged from enlarged pictures. 0.5 is guessing and 1 is perfect. The judging was done by an AI and is not yet checked by a person.</p>
@@ -169,7 +171,7 @@ svg { display: block; width: 100%; height: auto; } svg text { font-family: inher
 <tr><td>+ checked by Gemini</td><td class="n">100%</td><td class="n">100%</td><td class="n">10 of 10</td></tr>
 </table>
 <figure><img src="search.jpg" alt="The search for a red car: the steps from 339 records to 14, with pictures of the cars"><figcaption>Every search shows how it got from all records to those that fit.</figcaption></figure>
-<p>Vectors alone always return something. The check is what makes them useful. The perfect score covers the search only, on records that an AI wrote: in 30 descriptions compared with their pictures by an AI, one colour was wrong. The same pictures showed a weakness of the detector: 60 of its 234 "people" are really roof equipment, shadows or bins. The search leaves them out, but the counts in the dashboard do not yet.</p>
+<p>Vectors alone always return something. The check is what makes them useful. The perfect score covers the search only, on records that an AI wrote: in 30 descriptions compared with their pictures by an AI, one colour was wrong. The same pictures showed a weakness of the detector: 60 of its 234 "people" are really roof equipment, shadows or bins. The search leaves all of them out. The agent and the dashboard leave out the 37 on which two checks agree.</p>
 
 <h3>The trained policy</h3>
 <p>40,000 simulated sightings that were not used for training.</p>
@@ -202,7 +204,7 @@ svg { display: block; width: 100%; height: auto; } svg text { font-family: inher
 <tr><td>A second drone with the same frame number lost its picture, even when it showed a fire</td><td>Every frame belongs to a drone, and all drones of a site share one memory</td></tr>
 <tr><td>Fights, falls and "trying to pry it open" gave no alert, because notes were read with word lists</td><td>An AI reads, the rules still decide, and a disagreement goes to a human</td></tr>
 <tr><td>The assistant said six people were on the roof. They were vents the second look had already rejected</td><td>It may only use what was believed after the second look</td></tr>
-<tr><td>I said "69 alerts became 4", compared with a very early version</td><td>Measured again with the same code, step by step. The honest number is 29 to 4, mostly through grouping</td></tr>
+<tr><td>I said "69 alerts became 4", compared with a very early version</td><td>Measured again with the same code, step by step. The honest number at that time was 29 to 4, mostly through grouping. It is 3 today</td></tr>
 </table>
 <p>A second strict review, by a separate AI agent, gave a draft of version 3 74 of 100, after 62 for version 2.3. It found ten new faults. Three examples: a weak second view could cancel a clear fire, one drone could be sent to two places in the same minute, and the assistant invented an answer about a drone. All ten are fixed. The eight in the agent, the reader and the control room have their own tests, and the other two were checked in the running app. One of my fixes caused a new fault, which the 60 cases caught before the release.</p>
 
@@ -226,7 +228,7 @@ svg { display: block; width: 100%; height: auto; } svg text { font-family: inher
 <tr><th>Limit today</th><th>Next step</th></tr>
 <tr><td>No live drone. Flights and batteries are simulated</td><td>Connect telemetry and a "look closer" command through the FlytBase platform</td></tr>
 <tr><td>Video is analysed beforehand, at about a second a frame or slower</td><td>A GPU worker, or a computer in the dock</td></tr>
-<tr><td>One roof alert is wrong, and missed people were never counted</td><td>Label a few minutes of video by hand, and remember harmless objects by place</td></tr>
+<tr><td>Missed people were never counted, and the limit of 5% was chosen on these three clips</td><td>Label a few minutes of new video by hand, and test the limit there</td></tr>
 <tr><td>Fire and weapons are known from notes only, not from pictures</td><td>A detector for smoke, tested on real pictures</td></tr>
 <tr><td>People are recognised by description and place, so two people who look alike can be mixed up</td><td>Compare their pictures, without naming anyone</td></tr>
 <tr><td>Marks of the guard only change the order of the list</td><td>Learn the real costs of misses and false alarms from them</td></tr>

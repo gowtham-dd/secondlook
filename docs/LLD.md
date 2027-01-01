@@ -26,7 +26,8 @@ The details of each part. The overall picture is in [HLD.md](HLD.md).
 | `voice.py` | Connects the microphone with the Gemini Live API |
 | `live.py` | Runs a patrol or recording frame by frame and sends each decision at once |
 | `library.py`, `api.py` | Loads all recordings. Web server and security |
-| `video/` | Fetch, detect, track, build and ask for a second opinion. Runs on a laptop only |
+| `video/` | Fetch, detect, track, build, ask for a second opinion, describe, and agree on what is not real. Runs on a laptop only |
+| `video/agree.py` | Everything that the description called "not real" gets a second, different question. Only if the highest answer is 5% or less, the sighting is marked `not_real`. The agent then records a `compare` step and gives no alert. A critical danger is never cleared this way |
 
 The website is in `frontend/src`, with one file for each page.
 

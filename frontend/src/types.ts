@@ -6,7 +6,7 @@ export type Frame = {
 export type Alert = { id: number; time: string; zone: string; rule: string; level: 'critical' | 'high' | 'medium'; status: string; text: string; advice: string; frame: string; last_time: string; drone: string }
 export type LogEvent = { id: number; time: string; zone: string; text: string; frame: string }
 export type Look = {
-  id: number; frame: string; step: number; action: 'zoom' | 'fly_closer' | 'decide' | 'ask_human'; reason: string; before: number; after: number
+  id: number; frame: string; step: number; action: 'zoom' | 'fly_closer' | 'compare' | 'decide' | 'ask_human'; reason: string; before: number; after: number
   seen: string | null; zone: string; image_before: string | null; image_after: string | null; drone: string; seconds: number; options: string | null
 }
 export type Option = { drone: string; metres: number; seconds: number; battery: number; blocked: string }

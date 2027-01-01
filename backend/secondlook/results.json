@@ -5,8 +5,8 @@
   },
   "alerts": {
     "before": 29,
-    "after": 4,
-    "wrong": 1
+    "after": 3,
+    "wrong": 0
   },
   "policies": [
     {
@@ -88,13 +88,17 @@
       "reported": 19
     },
     {
+      "name": "Compare several moments",
+      "reported": 16
+    },
+    {
       "name": "One alert per incident",
-      "reported": 4
+      "reported": 3
     }
   ],
   "roof": {
     "first_look": 6,
-    "after_second_look": 1
+    "after_second_look": 0
   },
   "reading": {
     "unseen_cases": 60,
