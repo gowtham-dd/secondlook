@@ -430,3 +430,19 @@ Limits: the limit was chosen on the same pictures on which it was tested, and it
 | Two different questions must agree before a person is taken away | Hiding a real person is worse than one wrong alert |
 | The agent shows this as its own step, "Compare moments" | A guard can see why there was no alert |
 | A fire, a weapon or a break-in is never cleared this way | Critical dangers warn first |
+
+## Version 3.4: the drone is the guide
+
+**Gowtham's prompt, shortened**
+
+21. The voice reads your instruction aloud, fix that. The chat hides half of the screen: let only the drone fly, show everything by voice, wait 5 seconds and go on by itself.
+
+**What was wrong:** In version 3.2 we wrote that all nine recordings were right. They were not. Six of them began with our own instruction, "Say this in a warm, friendly and clear voice". The check at that time did not notice it.
+
+| Decision | Why |
+|---|---|
+| Only the text itself is sent to the voice model | What is not sent cannot be read aloud |
+| Every recording is written down again and compared word by word. A wrong one is never saved | A check by a program does not overlook a sentence |
+| The chat is closed during the tour, only the drone and four small buttons are on the screen | The visitor should see the page, not a window on top of it |
+| The next step starts 5 seconds after the voice ends | This replaces the "Next" of version 3.2. Pause, next and stop are still there |
+| Without sound the same words are written below | Some browsers block sound, and not everybody can hear it |
