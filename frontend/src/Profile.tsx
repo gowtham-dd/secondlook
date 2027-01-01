@@ -17,7 +17,7 @@ const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`
 /** How much AI this visitor and everybody used, and how much is left today. */
 export function Profile({ rest: _ }: { rest: string[] }) {
   const { data: d, error } = useData<Report>('/api/usage')
-  const [who, setWho] = useState<'mine' | 'everyone'>('mine')
+  const [who, setWho] = useState<'mine' | 'everyone'>('everyone')
   if (!d) return <div className="page"><State error={error} /></div>
   const c = d[who], left = Math.round((100 * d.left) / Math.max(1, d.limit)), hours = Math.floor(d.resets_in / 60)
   return (
@@ -28,20 +28,20 @@ export function Profile({ rest: _ }: { rest: string[] }) {
           <Bar icon="battery" title="Left today" tone={left > 30 ? 'green' : left > 10 ? 'orange' : 'red'} />
           <p className="amount"><b>{n(d.left)}</b><span>of {n(d.limit)} AI calls left</span></p>
           <div className="tank" role="img" aria-label={`${left}% left`}>{Array.from({ length: 20 }, (_, i) => <i key={i} className={i < Math.ceil(left / 5) ? 'full' : ''} />)}</div>
-          <dl><div><dt>You</dt><dd>{n(d.mine.calls)}</dd></div><div><dt>Others</dt><dd>{n(d.used - d.mine.calls)}</dd></div><div><dt>New calls in</dt><dd>{hours ? `${hours} h ` : ''}{d.resets_in % 60} min</dd></div></dl>
+          <dl><div><dt>Used today</dt><dd>{n(d.used)}</dd></div><div><dt>By you</dt><dd>{n(d.mine.calls)}</dd></div><div><dt>By other visitors</dt><dd>{n(d.used - d.mine.calls)}</dd></div><div><dt>New calls in</dt><dd>{hours ? `${hours} h ` : ''}{d.resets_in % 60} min</dd></div></dl>
         </section>
         <section className="card me">
           <Bar icon="person" title="You" tone="blue" />
           <div className="guest"><span className="well"><Icon name="person" size={58} /></span><p><b>Guest</b><span>This browser. There is no sign-in.</span></p></div>
-          <p className="empty">Only numbers are kept, never your questions. The limit is shared by all visitors. It is our own limit, not the credit on the Google account.</p>
+          <p className="empty">Only numbers are kept, never your questions. The limit is shared by all visitors. So the number left can go down when somebody else uses the site.</p>
         </section>
       </div>
       <div className="tabs" role="group" aria-label="Whose usage">
-        <button aria-pressed={who === 'mine'} onClick={() => setWho('mine')}><Icon name="person" size={22} />You</button>
         <button aria-pressed={who === 'everyone'} onClick={() => setWho('everyone')}><Icon name="guard" size={22} />Everyone</button>
+        <button aria-pressed={who === 'mine'} onClick={() => setWho('mine')}><Icon name="person" size={22} />Only you</button>
       </div>
       <ul className="kpis">
-        <Kpi icon="chip" value={n(c.calls)} name="AI calls today" tone="yellow" />
+        <Kpi icon="chip" value={n(c.calls)} name={who === 'mine' ? 'AI calls by you today' : 'AI calls today'} tone="yellow" />
         <Kpi icon="note" value={short(c.read + c.written)} name="tokens today" tone="blue"><small>{n(c.read)} read, {n(c.written)} written</small></Kpi>
         <Kpi icon="clock" value={c.ms ? seconds(c.ms) : '–'} name="for one answer" tone="green"><small>On average, without voice</small></Kpi>
         <Kpi icon="ask" value={n(c.unanswered)} name="without an answer" tone="red"><small>Plain code took over</small></Kpi>
@@ -50,7 +50,7 @@ export function Profile({ rest: _ }: { rest: string[] }) {
       <div className="pairs">
         <section className="card">
           <Bar icon="chart" title="What it was for" />
-          {c.what.length === 0 ? <p className="empty">No AI used today. Ask the chatbot or search for somebody.</p> : (
+          {c.what.length === 0 ? <p className="empty">{who === 'mine' && d.used ? 'You have not used AI today. Others have.' : 'No AI used today.'} Ask the chatbot or search for somebody.</p> : (
             <ul className="uses">{c.what.map((w) => (
               <li key={w.what}><Icon name={(WHAT[w.what] ?? WHAT.other)[1]} size={34} /><span>{name(w.what)}</span><b>{n(w.calls)}</b><i aria-hidden="true"><u style={{ width: `${(100 * w.calls) / c.what[0].calls}%` }} /></i><small>{n(w.tokens)} tokens</small></li>
             ))}</ul>

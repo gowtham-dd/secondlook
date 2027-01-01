@@ -12,8 +12,10 @@ projects:
             autoDeployTrigger: checksPass
             healthCheckPath: /api/health
             envVars: &settings
-              - key: GOOGLE_APPLICATION_CREDENTIALS
-                value: /etc/secrets/vertex.json
+              - key: GEMINI_API_KEY
+                sync: false
+              - key: GEMINI_MODEL
+                value: gemini-3.5-flash
               - key: GROQ_API_KEY
                 sync: false
               - key: AI_CALLS_A_DAY

@@ -32,6 +32,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=HOME / ".env", extra="ignore")
 
     google_application_credentials: str = ""
+    gemini_api_key: str = ""  # the easy way in: one key from Google AI Studio, used when there is no service account
     google_cloud_project: str = ""
     google_cloud_location: str = "global"
     gemini_model: str = "gemini-3.8-flash"
@@ -72,17 +73,21 @@ class Gemini:
     name = "Gemini"
 
     def __init__(self, settings: Settings):
-        import google.auth
         from google import genai
         from google.genai import types
 
+        self.model, self.embedding_model, self.live_model = settings.gemini_model, settings.embedding_model, settings.live_model
+        self.credentials, self._signing_in = None, threading.Lock()
+        if not settings.google_application_credentials:
+            self.client = self.voice = genai.Client(vertexai=False, api_key=settings.gemini_api_key, http_options=types.HttpOptions(timeout=30_000))
+            return
+        import google.auth
+
         path = HOME / settings.google_application_credentials  # an absolute path stays as it is
         credentials, project = google.auth.load_credentials_from_file(str(path), scopes=["https://www.googleapis.com/auth/cloud-platform"])
-        self.model, self.embedding_model = settings.gemini_model, settings.embedding_model
         self.client = genai.Client(vertexai=True, credentials=credentials, project=settings.google_cloud_project or project,
                                    location=settings.google_cloud_location, http_options=types.HttpOptions(timeout=30_000))
-        self.credentials, self._signing_in = credentials, threading.Lock()
-        self.live_model = settings.live_model
+        self.credentials = credentials
         self.voice = genai.Client(vertexai=True, credentials=credentials, project=settings.google_cloud_project or project, location=settings.live_location)
 
     def live(self, config: dict):
@@ -93,6 +98,8 @@ class Gemini:
         """Signs in before the first visitor asks, and again when the hour is over. Costs no AI call.
 
         A lost connection is given up after 3 seconds and tried again, as Google's own code would wait for 20 or more."""
+        if not self.credentials:  # a key needs no sign-in
+            return
         from google.auth.transport.requests import Request
 
         with self._signing_in:
@@ -154,7 +161,7 @@ class AI:
     @cached_property
     def services(self) -> list:
         out = []
-        for wanted, make in ((self.settings.google_application_credentials, Gemini), (self.settings.groq_api_key, Groq)):
+        for wanted, make in ((self.settings.google_application_credentials or self.settings.gemini_api_key, Gemini), (self.settings.groq_api_key, Groq)):
             if wanted:
                 try:
                     out.append(make(self.settings))
