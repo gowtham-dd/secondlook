@@ -1,0 +1,21 @@
+/* The pet drone of the assistant. The outer part moves, the shadow stays on the ground */
+.pet { position: relative; display: inline-grid; justify-items: center; flex: none; } .pet .body { display: block; transform-origin: 50% 70%; } .pet svg { display: block; animation: hover 2s ease-in-out infinite; }
+.pet .ground { position: absolute; bottom: -9px; width: 62%; height: 7px; background: #3c1c1138; }
+.pet.jump .body { animation: pet-jump .9s var(--ease); } .pet.jump .ground { animation: pet-far .9s var(--ease); }
+.pet.hops .body { animation: pet-hop .43s ease-out 3; } .pet.hops .ground { animation: pet-far .43s ease-out 3; }
+.pet.spin .body { animation: pet-spin 1s cubic-bezier(.5, 0, .3, 1); } .pet.busy .body { animation: pet-spin .9s linear infinite; }
+.pet.flip .body { animation: pet-flip 1.2s cubic-bezier(.4, 0, .3, 1); } .pet.flip .ground { animation: pet-far 1.2s ease-in-out; }
+.pet.wiggle .body { animation: pet-wiggle .3s ease-in-out 3; } .pet.peek .body { animation: pet-peek 1.7s var(--ease); } .pet.zoom .body { animation: pet-zoom 1.5s ease-in-out; } .pet.zoom .ground { animation: pet-slide 1.5s ease-in-out; }
+@keyframes pet-jump { 0%, 100% { transform: none; } 18% { transform: scale(1.18, .74); } 48% { transform: translateY(-34px) scale(.9, 1.14); } 78% { transform: scale(1.16, .8); } 90% { transform: scale(.96, 1.05); } }
+@keyframes pet-hop { 0%, 100% { transform: scale(1.12, .84); } 50% { transform: translateY(-17px) scale(.95, 1.07) rotate(7deg); } }
+@keyframes pet-spin { from { transform: perspective(300px) rotateY(0); } 50% { transform: perspective(300px) translateY(-9px) rotateY(360deg); } to { transform: perspective(300px) rotateY(720deg); } }
+@keyframes pet-flip { 0%, 100% { transform: none; } 15% { transform: scale(1.15, .8); } 50% { transform: translateY(-36px) rotate(190deg); } 82% { transform: rotate(360deg) scale(1.14, .84); } 99.9% { transform: rotate(360deg); } }
+@keyframes pet-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-16deg) translateX(-4px); } 75% { transform: rotate(16deg) translateX(4px); } }
+@keyframes pet-peek { 0%, 100% { transform: none; } 20%, 45% { transform: rotate(-24deg) translate(-9px, 3px) scale(1.1); } 60%, 82% { transform: rotate(24deg) translate(9px, 3px) scale(1.1); } }
+@keyframes pet-zoom { 0%, 100% { transform: none; } 22% { transform: translate(-30px, -12px) rotate(-18deg); } 50% { transform: translateY(-26px) rotate(8deg); } 76% { transform: translate(14px, -10px) rotate(18deg); } }
+@keyframes pet-far { 0%, 100% { transform: none; } 50% { transform: scaleX(.5); opacity: .5; } } @keyframes pet-slide { 0%, 100% { transform: none; } 22% { transform: translateX(-30px) scaleX(.7); } 76% { transform: translateX(14px) scaleX(.7); } }
+
+.caller, .caller:enabled:hover, .caller:enabled:active { background: none; border: 0; box-shadow: none; } .caller { padding: 14px 12px 18px; } .caller svg { filter: drop-shadow(0 0 0 var(--paper)) drop-shadow(0 5px 0 #3c1c1126); } .caller:enabled:hover { transform: scale(1.12); }
+.assistant > .bar .pet { margin: 4px auto 6px 6px; } .assistant > .bar .pet .ground { background: #3c1c1152; }
+@media (prefers-reduced-motion: reduce) { .pet svg, .pet .body, .pet .ground { animation: none !important; } }
+@media (max-width: 560px) { .caller svg { width: 72px; height: auto; } .caller { padding: 10px 8px 14px; } }
