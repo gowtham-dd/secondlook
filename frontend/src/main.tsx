@@ -10,6 +10,7 @@ import './control.css'
 import './chat.css'
 import './usage.css'
 import './pet.css'
+import './wide.css'
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Chat } from './Chat'
@@ -50,7 +51,7 @@ function App() {
         <a className="account" href="#/profile" title="AI usage" aria-label="Your profile and AI usage" aria-current={page === 'profile' ? 'page' : undefined}><Icon name="person" size={28} /></a>
         </div>
       </header>
-      <main id="main" className={page === 'home' || page === 'dashboard' || page === 'control' || page === 'live' ? 'full' : ''} tabIndex={-1} key={page}><View key={page === 'watch' ? page : visit} rest={parts.slice(1)} /></main>
+      <main id="main" className={page === 'home' || page === 'dashboard' || page === 'control' || page === 'live' || page === 'profile' ? 'full' : ''} tabIndex={-1} key={page}><View key={page === 'watch' ? page : visit} rest={parts.slice(1)} /></main>
       <footer>
         <div className="ridge" aria-hidden="true" />
         <p className="brand"><Logo size={15} /></p>

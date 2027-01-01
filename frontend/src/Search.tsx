@@ -8,7 +8,7 @@ import type { Found, FoundAll, SourceCard } from './types'
 const OBJECTS = [['', 'Anything'], ['person', 'People'], ['car', 'Cars'], ['truck', 'Trucks'], ['van', 'Vans'], ['fire', 'Smoke or fire'], ['crowd', 'Groups']]
 const PLACES = ['main_gate', 'garage', 'fence', 'storage', 'entrance', 'driveway', 'bus_stop', 'service_road', 'car_park', 'drop_off', 'roof', 'grounds']
 const IDEAS = ['guy in a blue shirt', 'red car', 'somebody hanging around at night', 'blue truck', 'person in a purple dress']
-const FEW = 4
+const FEW = innerWidth >= 1500 ? 6 : 4 // One full row, see wide.css
 
 /** Words and filters together. The address can hold them, so the assistant can open a finished search. */
 export function Search({ rest: [asked = ''] }: { rest: string[] }) {

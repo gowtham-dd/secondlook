@@ -49,7 +49,7 @@ export function Control({ rest: _ }: { rest: string[] }) {
   return (
     <div className="page board control">
       <header className="title"><h1>Control room</h1><p>One guard, {room.sites.length} sites, {drones} drones. The night is made up, and the agent really worked through it.</p></header>
-      <section className="card night">
+      <section className="card nightbar">
         <button className="main" onClick={() => { if (now >= LENGTH) setNow(0); setPlaying(!playing) }}><Icon name={playing ? 'clock' : 'play'} size={24} />{playing ? 'Pause' : now >= LENGTH ? 'Play the night' : 'Go on'}</button>
         <b className="hour">{at(START + now)}</b>
         <input type="range" min={0} max={LENGTH} value={now} aria-label="Time of the night" aria-valuetext={at(START + now)} onChange={(e) => { setPlaying(false); setNow(+e.target.value) }} />
