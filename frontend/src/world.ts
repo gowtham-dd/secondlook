@@ -333,8 +333,8 @@ function cloud(x: number, y: number, z: number, size: number) {
 }
 
 /** What the live page shows: where the drone is, how dark it is, and who is there. */
-export type Flight = { zone: string; night: boolean; there: Record<'truck' | 'visitor' | 'intruder' | 'guard' | 'smoke', boolean>; alarm: string | null }
-export type World = { go: (progress: number, jump?: boolean) => void; look: (x: number, y: number) => void; place: (at: V3) => { x: number; y: number; seen: boolean }; onDraw: (f: () => void) => void; fly: (f: Flight | null) => void; stop: () => void }
+export type Flight = { drones: { id: string; zone: string }[]; active: number; night: boolean; there: Record<'truck' | 'visitor' | 'intruder' | 'guard' | 'smoke', boolean>; alarm: string | null }
+export type World = { go: (progress: number, jump?: boolean) => void; look: (x: number, y: number) => void; place: (at: V3) => { x: number; y: number; seen: boolean }; onDraw: (f: () => void) => void; fly: (f: Flight | null) => void; drones: () => V3[]; stop: () => void }
 
 /** Throws if the browser cannot show 3D. The pages then keep a still picture. */
 export function makeWorld(canvas: HTMLCanvasElement, map = false): World {
@@ -363,6 +363,13 @@ export function makeWorld(canvas: HTMLCanvasElement, map = false): World {
   const beam = new Mesh(new ConeGeometry(1, 1, 32, 1, true), light)
   const lamp = new PointLight('#ffe9a0', 0, 30, 1.2)
   scene.add(drone, beam, lamp)
+  // The other drones of a fleet. They only appear in the live patrol
+  const units = [{ g: drone, blades, beam, light, post: new Vector3(-2, 9, 8) }, ...[[-18, 9, 16], [18, 9, -12]].map(([x, y, z]) => {
+    const made = makeDrone(), shine = light.clone(), cone = new Mesh(beam.geometry, shine)
+    made.g.visible = cone.visible = false
+    scene.add(made.g, cone)
+    return { ...made, beam: cone, light: shine, post: new Vector3(x, y, z) }
+  })]
 
   const intruder = person(ORANGE), visitor = person('#31456f'), truck = car(BLUE, true)
   intruder.position.set(24.4, 0.05, 4)
@@ -389,7 +396,7 @@ export function makeWorld(canvas: HTMLCanvasElement, map = false): World {
 
   let goal = 0, now = 0, width = 1, height = 1, mouseX = 0, mouseY = 0, easeX = 0, easeY = 0, frame = 0, last = performance.now(), seen = true
   const after: (() => void)[] = []
-  const eye = new Vector3(), at = new Vector3(), spot = new Vector3(), post = new Vector3(-2, 9, 8), a = new Color(), b = new Color(), v = new Vector3()
+  const eye = new Vector3(), at = new Vector3(), spot = new Vector3(), focus = new Vector3(), a = new Color(), b = new Color(), v = new Vector3()
   const mix = (x: V3, y: V3, t: number, out: Vector3) => out.set(MathUtils.lerp(x[0], y[0], t), MathUtils.lerp(x[1], y[1], t), MathUtils.lerp(x[2], y[2], t))
 
   function resize() {
@@ -403,7 +410,7 @@ export function makeWorld(canvas: HTMLCanvasElement, map = false): World {
   }
 
   function draw(time: number) {
-    const dt = Math.min(0.05, (time - last) / 1000), t = calm ? 0 : time / 1000
+    const dt = MathUtils.clamp((time - last) / 1000, 0, 0.05), t = calm ? 0 : time / 1000
     last = time
     now = calm ? goal : MathUtils.damp(now, goal, 5, dt)
     easeX = MathUtils.damp(easeX, mouseX, 4, dt)
@@ -424,12 +431,17 @@ export function makeWorld(canvas: HTMLCanvasElement, map = false): World {
       spot.set(Math.sin(lap) * 20, 11, Math.cos(lap) * 13)
     }
     if (flight) {
-      const to = HOVER[flight.zone] ?? HOVER.main_gate
-      if (calm) post.set(...to)
-      else for (const axis of ['x', 'y', 'z'] as const) post[axis] = MathUtils.damp(post[axis], to[axis === 'x' ? 0 : axis === 'y' ? 1 : 2], 2.2, dt)
-      spot.copy(post)
-      at.set(post.x * 0.45, 1.5, post.z * 0.45)
-      eye.set(at.x + Math.sin(0.72 + easeX * 0.2) * 46, 30 - easeY * 5, at.z + Math.cos(0.72 + easeX * 0.2) * 46)
+      flight.drones.forEach(({ zone }, n) => {
+        const unit = units[n], beside = flight!.drones.findIndex((d) => d.zone === zone) < n ? 4.5 : 0 // two at one place keep a distance
+        const to = HOVER[zone] ?? HOVER.main_gate, goals = [to[0] - beside, to[1] + beside * 0.6, to[2] + beside * 0.5]
+        if (calm) unit.post.set(goals[0], goals[1], goals[2])
+        else (['x', 'y', 'z'] as const).forEach((axis, k) => { unit.post[axis] = MathUtils.damp(unit.post[axis], goals[k], 1.9, dt) })
+      })
+      spot.copy(units[0].post)
+      const lead = units[flight.active]?.post ?? units[0].post
+      focus.set(MathUtils.damp(focus.x, lead.x * 0.35, calm ? 1e3 : 2, dt || 1), 1.5, MathUtils.damp(focus.z, lead.z * 0.35, calm ? 1e3 : 2, dt || 1))
+      at.copy(focus)
+      eye.set(at.x + Math.sin(0.72 + easeX * 0.2) * 52, 34 - easeY * 5, at.z + Math.cos(0.72 + easeX * 0.2) * 52)
     }
     eye.sub(at).multiplyScalar(map ? Math.max(1, 1.7 / camera.aspect) : narrow ? 1.55 : Math.max(1, 1.25 / camera.aspect)).add(at)
     camera.position.copy(eye)
@@ -459,8 +471,20 @@ export function makeWorld(canvas: HTMLCanvasElement, map = false): World {
     const tall = Math.max(0.1, drone.position.y - 1), wide = tall * 0.38
     beam.position.set(drone.position.x, tall / 2, drone.position.z)
     beam.scale.set(wide, tall, wide)
-    light.opacity = (flight ? 0.9 : map ? 0.4 : shine) * 0.5
-    lamp.position.copy(drone.position).setY(Math.max(2, drone.position.y - 2))
+    units.forEach((u, n) => {
+      if (!n || !u.g.visible) return
+      u.g.position.copy(u.post).setY(u.post.y + Math.sin(t * 2.1 + n * 2) * 0.22)
+      u.g.rotation.set(Math.sin(t * 1.3 + n) * 0.04, 0.5 + n * 2 + Math.sin(t * 0.4 + n) * 0.2, 0)
+      u.g.scale.setScalar(1.7)
+      u.blades.forEach((m, k) => (m.rotation.y = t * 34 + k))
+      const high = Math.max(0.1, u.g.position.y - 1), broad = high * 0.38
+      u.beam.position.set(u.g.position.x, high / 2, u.g.position.z)
+      u.beam.scale.set(broad, high, broad)
+      u.light.opacity = flight?.active === n ? 0.45 : 0.14
+    })
+    if (flight) lamp.position.copy(units[flight.active]?.g.position ?? drone.position).setY(6)
+    light.opacity = (flight ? (flight.active ? 0.28 : 0.9) : map ? 0.4 : shine) * 0.5
+    if (!flight) lamp.position.copy(drone.position).setY(Math.max(2, drone.position.y - 2))
     lamp.intensity = night * 30
 
     const drive = map ? 1 : MathUtils.smoothstep(now, 3.2, 4.1) // the truck comes in while you scroll to the fourth stop
@@ -492,6 +516,7 @@ export function makeWorld(canvas: HTMLCanvasElement, map = false): World {
     place(where) { v.set(...where).project(camera); return { x: (v.x + 1) / 2, y: (1 - v.y) / 2, seen: v.z < 1 } },
     fly(f) {
       flight = f
+      units.forEach((u, n) => { if (n) u.g.visible = u.beam.visible = !!f && n < f.drones.length })
       truck.visible = f?.there.truck ?? true
       visitor.visible = f?.there.visitor ?? true
       intruder.visible = f?.there.intruder ?? true
@@ -499,6 +524,7 @@ export function makeWorld(canvas: HTMLCanvasElement, map = false): World {
       smoke.g.visible = f ? f.there.smoke : map
       if (calm) draw(performance.now())
     },
+    drones() { return units.filter((u) => u.g.visible).map((u) => [u.g.position.x, u.g.position.y + 1.6, u.g.position.z]) },
     onDraw(f) { after.push(f); f() },
     stop() { cancelAnimationFrame(frame); watcher.disconnect(); sizes.disconnect(); document.removeEventListener('visibilitychange', play); scene.traverse((o) => { if (o instanceof Mesh) o.geometry !== box && o.geometry.dispose() }); renderer.dispose() },
   }
