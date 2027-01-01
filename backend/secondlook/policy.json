@@ -1,0 +1,1463 @@
+{
+ "0|1|0|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.515,
+  "zoom": -0.253
+ },
+ "0|1|0|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.334,
+  "zoom": -0.166
+ },
+ "0|1|1|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.4
+ },
+ "0|1|1|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.283
+ },
+ "0|1|1|1|1|high": {
+  "ask_human": -2.0,
+  "decide": -0.433,
+  "fly_closer": -1.32
+ },
+ "0|1|1|1|1|medium": {
+  "ask_human": -2.0,
+  "decide": -0.279,
+  "fly_closer": -1.193
+ },
+ "0|2|0|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.25,
+  "zoom": -0.227
+ },
+ "0|2|0|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.058,
+  "zoom": -0.168
+ },
+ "0|2|1|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.371
+ },
+ "0|2|1|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.117
+ },
+ "0|2|1|1|1|high": {
+  "ask_human": -2.0,
+  "decide": -0.304,
+  "fly_closer": -1.173
+ },
+ "0|2|1|1|1|medium": {
+  "ask_human": -2.0,
+  "decide": -0.155,
+  "fly_closer": -1.098
+ },
+ "0|2|1|2|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.257
+ },
+ "0|2|1|2|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.108
+ },
+ "0|3|0|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.018,
+  "zoom": -0.248
+ },
+ "0|3|0|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.123,
+  "zoom": -0.156
+ },
+ "0|3|1|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.118
+ },
+ "0|3|1|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.051
+ },
+ "0|3|1|1|1|high": {
+  "ask_human": -2.0,
+  "decide": -0.113,
+  "fly_closer": -1.129
+ },
+ "0|3|1|1|1|medium": {
+  "ask_human": -2.0,
+  "decide": -0.047,
+  "fly_closer": -1.086
+ },
+ "0|3|1|2|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.152
+ },
+ "0|3|1|2|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.051
+ },
+ "1|0|0|0|0|high": {
+  "ask_human": -2.0,
+  "decide": -2.244,
+  "zoom": -1.02
+ },
+ "1|0|0|0|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.897,
+  "zoom": -0.659
+ },
+ "1|0|0|0|1|high": {
+  "ask_human": -2.0,
+  "decide": -1.578,
+  "fly_closer": -1.315,
+  "zoom": -0.878
+ },
+ "1|0|0|0|1|medium": {
+  "ask_human": -2.0,
+  "decide": -0.82,
+  "fly_closer": -1.235,
+  "zoom": -0.682
+ },
+ "1|1|0|0|0|high": {
+  "ask_human": -2.0,
+  "decide": -1.447,
+  "zoom": -0.51
+ },
+ "1|1|0|0|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.871,
+  "zoom": -0.385
+ },
+ "1|1|0|0|1|high": {
+  "ask_human": -2.0,
+  "decide": -1.353,
+  "fly_closer": -1.195,
+  "zoom": -0.435
+ },
+ "1|1|0|0|1|medium": {
+  "ask_human": -2.0,
+  "decide": -0.617,
+  "fly_closer": -1.13,
+  "zoom": -0.37
+ },
+ "1|1|0|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -1.732,
+  "zoom": -0.44
+ },
+ "1|1|0|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.923,
+  "zoom": -0.397
+ },
+ "1|1|1|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -1.521
+ },
+ "1|1|1|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.503
+ },
+ "1|1|1|1|1|high": {
+  "ask_human": -2.0,
+  "decide": -1.791,
+  "fly_closer": -1.463
+ },
+ "1|1|1|1|1|medium": {
+  "ask_human": -2.0,
+  "decide": -0.834,
+  "fly_closer": -1.355
+ },
+ "1|2|0|0|0|high": {
+  "ask_human": -2.0,
+  "decide": -1.505,
+  "zoom": -0.404
+ },
+ "1|2|0|0|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.844,
+  "zoom": -0.291
+ },
+ "1|2|0|0|1|high": {
+  "ask_human": -2.0,
+  "decide": -1.252,
+  "fly_closer": -1.169,
+  "zoom": -0.381
+ },
+ "1|2|0|0|1|medium": {
+  "ask_human": -2.0,
+  "decide": -1.043,
+  "fly_closer": -1.099,
+  "zoom": -0.282
+ },
+ "1|2|0|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.729,
+  "zoom": -0.361
+ },
+ "1|2|0|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.841,
+  "zoom": -0.333
+ },
+ "1|2|1|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -1.863
+ },
+ "1|2|1|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.576
+ },
+ "1|2|1|1|1|high": {
+  "ask_human": -2.0,
+  "decide": -1.552,
+  "fly_closer": -1.292
+ },
+ "1|2|1|1|1|medium": {
+  "ask_human": -2.0,
+  "decide": -0.697,
+  "fly_closer": -1.244
+ },
+ "1|2|1|2|0|high": {
+  "ask_human": -2.0,
+  "decide": -2.14
+ },
+ "1|2|1|2|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.738
+ },
+ "1|3|0|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -1.466,
+  "zoom": -0.394
+ },
+ "1|3|0|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.511,
+  "zoom": -0.183
+ },
+ "1|3|1|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -1.381
+ },
+ "1|3|1|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.829
+ },
+ "1|3|1|1|1|high": {
+  "ask_human": -2.0,
+  "decide": -1.87,
+  "fly_closer": -1.314
+ },
+ "1|3|1|1|1|medium": {
+  "ask_human": -2.0,
+  "decide": -0.512,
+  "fly_closer": -1.162
+ },
+ "1|3|1|2|0|high": {
+  "ask_human": -2.0,
+  "decide": -1.534
+ },
+ "1|3|1|2|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.709
+ },
+ "2|0|0|0|0|high": {
+  "ask_human": -2.0,
+  "decide": -2.329,
+  "zoom": -1.361
+ },
+ "2|0|0|0|0|medium": {
+  "ask_human": -2.0,
+  "decide": -1.48,
+  "zoom": -0.991
+ },
+ "2|0|0|0|1|high": {
+  "ask_human": -2.0,
+  "decide": -2.333,
+  "fly_closer": -1.432,
+  "zoom": -1.096
+ },
+ "2|0|0|0|1|medium": {
+  "ask_human": -2.0,
+  "decide": -1.273,
+  "fly_closer": -1.359,
+  "zoom": -0.91
+ },
+ "2|1|0|0|0|high": {
+  "ask_human": -2.0,
+  "decide": -2.567,
+  "zoom": -0.608
+ },
+ "2|1|0|0|0|medium": {
+  "ask_human": -2.0,
+  "decide": -1.403,
+  "zoom": -0.464
+ },
+ "2|1|0|0|1|high": {
+  "ask_human": -2.0,
+  "decide": -1.94,
+  "fly_closer": -1.229,
+  "zoom": -0.485
+ },
+ "2|1|0|0|1|medium": {
+  "ask_human": -2.0,
+  "decide": -1.235,
+  "fly_closer": -1.171,
+  "zoom": -0.417
+ },
+ "2|1|0|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -2.288,
+  "zoom": -0.577
+ },
+ "2|1|0|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -1.139,
+  "zoom": -0.542
+ },
+ "2|1|1|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -2.071
+ },
+ "2|1|1|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -1.139
+ },
+ "2|1|1|1|1|high": {
+  "ask_human": -2.0,
+  "decide": -2.977,
+  "fly_closer": -1.572
+ },
+ "2|1|1|1|1|medium": {
+  "ask_human": -2.0,
+  "decide": -1.55,
+  "fly_closer": -1.454
+ },
+ "2|2|0|0|0|high": {
+  "ask_human": -2.0,
+  "decide": -1.802,
+  "zoom": -0.459
+ },
+ "2|2|0|0|0|medium": {
+  "ask_human": -2.0,
+  "decide": -1.265,
+  "zoom": -0.33
+ },
+ "2|2|0|0|1|high": {
+  "ask_human": -2.0,
+  "decide": -2.526,
+  "fly_closer": -1.152,
+  "zoom": -0.373
+ },
+ "2|2|0|0|1|medium": {
+  "ask_human": -2.0,
+  "decide": -1.289,
+  "fly_closer": -1.112,
+  "zoom": -0.3
+ },
+ "2|2|0|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -2.54,
+  "zoom": -0.51
+ },
+ "2|2|0|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -1.17,
+  "zoom": -0.294
+ },
+ "2|2|1|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -3.116
+ },
+ "2|2|1|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -1.173
+ },
+ "2|2|1|1|1|high": {
+  "ask_human": -2.0,
+  "decide": -3.328,
+  "fly_closer": -1.368
+ },
+ "2|2|1|1|1|medium": {
+  "ask_human": -2.0,
+  "decide": -1.651,
+  "fly_closer": -1.243
+ },
+ "2|2|1|2|0|high": {
+  "ask_human": -2.0,
+  "decide": -4.18
+ },
+ "2|2|1|2|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.99
+ },
+ "2|3|0|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -1.622,
+  "zoom": -0.555
+ },
+ "2|3|0|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.573,
+  "zoom": -0.262
+ },
+ "2|3|1|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -3.086
+ },
+ "2|3|1|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -1.365
+ },
+ "2|3|1|1|1|high": {
+  "ask_human": -2.0,
+  "decide": -2.449,
+  "fly_closer": -1.329
+ },
+ "2|3|1|1|1|medium": {
+  "ask_human": -2.0,
+  "decide": -1.224,
+  "fly_closer": -1.264
+ },
+ "2|3|1|2|0|high": {
+  "ask_human": -2.0,
+  "decide": -2.718
+ },
+ "2|3|1|2|0|medium": {
+  "ask_human": -2.0,
+  "decide": -1.243
+ },
+ "3|0|0|0|0|high": {
+  "ask_human": -2.0,
+  "decide": -2.97,
+  "zoom": -1.486
+ },
+ "3|0|0|0|0|medium": {
+  "ask_human": -2.0,
+  "decide": -1.799,
+  "zoom": -1.113
+ },
+ "3|0|0|0|1|high": {
+  "ask_human": -2.0,
+  "decide": -3.414,
+  "fly_closer": -1.422,
+  "zoom": -1.222
+ },
+ "3|0|0|0|1|medium": {
+  "ask_human": -2.0,
+  "decide": -1.948,
+  "fly_closer": -1.378,
+  "zoom": -1.062
+ },
+ "3|1|0|0|0|high": {
+  "ask_human": -2.0,
+  "decide": -3.358,
+  "zoom": -0.677
+ },
+ "3|1|0|0|0|medium": {
+  "ask_human": -2.0,
+  "decide": -1.788,
+  "zoom": -0.521
+ },
+ "3|1|0|0|1|high": {
+  "ask_human": -2.0,
+  "decide": -3.951,
+  "fly_closer": -1.27,
+  "zoom": -0.553
+ },
+ "3|1|0|0|1|medium": {
+  "ask_human": -2.0,
+  "decide": -1.814,
+  "fly_closer": -1.175,
+  "zoom": -0.427
+ },
+ "3|1|0|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -4.191,
+  "zoom": -0.475
+ },
+ "3|1|0|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -1.192,
+  "zoom": -0.546
+ },
+ "3|1|1|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -2.15
+ },
+ "3|1|1|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -1.846
+ },
+ "3|1|1|1|1|high": {
+  "ask_human": -2.0,
+  "decide": -3.508,
+  "fly_closer": -1.494
+ },
+ "3|1|1|1|1|medium": {
+  "ask_human": -2.0,
+  "decide": -1.849,
+  "fly_closer": -1.434
+ },
+ "3|2|0|0|0|high": {
+  "ask_human": -2.0,
+  "decide": -2.894,
+  "zoom": -0.534
+ },
+ "3|2|0|0|0|medium": {
+  "ask_human": -2.0,
+  "decide": -1.999,
+  "zoom": -0.372
+ },
+ "3|2|0|0|1|high": {
+  "ask_human": -2.0,
+  "decide": -3.793,
+  "fly_closer": -1.183,
+  "zoom": -0.421
+ },
+ "3|2|0|0|1|medium": {
+  "ask_human": -2.0,
+  "decide": -1.451,
+  "fly_closer": -1.096,
+  "zoom": -0.355
+ },
+ "3|2|0|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -2.274,
+  "zoom": -0.586
+ },
+ "3|2|0|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -2.9,
+  "zoom": -0.353
+ },
+ "3|2|1|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -3.711
+ },
+ "3|2|1|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -1.474
+ },
+ "3|2|1|1|1|high": {
+  "ask_human": -2.0,
+  "decide": -2.702,
+  "fly_closer": -1.399
+ },
+ "3|2|1|1|1|medium": {
+  "ask_human": -2.0,
+  "decide": -2.04,
+  "fly_closer": -1.347
+ },
+ "3|2|1|2|0|high": {
+  "ask_human": -2.0,
+  "decide": -4.283
+ },
+ "3|2|1|2|0|medium": {
+  "ask_human": -2.0,
+  "decide": -2.553
+ },
+ "3|3|0|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -4.635,
+  "zoom": -0.373
+ },
+ "3|3|0|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -2.388,
+  "zoom": -0.383
+ },
+ "3|3|1|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -4.419
+ },
+ "3|3|1|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -2.175
+ },
+ "3|3|1|1|1|high": {
+  "ask_human": -2.0,
+  "decide": -2.775,
+  "fly_closer": -1.324
+ },
+ "3|3|1|1|1|medium": {
+  "ask_human": -2.0,
+  "decide": -2.302,
+  "fly_closer": -1.336
+ },
+ "3|3|1|2|0|high": {
+  "ask_human": -2.0,
+  "decide": -4.326
+ },
+ "3|3|1|2|0|medium": {
+  "ask_human": -2.0,
+  "decide": -2.058
+ },
+ "4|0|0|0|0|high": {
+  "ask_human": -2.0,
+  "decide": -4.695,
+  "zoom": -1.394
+ },
+ "4|0|0|0|0|medium": {
+  "ask_human": -2.0,
+  "decide": -2.155,
+  "zoom": -1.059
+ },
+ "4|0|0|0|1|high": {
+  "ask_human": -2.0,
+  "decide": -4.144,
+  "fly_closer": -1.422,
+  "zoom": -1.08
+ },
+ "4|0|0|0|1|medium": {
+  "ask_human": -2.0,
+  "decide": -1.853,
+  "fly_closer": -1.33,
+  "zoom": -1.033
+ },
+ "4|1|0|0|0|high": {
+  "ask_human": -2.0,
+  "decide": -5.339,
+  "zoom": -0.592
+ },
+ "4|1|0|0|0|medium": {
+  "ask_human": -2.0,
+  "decide": -2.448,
+  "zoom": -0.51
+ },
+ "4|1|0|0|1|high": {
+  "ask_human": -2.0,
+  "decide": -4.366,
+  "fly_closer": -1.263,
+  "zoom": -0.504
+ },
+ "4|1|0|0|1|medium": {
+  "ask_human": -2.0,
+  "decide": -2.253,
+  "fly_closer": -1.204,
+  "zoom": -0.506
+ },
+ "4|1|0|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -3.672,
+  "zoom": -0.436
+ },
+ "4|1|0|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -1.852,
+  "zoom": -0.631
+ },
+ "4|1|1|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -4.626
+ },
+ "4|1|1|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -2.524
+ },
+ "4|1|1|1|1|high": {
+  "ask_human": -2.0,
+  "decide": -6.803,
+  "fly_closer": -1.492
+ },
+ "4|1|1|1|1|medium": {
+  "ask_human": -2.0,
+  "decide": -2.622,
+  "fly_closer": -1.405
+ },
+ "4|2|0|0|0|high": {
+  "ask_human": -2.0,
+  "decide": -4.496,
+  "zoom": -0.55
+ },
+ "4|2|0|0|0|medium": {
+  "ask_human": -2.0,
+  "decide": -2.304,
+  "zoom": -0.402
+ },
+ "4|2|0|0|1|high": {
+  "ask_human": -2.0,
+  "decide": -4.132,
+  "fly_closer": -1.174,
+  "zoom": -0.383
+ },
+ "4|2|0|0|1|medium": {
+  "ask_human": -2.0,
+  "decide": -2.327,
+  "fly_closer": -1.109,
+  "zoom": -0.334
+ },
+ "4|2|0|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -6.131,
+  "zoom": -0.308
+ },
+ "4|2|0|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -1.635,
+  "zoom": -0.313
+ },
+ "4|2|1|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -5.512
+ },
+ "4|2|1|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -2.548
+ },
+ "4|2|1|1|1|high": {
+  "ask_human": -2.0,
+  "decide": -3.85,
+  "fly_closer": -1.32
+ },
+ "4|2|1|1|1|medium": {
+  "ask_human": -2.0,
+  "decide": -2.024,
+  "fly_closer": -1.266
+ },
+ "4|2|1|2|0|high": {
+  "ask_human": -2.0,
+  "decide": -6.295
+ },
+ "4|2|1|2|0|medium": {
+  "ask_human": -2.0,
+  "decide": -2.039
+ },
+ "4|3|0|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -4.608,
+  "zoom": -0.416
+ },
+ "4|3|0|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.844,
+  "zoom": -0.638
+ },
+ "4|3|1|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -5.221
+ },
+ "4|3|1|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -3.228
+ },
+ "4|3|1|1|1|high": {
+  "ask_human": -2.0,
+  "decide": -4.678,
+  "fly_closer": -1.335
+ },
+ "4|3|1|1|1|medium": {
+  "ask_human": -2.0,
+  "decide": -2.176,
+  "fly_closer": -1.306
+ },
+ "4|3|1|2|0|high": {
+  "ask_human": -2.0,
+  "decide": -5.149
+ },
+ "4|3|1|2|0|medium": {
+  "ask_human": -2.0,
+  "decide": -2.344
+ },
+ "5|0|0|0|0|high": {
+  "ask_human": -2.0,
+  "decide": -4.551,
+  "zoom": -1.23
+ },
+ "5|0|0|0|0|medium": {
+  "ask_human": -2.0,
+  "decide": -2.942,
+  "zoom": -1.054
+ },
+ "5|0|0|0|1|high": {
+  "ask_human": -2.0,
+  "decide": -5.645,
+  "fly_closer": -1.378,
+  "zoom": -0.977
+ },
+ "5|0|0|0|1|medium": {
+  "ask_human": -2.0,
+  "decide": -2.946,
+  "fly_closer": -1.295,
+  "zoom": -0.86
+ },
+ "5|1|0|0|0|high": {
+  "ask_human": -2.0,
+  "decide": -4.828,
+  "zoom": -0.602
+ },
+ "5|1|0|0|0|medium": {
+  "ask_human": -2.0,
+  "decide": -2.965,
+  "zoom": -0.511
+ },
+ "5|1|0|0|1|high": {
+  "ask_human": -2.0,
+  "decide": -4.856,
+  "fly_closer": -1.21,
+  "zoom": -0.516
+ },
+ "5|1|0|0|1|medium": {
+  "ask_human": -2.0,
+  "decide": -2.958,
+  "fly_closer": -1.172,
+  "zoom": -0.451
+ },
+ "5|1|0|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -4.491,
+  "zoom": -0.507
+ },
+ "5|1|0|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -2.356,
+  "zoom": -0.421
+ },
+ "5|1|1|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -5.692
+ },
+ "5|1|1|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -3.06
+ },
+ "5|1|1|1|1|high": {
+  "ask_human": -2.0,
+  "decide": -6.101,
+  "fly_closer": -1.499
+ },
+ "5|1|1|1|1|medium": {
+  "ask_human": -2.0,
+  "decide": -2.232,
+  "fly_closer": -1.413
+ },
+ "5|2|0|0|0|high": {
+  "ask_human": -2.0,
+  "decide": -5.217,
+  "zoom": -0.437
+ },
+ "5|2|0|0|0|medium": {
+  "ask_human": -2.0,
+  "decide": -2.709,
+  "zoom": -0.387
+ },
+ "5|2|0|0|1|high": {
+  "ask_human": -2.0,
+  "decide": -5.707,
+  "fly_closer": -1.174,
+  "zoom": -0.409
+ },
+ "5|2|0|0|1|medium": {
+  "ask_human": -2.0,
+  "decide": -3.246,
+  "fly_closer": -1.109,
+  "zoom": -0.353
+ },
+ "5|2|0|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -5.889,
+  "zoom": -0.586
+ },
+ "5|2|0|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -2.589,
+  "zoom": -0.398
+ },
+ "5|2|1|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -5.368
+ },
+ "5|2|1|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -2.729
+ },
+ "5|2|1|1|1|high": {
+  "ask_human": -2.0,
+  "decide": -3.755,
+  "fly_closer": -1.369
+ },
+ "5|2|1|1|1|medium": {
+  "ask_human": -2.0,
+  "decide": -3.47,
+  "fly_closer": -1.417
+ },
+ "5|2|1|2|0|high": {
+  "ask_human": -2.0,
+  "decide": -8.28
+ },
+ "5|2|1|2|0|medium": {
+  "ask_human": -2.0,
+  "decide": -2.352
+ },
+ "5|3|0|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -3.428,
+  "zoom": -0.331
+ },
+ "5|3|0|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -4.006,
+  "zoom": -0.322
+ },
+ "5|3|1|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -4.905
+ },
+ "5|3|1|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -2.303
+ },
+ "5|3|1|1|1|high": {
+  "ask_human": -2.0,
+  "decide": -5.285,
+  "fly_closer": -1.32
+ },
+ "5|3|1|1|1|medium": {
+  "ask_human": -2.0,
+  "decide": -3.177,
+  "fly_closer": -1.306
+ },
+ "5|3|1|2|0|high": {
+  "ask_human": -2.0,
+  "decide": -6.634
+ },
+ "5|3|1|2|0|medium": {
+  "ask_human": -2.0,
+  "decide": -2.849
+ },
+ "6|0|0|0|0|high": {
+  "ask_human": -2.0,
+  "decide": -1.806,
+  "zoom": -0.888
+ },
+ "6|0|0|0|0|medium": {
+  "ask_human": -2.0,
+  "decide": -2.013,
+  "zoom": -0.63
+ },
+ "6|0|0|0|1|high": {
+  "ask_human": -2.0,
+  "decide": -1.102,
+  "fly_closer": -1.384,
+  "zoom": -0.729
+ },
+ "6|0|0|0|1|medium": {
+  "ask_human": -2.0,
+  "decide": -1.919,
+  "fly_closer": -1.234,
+  "zoom": -0.791
+ },
+ "6|1|0|0|0|high": {
+  "ask_human": -2.0,
+  "decide": -1.63,
+  "zoom": -0.532
+ },
+ "6|1|0|0|0|medium": {
+  "ask_human": -2.0,
+  "decide": -1.461,
+  "zoom": -0.435
+ },
+ "6|1|0|0|1|high": {
+  "ask_human": -2.0,
+  "decide": -1.365,
+  "fly_closer": -1.225,
+  "zoom": -0.456
+ },
+ "6|1|0|0|1|medium": {
+  "ask_human": -2.0,
+  "decide": -1.287,
+  "fly_closer": -1.184,
+  "zoom": -0.419
+ },
+ "6|1|0|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.896,
+  "zoom": -0.418
+ },
+ "6|1|0|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -2.199,
+  "zoom": -0.417
+ },
+ "6|1|1|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -1.938
+ },
+ "6|1|1|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -1.449
+ },
+ "6|1|1|1|1|high": {
+  "ask_human": -2.0,
+  "decide": -1.355,
+  "fly_closer": -1.727
+ },
+ "6|1|1|1|1|medium": {
+  "ask_human": -2.0,
+  "decide": -1.814,
+  "fly_closer": -1.474
+ },
+ "6|2|0|0|0|high": {
+  "ask_human": -2.0,
+  "decide": -2.06,
+  "zoom": -0.477
+ },
+ "6|2|0|0|0|medium": {
+  "ask_human": -2.0,
+  "decide": -1.342,
+  "zoom": -0.415
+ },
+ "6|2|0|0|1|high": {
+  "ask_human": -2.0,
+  "decide": -1.411,
+  "fly_closer": -1.207,
+  "zoom": -0.417
+ },
+ "6|2|0|0|1|medium": {
+  "ask_human": -2.0,
+  "decide": -1.456,
+  "fly_closer": -1.127,
+  "zoom": -0.369
+ },
+ "6|2|0|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.719,
+  "zoom": -0.298
+ },
+ "6|2|0|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -1.822,
+  "zoom": -0.325
+ },
+ "6|2|1|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -1.107
+ },
+ "6|2|1|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -1.367
+ },
+ "6|2|1|1|1|high": {
+  "ask_human": -2.0,
+  "decide": -1.386,
+  "fly_closer": -1.346
+ },
+ "6|2|1|1|1|medium": {
+  "ask_human": -2.0,
+  "decide": -1.294,
+  "fly_closer": -1.284
+ },
+ "6|2|1|2|0|high": {
+  "ask_human": -2.0,
+  "decide": -1.316
+ },
+ "6|2|1|2|0|medium": {
+  "ask_human": -2.0,
+  "decide": -2.399
+ },
+ "6|3|0|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -2.262,
+  "zoom": -0.607
+ },
+ "6|3|0|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -2.017,
+  "zoom": -0.428
+ },
+ "6|3|1|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -1.277
+ },
+ "6|3|1|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -1.386
+ },
+ "6|3|1|1|1|high": {
+  "ask_human": -2.0,
+  "decide": -1.277,
+  "fly_closer": -1.269
+ },
+ "6|3|1|1|1|medium": {
+  "ask_human": -2.0,
+  "decide": -1.826,
+  "fly_closer": -1.266
+ },
+ "6|3|1|2|0|high": {
+  "ask_human": -2.0,
+  "decide": -1.516
+ },
+ "6|3|1|2|0|medium": {
+  "ask_human": -2.0,
+  "decide": -1.617
+ },
+ "7|0|0|0|0|high": {
+  "ask_human": -2.0,
+  "decide": -1.854,
+  "zoom": -1.045
+ },
+ "7|0|0|0|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.821,
+  "zoom": -0.276
+ },
+ "7|0|0|0|1|high": {
+  "ask_human": -2.0,
+  "decide": -1.714,
+  "fly_closer": -1.246,
+  "zoom": -1.359
+ },
+ "7|0|0|0|1|medium": {
+  "ask_human": -2.0,
+  "decide": -4.0,
+  "fly_closer": -1.127,
+  "zoom": -0.715
+ },
+ "7|1|0|0|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.736,
+  "zoom": -0.424
+ },
+ "7|1|0|0|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.86,
+  "zoom": -0.372
+ },
+ "7|1|0|0|1|high": {
+  "ask_human": -2.0,
+  "decide": -1.01,
+  "fly_closer": -1.124,
+  "zoom": -0.364
+ },
+ "7|1|0|0|1|medium": {
+  "ask_human": -2.0,
+  "decide": -1.003,
+  "fly_closer": -1.158,
+  "zoom": -0.325
+ },
+ "7|1|0|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -1.604,
+  "zoom": -0.298
+ },
+ "7|1|0|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -1.274,
+  "zoom": -0.44
+ },
+ "7|1|1|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -1.055
+ },
+ "7|1|1|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -1.163
+ },
+ "7|1|1|1|1|high": {
+  "ask_human": -2.0,
+  "decide": -1.704,
+  "fly_closer": -1.293
+ },
+ "7|1|1|1|1|medium": {
+  "ask_human": -2.0,
+  "decide": -1.086,
+  "fly_closer": -1.422
+ },
+ "7|2|0|0|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.853,
+  "zoom": -0.402
+ },
+ "7|2|0|0|0|medium": {
+  "ask_human": -2.0,
+  "decide": -1.151,
+  "zoom": -0.336
+ },
+ "7|2|0|0|1|high": {
+  "ask_human": -2.0,
+  "decide": -0.391,
+  "fly_closer": -1.148,
+  "zoom": -0.33
+ },
+ "7|2|0|0|1|medium": {
+  "ask_human": -2.0,
+  "decide": -1.0,
+  "fly_closer": -1.105,
+  "zoom": -0.317
+ },
+ "7|2|0|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.858,
+  "zoom": -0.461
+ },
+ "7|2|0|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.792,
+  "zoom": -0.317
+ },
+ "7|2|1|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.961
+ },
+ "7|2|1|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.996
+ },
+ "7|2|1|1|1|high": {
+  "ask_human": -2.0,
+  "decide": -1.015,
+  "fly_closer": -1.243
+ },
+ "7|2|1|1|1|medium": {
+  "ask_human": -2.0,
+  "decide": -1.431,
+  "fly_closer": -1.288
+ },
+ "7|2|1|2|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.882
+ },
+ "7|2|1|2|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.998
+ },
+ "7|3|0|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.687,
+  "zoom": -0.211
+ },
+ "7|3|0|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -1.109,
+  "zoom": -0.254
+ },
+ "7|3|1|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -1.054
+ },
+ "7|3|1|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -1.182
+ },
+ "7|3|1|1|1|high": {
+  "ask_human": -2.0,
+  "decide": -0.804,
+  "fly_closer": -1.425
+ },
+ "7|3|1|1|1|medium": {
+  "ask_human": -2.0,
+  "decide": -1.133,
+  "fly_closer": -1.241
+ },
+ "7|3|1|2|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.953
+ },
+ "7|3|1|2|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.902
+ },
+ "8|1|0|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.586,
+  "zoom": -0.158
+ },
+ "8|1|0|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.366,
+  "zoom": -0.723
+ },
+ "8|1|1|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.687
+ },
+ "8|1|1|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.247
+ },
+ "8|1|1|1|1|high": {
+  "ask_human": -2.0,
+  "decide": -0.532,
+  "fly_closer": -1.258
+ },
+ "8|1|1|1|1|medium": {
+  "ask_human": -2.0,
+  "decide": -0.677,
+  "fly_closer": -1.268
+ },
+ "8|2|0|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.567,
+  "zoom": -0.292
+ },
+ "8|2|0|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -1.052,
+  "zoom": -0.403
+ },
+ "8|2|1|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.629
+ },
+ "8|2|1|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.533
+ },
+ "8|2|1|1|1|high": {
+  "ask_human": -2.0,
+  "decide": -0.599,
+  "fly_closer": -1.15
+ },
+ "8|2|1|1|1|medium": {
+  "ask_human": -2.0,
+  "decide": -0.547,
+  "fly_closer": -1.169
+ },
+ "8|2|1|2|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.43
+ },
+ "8|2|1|2|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.721
+ },
+ "8|3|0|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.657,
+  "zoom": -0.351
+ },
+ "8|3|0|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.621,
+  "zoom": -0.534
+ },
+ "8|3|1|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.602
+ },
+ "8|3|1|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.651
+ },
+ "8|3|1|1|1|high": {
+  "ask_human": -2.0,
+  "decide": -0.411,
+  "fly_closer": -1.345
+ },
+ "8|3|1|1|1|medium": {
+  "ask_human": -2.0,
+  "decide": -0.437,
+  "fly_closer": -1.142
+ },
+ "8|3|1|2|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.5
+ },
+ "8|3|1|2|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.682
+ },
+ "9|1|0|1|0|high": {
+  "ask_human": -2.0,
+  "decide": 0.0,
+  "zoom": -0.186
+ },
+ "9|1|0|1|0|medium": {
+  "decide": 0.0,
+  "zoom": -0.819
+ },
+ "9|1|1|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.478
+ },
+ "9|1|1|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.5
+ },
+ "9|1|1|1|1|high": {
+  "ask_human": -2.0,
+  "decide": -0.238,
+  "fly_closer": -1.028
+ },
+ "9|1|1|1|1|medium": {
+  "ask_human": -2.0,
+  "decide": -1.316,
+  "fly_closer": -1.166
+ },
+ "9|2|0|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.109,
+  "zoom": -0.252
+ },
+ "9|2|0|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.226,
+  "zoom": -0.248
+ },
+ "9|2|1|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.192
+ },
+ "9|2|1|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.189
+ },
+ "9|2|1|1|1|high": {
+  "ask_human": -2.0,
+  "decide": -0.139,
+  "fly_closer": -1.119
+ },
+ "9|2|1|1|1|medium": {
+  "ask_human": -2.0,
+  "decide": -0.104,
+  "fly_closer": -1.072
+ },
+ "9|2|1|2|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.203
+ },
+ "9|2|1|2|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.139
+ },
+ "9|3|0|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.183,
+  "zoom": -0.166
+ },
+ "9|3|0|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.036,
+  "zoom": -0.158
+ },
+ "9|3|1|1|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.108
+ },
+ "9|3|1|1|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.08
+ },
+ "9|3|1|1|1|high": {
+  "ask_human": -2.0,
+  "decide": -0.073,
+  "fly_closer": -1.05
+ },
+ "9|3|1|1|1|medium": {
+  "ask_human": -2.0,
+  "decide": -0.064,
+  "fly_closer": -1.082
+ },
+ "9|3|1|2|0|high": {
+  "ask_human": -2.0,
+  "decide": -0.068
+ },
+ "9|3|1|2|0|medium": {
+  "ask_human": -2.0,
+  "decide": -0.069
+ }
+}
