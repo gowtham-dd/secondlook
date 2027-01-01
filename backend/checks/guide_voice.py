@@ -24,7 +24,7 @@ VOICE = types.SpeechConfig(voice_config=types.VoiceConfig(prebuilt_voice_config=
 
 
 def words(text: str) -> list[str]:
-    return re.findall(r"[a-z]+", text.lower().replace("second look", "secondlook"))
+    return re.findall(r"[a-z]+", text.lower().replace("second look", "secondlook").replace("colour", "color"))
 
 
 def heard(gemini: Gemini, sound: bytes) -> str:
@@ -66,5 +66,5 @@ if __name__ == "__main__":
     (SITE / "public" / "guide").mkdir(exist_ok=True)
     gemini = Gemini(Settings())
     gemini.warm_up()
-    with ThreadPoolExecutor(2) as pool:
+    with ThreadPoolExecutor(3) as pool:
         print(*pool.map(lambda s: record(gemini, s), steps), sep="\n", flush=True)

@@ -446,3 +446,16 @@ Limits: the limit was chosen on the same pictures on which it was tested, and it
 | The chat is closed during the tour, only the drone and four small buttons are on the screen | The visitor should see the page, not a window on top of it |
 | The next step starts 5 seconds after the voice ends | This replaces the "Next" of version 3.2. Pause, next and stop are still there |
 | Without sound the same words are written below | Some browsers block sound, and not everybody can hear it |
+
+## Version 3.5: the guide explains more, and shows real examples
+
+**Gowtham's prompt, shortened**
+
+22. Explain more in the tour. The drone is not smooth when the page changes. There are extra rectangles on the search page. Run a real example, so the user sees how to use it.
+
+| What was wrong | What changed |
+|---|---|
+| The text box of the tour had the same style name as a label on the search page, so strange rectangles appeared | Every style of the tour now counts inside the tour only |
+| The drone started while the new page was still loading, and stopped for up to 0.95 seconds | First the page opens and scrolls, then it waits until the browser is calm, then it flies. The slowest picture during a flight now takes 28 milliseconds on a laptop |
+| Nine short steps said too little | Eighteen parts explain every important box |
+| The tour only talked about the search and the test page | It types "red car" and presses search. It writes "Somebody climbs over the fence" at ten past two in the night, runs the agent, and explains the alerts, the second look and the log |

@@ -40,7 +40,7 @@ The website is in `frontend/src`, with one file for each page.
 | `Control.tsx` | All sites, the night as a slider, the list with marks |
 | `Dashboard.tsx` | Key numbers, 3D map, charts |
 | `Chat.tsx` | The assistant, opened from the dashboard |
-| `Guide.tsx`, `guide.json` | The spoken tour: page, lit part, text, and what to press. The drone and the light follow their part like things with weight. 5 seconds after the voice ends, the next step starts. Without sound, the words are written below. The voice files are made once by `backend/checks/guide_voice.py`, which writes each one down again and compares every word |
+| `Guide.tsx`, `guide.json` | The spoken tour: page, lit part, text, and what to type or press. The page opens and scrolls first. Only when the browser draws smoothly again, the drone flies, with one CSS transition that a busy page cannot disturb. About 5 seconds after the voice ends, the next part speaks. Without sound, the words are written below. The voice files are made once by `backend/checks/guide_voice.py`, which writes each one down again and compares every word |
 | `light.css` | The light look: thin lines, white cards, more space |
 | `voice.ts`, `public/mic.js` | Microphone, sound and the line to our server |
 | `icons.tsx` | Pixel pictures drawn from small letter maps |
