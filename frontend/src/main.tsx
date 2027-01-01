@@ -6,10 +6,12 @@ import './style.css'
 import './home.css'
 import './board.css'
 import './detail.css'
+import './control.css'
 import './chat.css'
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Chat } from './Chat'
+import { Control } from './Control'
 import { Dashboard } from './Dashboard'
 import { Home } from './Home'
 import { Logo } from './icons'
@@ -18,7 +20,7 @@ import { Search } from './Search'
 import { TryIt } from './TryIt'
 import { Watch } from './Watch'
 
-const PAGES = { home: ['Story', Home], dashboard: ['Dashboard', Dashboard], live: ['Live', Live], watch: ['Replay', Watch], search: ['Search', Search], try: ['Try it', TryIt] } as const
+const PAGES = { home: ['Story', Home], dashboard: ['Dashboard', Dashboard], control: ['Control', Control], live: ['Live', Live], watch: ['Replay', Watch], search: ['Search', Search], try: ['Try it', TryIt] } as const
 type Page = keyof typeof PAGES
 
 const decoded = (part: string) => { try { return decodeURIComponent(part) } catch { return '' } }
@@ -42,7 +44,7 @@ function App() {
           {(Object.keys(PAGES) as Page[]).map((p) => <a key={p} href={`#/${p}`} aria-current={p === page ? 'page' : undefined}>{PAGES[p][0]}</a>)}
         </nav>
       </header>
-      <main id="main" className={page === 'home' || page === 'dashboard' || page === 'live' ? 'full' : ''} tabIndex={-1} key={page}><View key={page === 'watch' ? page : visit} rest={parts.slice(1)} /></main>
+      <main id="main" className={page === 'home' || page === 'dashboard' || page === 'control' || page === 'live' ? 'full' : ''} tabIndex={-1} key={page}><View key={page === 'watch' ? page : visit} rest={parts.slice(1)} /></main>
       <footer>
         <div className="ridge" aria-hidden="true" />
         <p className="brand"><Logo size={15} /></p>

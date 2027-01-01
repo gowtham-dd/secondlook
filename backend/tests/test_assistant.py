@@ -24,6 +24,8 @@ class Scripted:
         self.steps, self.prompts = list(steps), []
 
     def ask(self, system, prompt, schema, pictures, **_):
+        if schema.__name__ == "Notes":  # the reader: the word list reads here
+            raise TimeoutError
         self.prompts.append(prompt)
         step = self.steps.pop(0)
         if step is None:
@@ -246,3 +248,9 @@ def test_sound_faster_than_speech_ends_the_line():
         ws.receive_json()
         ws.send_bytes(b"\0" * 16_002)
         assert ws.receive_json()["type"] == "end"
+
+
+def test_the_assistant_sees_the_control_room():
+    ai = Scripted({"code": "open_page('control')\n[(a['site'], a['level']) for a in control_room()][:1] + [len(control_room('bakery'))]"}, {"answer": "ok", "done": True})
+    reply = say(client(ai), "What comes first in the control room?")
+    assert json.loads(reply["programs"][0]["result"])["result"] == [["Harbour warehouse", "critical"], 4] and reply["actions"][0]["to"] == "#/control"

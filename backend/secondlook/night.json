@@ -1,0 +1,38 @@
+{"sites": [
+ {"id": "harbour", "name": "Harbour warehouse", "drones": [70, 92, 88], "events": [
+  {"at": 128, "drone": "D3", "zone": "storage", "description": "Thin smoke near the storage area", "score": 0.6, "height_px": 30, "looks": {"zoom": {"description": "Smoke rising from a pallet", "score": 0.93, "height_px": 90}}},
+  {"at": 131, "drone": "D1", "zone": "fence", "description": "Possible person at the fence", "score": 0.5, "height_px": 14, "battery": 24, "looks": {"zoom": {"description": "A blurred dark shape", "score": 0.52, "height_px": 42}, "fly_closer": {"description": "A person climbing over the fence", "score": 0.97, "height_px": 35}}},
+  {"at": 133, "drone": "D2", "zone": "fence", "description": "Person in dark clothing climbing over the fence"}]},
+ {"id": "north", "name": "North depot", "drones": [95, 90], "events": []},
+ {"id": "bakery", "name": "Bakery hub", "drones": [90, 85], "events": [
+  {"at": 20, "drone": "D1", "zone": "garage", "description": "White van drives in at the garage"},
+  {"at": 75, "drone": "D2", "zone": "garage", "description": "Silver van drives in at the garage"},
+  {"at": 130, "drone": "D1", "zone": "garage", "description": "Blue van drives in at the garage"},
+  {"at": 195, "drone": "D2", "zone": "garage", "description": "Green van drives in at the garage"}]},
+ {"id": "textile", "name": "Textile mill", "drones": [88, 94], "events": [
+  {"at": 48, "drone": "D1", "zone": "fence", "description": "Possible person at the fence", "score": 0.55, "height_px": 18, "looks": {"zoom": {"description": "The shadow of a pole, no person", "score": 0.06, "height_px": 54}}},
+  {"at": 166, "drone": "D2", "zone": "main_gate", "description": "Possible person at the gate", "score": 0.5, "height_px": 16, "looks": {"zoom": {"description": "A bush in the wind", "score": 0.05, "height_px": 48}}}]},
+ {"id": "cold", "name": "Cold store", "drones": [91, 87, 79], "events": [
+  {"at": 96, "drone": "D2", "zone": "main_gate", "description": "Worker unconscious on the ground at the gate"},
+  {"at": 98, "drone": "D2", "zone": "main_gate", "description": "Worker unconscious on the ground at the gate, a second worker comes to help"}]},
+ {"id": "pharma", "name": "Pharma plant", "drones": [93, 90, 86], "events": [
+  {"at": 110, "drone": "D1", "zone": "main_gate", "description": "Man in grey hoodie at the gate"},
+  {"at": 112, "drone": "D1", "zone": "main_gate", "description": "Man in grey hoodie at the gate"},
+  {"at": 118, "drone": "D3", "zone": "garage", "description": "Man in grey hoodie walks past the garage"}]},
+ {"id": "steel", "name": "Steel yard", "drones": [90, 84], "events": [
+  {"at": 62, "drone": "D2", "zone": "main_gate", "description": "Gate is wide open, nobody around"}]},
+ {"id": "food", "name": "Food market", "drones": [89, 92], "events": [
+  {"at": 35, "drone": "D1", "zone": "storage", "description": "Man in orange vest at the storage"},
+  {"at": 92, "drone": "D2", "zone": "storage", "description": "Man in orange vest at the storage"},
+  {"at": 150, "drone": "D1", "zone": "storage", "description": "Man in orange vest at the storage"},
+  {"at": 214, "drone": "D2", "zone": "storage", "description": "Man in orange vest at the storage"}]},
+ {"id": "paper", "name": "Paper works", "drones": [46], "events": [
+  {"at": 140, "drone": "D1", "zone": "fence", "description": "Possible person at the fence", "score": 0.5, "height_px": 14, "looks": {"zoom": {"description": "A blurred dark shape", "score": 0.52, "height_px": 42}}}]},
+ {"id": "solar", "name": "Solar park", "drones": [94, 91, 90], "events": [
+  {"at": 172, "drone": "D3", "zone": "fence", "description": "Hole cut in the fence, otherwise quiet"}]},
+ {"id": "motor", "name": "Motor parts", "drones": [87, 90], "events": [
+  {"at": 70, "drone": "D1", "zone": "garage", "description": "Someone is trying the door handles at the garage"},
+  {"at": 185, "drone": "D2", "zone": "garage", "description": "Black car at the garage with lights off"}]},
+ {"id": "south", "name": "South depot", "drones": [96, 92], "events": [
+  {"at": 84, "drone": "D1", "zone": "fence", "description": "Security guard walks along the fence"}]}
+]}

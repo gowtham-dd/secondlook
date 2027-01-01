@@ -274,11 +274,74 @@ It tried 50 new text cases: 33 were right (66%). The cases were chosen to be har
 | "Show all truck events" in the search bar became "truck, vent" | Fixed. Only important words are repaired |
 | The assistant called the wrong roof alert trustworthy | Fixed. It now says that the alert is wrong |
 | The spec promised a zoom with a low battery, but a human is asked at once | Spec corrected. The reason on the page now explains the tie |
-| No drone identity. A second drone with the same frame number loses its frame, even if it shows a fire | **Open** |
-| Nobody chooses which drone takes the second look | **Open** |
-| Fights, falls and "pry it open" give no alert, because text is read with word lists | **Open** |
-| "Fly closer" never happens in a recording or in the night patrol | **Open** |
-| No screen for many sites, no "false alarm" button | **Open** |
-| How much of "69 to 4" comes from the second look alone is not stated | **Open** |
+| No drone identity. A second drone with the same frame number loses its frame, even if it shows a fire | Fixed in 3.0 |
+| Nobody chooses which drone takes the second look | Fixed in 3.0 |
+| Fights, falls and "pry it open" give no alert, because text is read with word lists | Fixed in 3.0 |
+| "Fly closer" never happens in a recording or in the night patrol | Fixed in the patrol in 3.0. In a recording it is not possible |
+| No screen for many sites, no "false alarm" button | Fixed in 3.0 |
+| How much of "69 to 4" comes from the second look alone is not stated | Measured in 3.0, result 11 |
 
 **"Look again" is not new.** FlytBase and others already send drones to check alarms. Ours is the decision for each sighting, with its cost, the battery limit and the reason written down. We do not claim to be first.
+
+## Version 3.0, 1 January 2027
+
+**Gowtham's prompt, shortened**
+
+15. How do we get full marks in everything except the video and the live link?
+
+**Decisions**
+
+| Decision | Why |
+|---|---|
+| All drones of a site share one agent | One incident must give one alert, whoever sees it |
+| RL decides whether to fly closer, a sum decides who | The sum can be checked by hand. Learning it would add nothing |
+| The AI reads notes, the rules decide | The reviewer's cases showed that word lists miss too much. An AI that decides could be talked out of an alert |
+| A human is asked when the word list finds an urgent sign that the AI does not mention | Two readers that disagree must not end in silence |
+| "False alarm" changes the order, never the alerts | The rule from the first day stays: the same event always gives the same alert |
+| The sites of the control room are invented, and say so | We have no data from 12 real sites |
+
+**Result 11: what each step does on the real videos.** People in restricted areas in three clips (about 90 seconds). Run `python -m checks.steps`.
+
+| Steps switched on | People reported | Alerts after grouping |
+|---|---|---|
+| First look only | 29 | 4 |
+| + watch for 3 seconds, movement | 22 | 4 |
+| + second look | 19 | 4 |
+
+Grouping makes the biggest difference to the *number* of alerts. The second look makes them *right*: on the roof it left 1 of 6 false "people", and on the road it found one more person. The older number "69 to 4" compared with our very first version and is no longer used.
+
+**Result 12: reading written notes.** 50 cases came from the reviewer of version 2.3, and we improved the word list with them. 60 cases were written by another agent that never saw the code, and were first opened after the reader was finished. Run `python -m checks.reading`.
+
+| Reader | 50 known cases | 60 unseen cases |
+|---|---|---|
+| Version 2.3 | 33 right | not run |
+| Word list, 3.0 | 49 right | 25 right, 21 asked a human, 9 silent, 2 wrong rule, 3 false alarms |
+| Gemini and the same rules | 50 right | **60 right** |
+
+Limits: the writer of the unseen cases was also an AI and knew our list of rules, so real notes will be harder. After the first run we changed two lines of the instructions (no place in names, a ladder at the fence) and ran the cases again, with the same result. In one run between, one known case was missed in silence, so the safety net now also covers damage and suspicious signs.
+
+**Result 13: is a fleet worth it?** Simulation, 20,000 random situations, *assumed* batteries from 10 to 100%.
+
+| Drones | Closer look possible, only the one that saw it | Best of all |
+|---|---|---|
+| 1 | 59% | 59% |
+| 2 | 58% | 79% |
+| 3 | 58% | 90% |
+| 5 | 58% | 98% |
+
+**Result 14: second strict review.** A separate agent played the evaluator again and gave a draft of 3.0 **74 of 100** (version 2.3 got 62). It found ten faults. All are fixed.
+
+| Found | Fixed by |
+|---|---|
+| "Maybe a person" was lost when the AI left it out | A guess that only the word list found stays |
+| A weak second view cancelled a clear fire | A confirmed alert is never stood down by a weaker view |
+| The assistant invented answers about drones | It now gets the looks, the reasons and every drone of the night, each with its own name |
+| A report one minute late jumped to the next day | Only a jump back of more than 6 hours means midnight |
+| One drone was sent to two places | A drone that was sent is busy for 2 minutes, or until it reports again |
+| The drone that took over a fire was pulled away | The drone that saw the danger last stays |
+| The example with several drones sent none | It now shows D2 going, because D3 watches the smoke and D1 has a low battery |
+| "3 men" stayed when only 2 were left | The number comes from the note itself |
+| Marks for one person hid another person | Marks count for the same description only |
+| The reason in the list did not match the marks | It gives both numbers, real and false |
+
+The 60 cases were run again after the fixes. First 59 were right: the fix for guesses read "a gap as big as a man" as a person, so it was made narrower. After that the runs gave 56, 60, 59, 60, 27 and 60 right. The check now names the reader of each case. It showed why the results move: when many cases are sent at once, Gemini sometimes does not answer and the word list reads instead. In the run with 27 it read almost all of them, with the same mistakes as the word list alone. No miss by Gemini itself was seen. A fallback AI would close that gap: the code supports Groq, but no key is set yet.

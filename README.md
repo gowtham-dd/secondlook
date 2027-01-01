@@ -8,12 +8,13 @@ Most systems analyse what the drone saw. SecondLook also decides where it should
 
 ## What it does
 - **Story:** a 3D flight over an example site that explains the idea in pictures
-- **Live:** the agent works through a night patrol or a real video while you watch, one frame at a time
+- **Live:** one agent leads three drones through a night, one frame at a time. When a zoom is not enough, it sends the best drone closer and says why the others stay. Or watch it work on a real video
+- **Control room:** 12 sites and 27 drones on one screen, the alert that matters most on top, and a "false alarm" button that teaches the list
 - **Dashboard:** key numbers, a 3D map with alerts, people and vehicles over time, and how second looks ended
 - **Replay:** real drone video with the people and vehicles it found, its alerts, and every second look with the reason
 - **Search:** type "blue truck at the garage after 9", or pick an object, place and time
 - **Assistant:** opened from the dashboard, by text or by voice. "Open the most serious alert", "Test smoke at the storage at 2 pm", "Was anyone on the roof?" It moves the screen for you, and shows its proof and the small program it ran
-- **Try it:** write your own frames and see what the agent does
+- **Try it:** write what a drone sees, in your own words or language. Gemini reads it, and fixed rules decide
 
 ## How it works
 
@@ -22,12 +23,13 @@ flowchart LR
     V[Video or text frames] --> M[Memory and<br/>frame index]
     M --> U{Unclear and<br/>would matter?}
     U -- yes --> S[Safety limits] --> P[Trained policy:<br/>zoom, fly closer,<br/>decide or ask a human] --> M
+    P -- fly closer --> W[Best placed drone] --> M
     U -- no --> R[Fixed alert rules]
-    R --> D[Dashboard]
+    R --> D[Dashboard and<br/>control room]
     M --> Q[Search and assistant,<br/>by text or voice] --> D
 ```
 
-The policy is trained with reinforcement learning. Alerts come from fixed rules, never from AI, so the same event always gives the same alert.
+The policy is trained with reinforcement learning. Alerts come from fixed rules. AI only says what is in a note or a picture, never whether to alert.
 
 ## Results
 
@@ -35,7 +37,10 @@ The policy is trained with reinforcement learning. Alerts come from fixed rules,
 |---|---|
 | Does zooming help tell people from objects? | Yes, separation rose from 0.60 to 0.86 (0.5 is guessing), on 80 finds judged by eye |
 | Can Gemini tell people from objects in the zoomed picture? | 79 of 80 right, where the detector alone separates them with 0.86. The answers it is checked against came from another AI, not yet from a person |
-| Alerts on three real clips | From 69 to 4 after watching first, zooming and grouping. One of the 4 is a false alarm |
+| People reported on three real clips | 29 if every first look counts, 22 after watching first, 19 after the second look, 4 alerts after grouping. One of the 4 is wrong |
+| What did the second look do there? | It cleared 5 of 6 "people" on a roof that were only vents, and it found one person on the road who was missed before |
+| 60 written cases that the system had never seen | AI reader with fixed rules: 60 right. Word list, used when no AI answers: 25 right, 21 passed to a human, 9 missed without a word |
+| How often can a drone fly closer when it is needed? | 58% if only the drone that saw it may go, 90% if the best of three goes. In a simulation with assumed numbers |
 | Trained policy (RL) against a tuned handwritten rule | Almost equal: cost 1.04 against 1.06. In a simulator with assumed numbers |
 
 All experiments, including what did not work, are in [docs/DECISIONS.md](docs/DECISIONS.md).
@@ -58,6 +63,8 @@ Open http://localhost:8000. AI is optional: copy `backend/.env.example` to `back
 |---|---|
 | Tests | `uv run --no-sync pytest` |
 | Scenarios in the terminal | `uv run --no-sync python -m secondlook demo` |
+| Reading of 110 written cases, with and without AI | `uv run --no-sync python -m checks.reading` |
+| What each step does on the real videos | `uv run --no-sync python -m checks.steps` |
 | Compare the policies | `uv run --no-sync python -m secondlook compare` |
 | Train again | `uv run --no-sync python -m secondlook train` |
 | Second opinion and captions by Gemini | `uv run python -m secondlook.video.opinion`, then `uv run python -m secondlook describe` |

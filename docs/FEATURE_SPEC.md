@@ -21,6 +21,12 @@ A docked drone patrols a warehouse every day and records hours of video that nob
 **R3. Answer with evidence.** Every frame is indexed by time, place and object. Every alert and answer links to its frames.
 *Done when:* "show all truck events" and "what happened at the gate after midnight?" return the right frames, and a question without evidence gets "I have no record of that".
 
+**R4. Lead several drones as one watch.** Drones share one memory. When a closer look is needed, the best placed drone that is allowed goes, and the reason is written down.
+*Done when:* drone 1 has a low battery, drone 3 watches a fire, and drone 2 flies to the fence. Two drones that see the same person give one alert.
+
+**R5. Show many sites to one guard.** One list for all sites, the most serious first. A guard can mark false alarms, which moves similar ones down.
+*Done when:* two false alarms at one place fold the later ones away, and a critical alert stays on top whatever is marked.
+
 ## Where it fits
 FlytBase already sends drones to alarms and offers AI that detects, counts and searches. SecondLook sits between the two: it decides whether one sighting deserves another look, a human or silence. It could run after any detector, and send only checked alerts to the guard's existing screen.
 
@@ -31,8 +37,13 @@ FlytBase already sends drones to alarms and offers AI that detects, counts and s
 | Fire or smoke | Seen anywhere | Critical | **Alert first**, then look closer |
 | Leak, flood or sparks | Seen anywhere | Critical | **Alert first**, then look closer |
 | Weapon or break-in | Seen anywhere | Critical | **Alert first**, then look closer |
+| Fight or attack, person hurt | Seen anywhere | Critical | **Alert first**, then look closer |
 | Person in restricted area | Any time | High | Look closer first |
 | Loitering | Same person in one zone for 2 minutes, 22:00 to 06:00 | High | Look closer and hold position |
+| Moving around the site | Same person at 2 or more places within 30 minutes, 22:00 to 06:00 | High | Look closer first |
+| Damage | A hole in the fence or a broken window | High | Look closer first |
+| Suspicious behaviour | Hiding, trying door handles, a ladder at the fence | Medium | Look closer first |
+| Gate or door open | 22:00 to 06:00 | Medium | Look closer first |
 | Vehicle after hours | Vehicle enters, 22:00 to 06:00 | Medium | Look closer first |
 | Person on the ground | Lying for 10 seconds or more | High | Look closer first |
 | Large group | 12 or more people in one place | Medium | Not applicable |
@@ -54,6 +65,8 @@ Times and limits are settings for each property, not fixed in code.
 | 3 | A shadow at the fence looks like a person | Closer look, no alert, reason logged |
 | 4 | Smoke near the storage area | Alert at once, before any closer look |
 | 5 | An unclear person while the battery is low | Flying closer is blocked, and a human is asked to check |
+| 6 | The same, with three drones | The drone with enough battery and no fire to watch flies closer, and finds somebody climbing the fence |
+| 7 | The person at the gate is seen by drone 2, then by drone 3 | One loitering alert, and the log says who took over |
 
 ## Not included
 Real drone control, face recognition or naming people, calling the police automatically, and training a large model.

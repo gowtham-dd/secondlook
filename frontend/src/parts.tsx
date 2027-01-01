@@ -25,7 +25,7 @@ export function Reveal({ i = 0, className = '', children }: { i?: number; classN
   return <li ref={ref} className={`reveal ${seen ? 'seen' : ''} ${className}`} style={{ '--i': i % 4 } as CSSProperties}>{children}</li>
 }
 
-export const ALERT_ICONS: Record<string, IconName> = { fire: 'fire', hazard: 'drop', restricted: 'person', loitering: 'clock', crowd: 'person', vehicle_night: 'truck', unclear: 'ask', unread: 'note', lying: 'person', weapon: 'shield', break_in: 'lock' }
+export const ALERT_ICONS: Record<string, IconName> = { fire: 'fire', hazard: 'drop', restricted: 'person', loitering: 'clock', crowd: 'person', vehicle_night: 'truck', unclear: 'ask', unread: 'note', lying: 'person', weapon: 'shield', break_in: 'lock', violence: 'person', injury: 'person', prowling: 'person', damage: 'lock', suspicious: 'eye', open: 'lock' }
 
 /** The title bar of a card, like the window of an old computer. */
 export const Bar = ({ icon, title, tone = '', children }: { icon: IconName; title: string; tone?: string; children?: ReactNode }) => (
@@ -102,7 +102,7 @@ export function Looks({ looks, go, wide }: { looks: Look[]; go?: Go; wide?: bool
             <ol>
               {steps.filter((s) => s.action !== 'decide' && s.action !== 'ask_human').map((s) => (
                 <li key={s.id}>
-                  <b>{ACTION[s.action]}</b>
+                  <b>{ACTION[s.action]}{s.options && s.action === 'fly_closer' ? `, ${s.drone}` : ''}</b>
                   {s.seen && <span>{s.seen}</span>}
                   {s.seen && <Sure before={s.before} after={s.after} />}
                 </li>

@@ -10,13 +10,14 @@ from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 
 from .ai import AI
 from .analyst import answer, checks, plain, records
+from .control import night, queue
 from .library import Library
 from .live import PATROL
 from .script import Script, ScriptError, shown
 
 CLOCK = r"^([01]\d|2[0-3]):[0-5]\d$"
 Type = Literal["person", "car", "truck", "van", "motorcycle", "fire", "hazard", "weapon", "break_in", "crowd", "unread"]
-PAGES = {"home": "Story", "dashboard": "Dashboard", "live": "Live", "watch": "Replay", "search": "Search", "try": "Try it"}
+PAGES = {"home": "Story", "dashboard": "Dashboard", "control": "Control room", "live": "Live", "watch": "Replay", "search": "Search", "try": "Try it"}
 # Alerts that were found wrong when the pictures were looked at again. The assistant has to say so
 KNOWN_WRONG = {("morning_drop_off", "roof"): "The enlarged picture was looked at again afterwards: this alert is WRONG, it shows roof equipment. Say so."}
 MAX_CALLS, ROUNDS = 25, 4
@@ -32,9 +33,10 @@ class TryFrame(Strict):
     zone: Literal["main_gate", "garage", "fence", "storage"]
     description: str = Field(min_length=3, max_length=200)
     clear: bool = True
-    closer: Literal["real", "harmless", "still unclear"] = "real"  # what a closer look would show
+    closer: Literal["real", "harmless", "still unclear", "real from close up"] = "real"  # what a closer look would show
     battery: float = Field(80, ge=0, le=100)
     altitude: float = Field(40, ge=5, le=120)
+    drone: Literal["D1", "D2", "D3"] = "D1"
 
 
 FRAMES = TypeAdapter(list[TryFrame])
@@ -50,14 +52,18 @@ log(recording="", text="", place="")        # everything logged: [{{"id", "recor
 overview()                        # {{"frames", "recordings", "alerts", "second_looks", "harmless", "real", "human"}} (numbers for the whole site)
 results()                         # how well the system was measured: false and real alerts before and after the second look; for each way of deciding the share of cases it "missed", of "false_alarms",
                                   # and "asked" (passed on to a human), in a simulator; "check": pictures Gemini judged right out of those looked at; "alerts": on three real clips,
+                                  # "steps": people reported after each step on these clips; "fleet": how often a closer look was possible in a simulation, by the drone that saw it alone and by the best one of all; "reading": 60 unseen written cases;
                                   # with the wrong ones left. "separation" is how well real and false can be told apart (0.5 guessing, 1 perfect), which is not accuracy
 test_agent(frames)                # runs the real agent on invented frames, keeps nothing. {{"alerts", "log", "second_looks"}}. frames, 1 to 12:
-                                  # {{"time": "HH:MM", "zone": "main_gate"|"garage"|"fence"|"storage", "description", "clear": True, "closer": "real"|"harmless"|"still unclear", "battery": 80, "altitude": 40}}. Only time, zone and description are needed: use clear False only if the visitor says it was unclear
+                                  # {{"time": "HH:MM", "zone": "main_gate"|"garage"|"fence"|"storage", "description", "clear": True, "closer": "real"|"harmless"|"still unclear"|"real from close up" (a zoom is not enough, a drone has to fly there), "battery": 80, "altitude": 40, "drone": "D1"|"D2"|"D3"}}. Only time, zone and description are needed: use clear False only if the visitor says it was unclear
+control_room(site="", level="")   # the many-sites night, which is made up and separate from the recordings: the alerts of 12 sites in the order a guard should look at them.
+                                  # [{{"id", "site", "time", "place", "level", "status", "drone", "text", "sees", "advice", "why_here", "looks": [{{"action", "drone" that took this look, "saw", "why": the whole reason, with the other drones and why they did not go}}]}}]. They cannot be given to proof()
+control_sites()                   # the 12 sites of that night: [{{"site", "alerts": number, "drones": [{{"drone": "Harbour warehouse D1", "place", "battery"}}] at the end of the night}}]. Every site has its own D1, so always name the site with the drone
 # Move the visitor's screen. Call only the one that fits best.
-open_page(page)                   # home dashboard live watch search try
+open_page(page)                   # home dashboard control live watch search try
 show_search(text="", type="", place="", recording="", start="", end="")   # opens the search page with these filters
 open_recording(recording, frame="")   # plays a recording, at one frame if given
-start_live(recording="patrol")    # the agent works live: "patrol" is a night patrol in 3D, or a video recording
+start_live(recording="patrol")    # the agent works live: "patrol" is a night patrol with three drones in 3D, or a video recording
 show_test(frames)                 # opens "Try it" with these frames and runs them
 # Show proof under the answer
 proof(records)                    # records from the functions above, the ones that prove the answer, at most 12
@@ -101,7 +107,7 @@ class Desk:
         self.proven: list[str] = []
         self.actions: list[dict] = []
         self.calls, self.read = 0, False  # whether a program looked at records, and not only moved the screen
-        names = ("recordings", "recording", "search", "alerts", "second_looks", "log", "overview", "results", "test_agent", "open_page", "show_search", "open_recording", "start_live", "show_test", "proof")
+        names = ("recordings", "recording", "search", "alerts", "second_looks", "log", "overview", "results", "control_room", "control_sites", "test_agent", "open_page", "show_search", "open_recording", "start_live", "show_test", "proof")
         self.functions = {n: self._counted(getattr(self, n)) for n in names}
 
     def _counted(self, function):
@@ -181,6 +187,17 @@ class Desk:
     def results(self):
         return {k: v for k, v in self.library.results().items() if k != "pairs"}
 
+    def control_room(self, site="", level=""):
+        names = {s["id"]: s["name"] for s in night()["sites"]}
+        wanted = str(site).lower()
+        return [{"id": f"C{a['id']}", "site": names[a["site"]], "time": a["time"], "place": a["zone"], "level": a["level"], "status": a["status"], "drone": a["drone"], "text": a["text"], "sees": a["sees"],
+                 "advice": a["advice"], "why_here": a["why"], "looks": [{"action": x["action"], "drone": x["drone"], "saw": x["seen"], "why": x["reason"]} for x in a["looks"]]} for a in queue({}) if wanted in names[a["site"]].lower() and level in ("", a["level"])]
+
+    def control_sites(self):
+        n = night()
+        return [{"site": s["name"], "alerts": sum(a["site"] == s["id"] for a in n["alerts"]),
+                 "drones": [{"drone": f'{s["name"]} {d["id"]}', "place": d["track"][-1][1], "battery": d["track"][-1][2]} for d in s["drones"]]} for s in n["sites"]]
+
     def _frames(self, frames) -> list[TryFrame]:
         try:
             checked = FRAMES.validate_python(frames)
@@ -255,7 +272,7 @@ def chat(library: Library, ai: AI, test, question: str, history: list[dict], at:
     return {**without_ai(library, desk, question), "programs": ran}
 
 
-WORDS = {"dashboard": "dashboard|overview", "live": "live|patrol", "watch": "replay|recordings?", "search": "search", "try": "try|test", "home": "story|home"}
+WORDS = {"dashboard": "dashboard|overview", "control": "control( room)?|all sites", "live": "live|patrol", "watch": "replay|recordings?", "search": "search", "try": "try|test", "home": "story|home"}
 
 
 def without_ai(library: Library, desk: Desk, question: str) -> dict:

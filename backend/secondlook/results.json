@@ -4,7 +4,7 @@
     "gemini": 79
   },
   "alerts": {
-    "before": 69,
+    "before": 29,
     "after": 4,
     "wrong": 1
   },
@@ -72,6 +72,61 @@
       "seen": "A roof vent",
       "icon": "vent",
       "real": false
+    }
+  ],
+  "steps": [
+    {
+      "name": "Every first look",
+      "reported": 29
+    },
+    {
+      "name": "Watch for 3 seconds first",
+      "reported": 22
+    },
+    {
+      "name": "Look again",
+      "reported": 19
+    },
+    {
+      "name": "One alert per incident",
+      "reported": 4
+    }
+  ],
+  "roof": {
+    "first_look": 6,
+    "after_second_look": 1
+  },
+  "reading": {
+    "unseen_cases": 60,
+    "word_list": 25,
+    "ai": 60,
+    "word_list_silent_misses": 9,
+    "ai_silent_misses": 0
+  },
+  "fleet": [
+    {
+      "drones": 1,
+      "one_alone": 0.587,
+      "chosen": 0.587,
+      "seconds": 20.0
+    },
+    {
+      "drones": 2,
+      "one_alone": 0.577,
+      "chosen": 0.794,
+      "seconds": 23.1
+    },
+    {
+      "drones": 3,
+      "one_alone": 0.582,
+      "chosen": 0.901,
+      "seconds": 23.9
+    },
+    {
+      "drones": 5,
+      "one_alone": 0.582,
+      "chosen": 0.976,
+      "seconds": 24.0
     }
   ]
 }

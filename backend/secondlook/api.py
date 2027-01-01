@@ -5,6 +5,7 @@ import threading
 import time
 from collections import defaultdict, deque
 from datetime import date, datetime, timedelta
+from functools import partial
 from pathlib import Path
 from typing import Annotated
 
@@ -13,11 +14,11 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import Field
 
-from . import analyst, live, voice
+from . import analyst, control, live, reader, voice
 from .agent import Agent, Frame, Look
 from .ai import AI
 from .assistant import CLOCK, Strict, TryFrame, Type, chat
-from .library import MEDIA, Library, report
+from .library import MEDIA, PLACES, Library, report
 from .rules import Site
 from .store import Store
 
@@ -52,27 +53,40 @@ class Message(Strict):
     history: list[Turn] = Field([], max_length=6)
 
 
+class Mark(Strict):
+    alert: int = Field(ge=1, le=10_000)
+    real: bool
+
+
+class Marks(Strict):
+    marks: list[Mark] = Field([], max_length=200)
+
+
 class Try(Strict):
     frames: list[TryFrame] = Field(min_length=1, max_length=12)
 
 
 CLOSER = {"real": ("It is clearly visible now", 0.92), "harmless": ("Nothing there, only a shadow", 0.05), "still unclear": ("A blurred shape", 0.52)}
+LATE = 6 * 60  # minutes. A time that goes back by less is a picture that arrived late. By more, midnight has passed
 
 
-def try_out(frames: list[TryFrame]) -> dict:
-    """Runs the visitor's frames in a store of their own, which is then thrown away."""
+def try_out(frames: list[TryFrame], ai: AI | None = None) -> dict:
+    """Runs the visitor's frames in a store of their own, which is then thrown away. The AI reads the text if it can, and the fixed rules decide."""
+    things, reader_name = reader.read_all(ai, [f.description for f in frames]) if ai else ([None] * len(frames), "word list")
     store = Store()
     agent = Agent(store, Site(name="try"))
-    day, last = datetime.combine(date.today(), datetime.min.time()), ""
+    day, last = datetime.combine(date.today(), datetime.min.time()), 0
     for i, f in enumerate(frames):
-        if f.time < last:  # past midnight
-            day += timedelta(days=1)
-        last = f.time
-        text, score = CLOSER[f.closer]
-        looks = {} if f.clear else {"zoom": Look(text, score, 54), "fly_closer": Look(text, score, 45)}
-        agent.process(Frame(f"try-{i + 1}", day + timedelta(hours=int(f.time[:2]), minutes=int(f.time[3:])), f.zone, f.description, 0.95 if f.clear else 0.52,
-                            90 if f.clear else 18, altitude=f.altitude, battery=f.battery, looks=looks))
-    return report(store, "try")
+        minute = int(f.time[:2]) * 60 + int(f.time[3:])
+        if minute < last - LATE:
+            day, last = day + timedelta(days=1), 0
+        last = max(last, minute)
+        near, far = (CLOSER["real"], CLOSER["still unclear"]) if f.closer == "real from close up" else (CLOSER[f.closer],) * 2
+        looks = {} if f.clear else {"zoom": Look(*far, 54), "fly_closer": Look(*near, 45)}
+        agent.process(Frame(f"try-{i + 1}", day + timedelta(minutes=minute), f.zone, f.description, 0.95 if f.clear else 0.52,
+                            90 if f.clear else 18, altitude=f.altitude, battery=f.battery, looks=looks,
+                            x=PLACES[f.zone][0], y=PLACES[f.zone][1], drone=f.drone, things=things[i]))
+    return {**report(store, "try"), "read_by": reader_name}
 
 
 def create_app(ai: AI | None = None, website: Path = WEBSITE) -> FastAPI:
@@ -80,6 +94,7 @@ def create_app(ai: AI | None = None, website: Path = WEBSITE) -> FastAPI:
     ai = ai or AI()
     threading.Thread(target=ai.warm_up, daemon=True).start()
     library = Library(ai)
+    test = partial(try_out, ai=ai)
     calls: dict[tuple, deque] = defaultdict(deque)
 
     def too_many(address: str, path: str) -> bool:
@@ -152,7 +167,7 @@ def create_app(ai: AI | None = None, website: Path = WEBSITE) -> FastAPI:
 
     @app.post("/api/chat")
     def assistant(body: Message):
-        return chat(library, ai, try_out, body.message, [t.model_dump() for t in body.history], body.at)
+        return chat(library, ai, test, body.message, [t.model_dump() for t in body.history], body.at)
 
     speakers: set[object] = set()
 
@@ -173,13 +188,18 @@ def create_app(ai: AI | None = None, website: Path = WEBSITE) -> FastAPI:
         me = object()
         speakers.add(me)
         try:
-            await voice.talk(ws, ai.speaker(), library, try_out, at)
+            await voice.talk(ws, ai.speaker(), library, test, at)
         finally:
             speakers.discard(me)
 
     @app.post("/api/try")
     def try_frames(body: Try):
-        return try_out(body.frames)
+        return test(body.frames)
+
+    @app.post("/api/control")
+    def control_room(body: Marks):
+        """The marks stay in the visitor's browser and come with every question, so visitors never see each other's."""
+        return control.room({m.alert: m.real for m in body.marks})
 
     viewers: set[object] = set()
 
