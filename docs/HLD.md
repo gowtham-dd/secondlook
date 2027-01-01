@@ -69,6 +69,8 @@ flowchart LR
 | One memory for all drones of a site | One incident gives one alert, whoever sees it | Frames of one site must be handled in order |
 | Marks change the order of alerts, never the alerts | A guard who clicks too fast must not switch off a danger | The list still holds everything |
 | Videos are analysed on a laptop | The detector needs about 335 MB and over a second a frame on one CPU thread, and a small server has 512 MB and a fraction of a CPU | The website shows recordings, not a live camera |
+| Search uses stored facts first, then words and meaning, and the AI checks the candidates | A search by meaning alone always returns something, even if nothing fits | Two AI calls for a search. Without AI, facts and words still work |
+| Vectors live in SQLite, one for each person, vehicle and event | There are some hundred entries, not millions. Frames of one person would be nearly equal | At large scale they move to PostgreSQL with pgvector |
 | The agent itself runs on the server | Memory, rules, policy and search are light, so visitors can try them live | None |
 | SQLite in memory, rebuilt at start | Small servers lose local files on restart, and the demo data never changes | Not for real use, see below |
 | One server for the API and the website | One address, one deployment, strict browser policy | They scale together |

@@ -70,7 +70,7 @@ def read_all(ai: AI, texts: list[str]) -> tuple[list[list[Seen] | None], str]:
     with _lock:
         if key in _known:
             return _known[key]
-    told = ai.ask(SYSTEM, as_data([{"number": i + 1, "note": t} for i, t in enumerate(texts)]), Notes, quick=True)
+    told = ai.ask(SYSTEM, as_data([{"number": i + 1, "note": t} for i, t in enumerate(texts)]), Notes, quick=True, what="notes")
     if not told or sorted(n.number for n in told[0].notes) != list(range(1, len(texts) + 1)):
         return [None] * len(texts), "word list"
     notes = sorted(told[0].notes, key=lambda n: n.number)

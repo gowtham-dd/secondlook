@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { clock, day, place, useData, watch } from './api'
+import { call, clock, day, place, useData, watch } from './api'
 import { Icon } from './icons'
+import { Matches, type Hybrid } from './Matches'
 import { Head, Reveal, State } from './parts'
 import type { Found, FoundAll, SourceCard } from './types'
 
 const OBJECTS = [['', 'Anything'], ['person', 'People'], ['car', 'Cars'], ['truck', 'Trucks'], ['van', 'Vans'], ['fire', 'Smoke or fire'], ['crowd', 'Groups']]
 const PLACES = ['main_gate', 'garage', 'fence', 'storage', 'entrance', 'driveway', 'bus_stop', 'service_road', 'car_park', 'drop_off', 'roof', 'grounds']
-const IDEAS = ['blue truck', 'person on the roof', 'gate after midnight', 'alerts in the evening', 'harmless shadow']
+const IDEAS = ['guy in a blue shirt', 'red car', 'somebody hanging around at night', 'blue truck', 'person in a purple dress']
 const FEW = 4
 
 /** Words and filters together. The address can hold them, so the assistant can open a finished search. */
@@ -26,6 +27,20 @@ export function Search({ rest: [asked = ''] }: { rest: string[] }) {
   const kept = useRef<FoundAll>(undefined) // the old frames stay until the new ones are there, so nothing flickers while typing
   if (data) kept.current = data
   const now = error ? undefined : data ?? kept.current
+  const [deep, setDeep] = useState<{ asked: string; found?: Hybrid; error?: string }>()
+  const turn = useRef(0)
+  /** The thorough search runs when it is asked for, not at every key, because it uses AI. */
+  const search = (asked: string) => {
+    const me = ++turn.current
+    asked = asked.trim()
+    setWords(asked)
+    if (asked.length < 2) return setDeep(undefined)
+    setDeep({ asked })
+    call<Hybrid>('/api/find', { text: asked, type: type || null, zone: zone || null, source: source || null, start: start || '00:00', end: end || '23:59' })
+      .then((found) => turn.current === me && setDeep({ asked, found }), (e: Error) => turn.current === me && setDeep({ asked, error: e.message }))
+  }
+  useEffect(() => { if (given.get('text')) search(given.get('text')!) }, []) // eslint-disable-line react-hooks/exhaustive-deps -- a finished search from the address runs once
+  useEffect(() => { if (deep && text.trim() !== deep.asked) { turn.current++; setDeep(undefined) } }, [text]) // eslint-disable-line react-hooks/exhaustive-deps
   const narrowed = zone || source || (start && start !== '00:00') || (end && end !== '23:59')
   const clear = () => { setText(''); setWords(''); setType(''); setZone(''); setSource(''); setStart('00:00'); setEnd('23:59') }
 
@@ -35,14 +50,14 @@ export function Search({ rest: [asked = ''] }: { rest: string[] }) {
   return (
     <>
       <Head title="Find a moment" lead="Type what you look for. Every frame is stored with its time, place and objects." icon="zoom" />
-      <form className="filters" role="search" onSubmit={(e) => { e.preventDefault(); setWords(text.trim()) }}>
+      <form className="filters" role="search" onSubmit={(e) => { e.preventDefault(); search(text) }}>
         <div className="finder">
           <Icon name="zoom" size={34} />
-          <input type="search" value={text} maxLength={200} onChange={(e) => setText(e.target.value)} placeholder="blue truck at the garage after 9" aria-label="Search the recordings" />
+          <input type="search" value={text} maxLength={200} onChange={(e) => setText(e.target.value)} placeholder="guy in a blue shirt" aria-label="Search the recordings" />
           {text && <button type="button" className="wipe" onClick={() => { setText(''); setWords('') }} aria-label="Clear the search"><Icon name="close" size={16} /></button>}
           <button className="main">Search</button>
         </div>
-        {!text && !type && !narrowed && <p className="ideas">Try {IDEAS.map((i) => <button type="button" className="link" key={i} onClick={() => { setText(i); setWords(i) }}>{i}</button>)}</p>}
+        {!text && !type && !narrowed && <p className="ideas">Try {IDEAS.map((i) => <button type="button" className="link" key={i} onClick={() => { setText(i); search(i) }}>{i}</button>)}</p>}
         <fieldset><legend>What</legend><div className="chips">
           {OBJECTS.map(([v, name]) => <button type="button" key={v} aria-pressed={type === v} onClick={() => setType(v)}>{name}</button>)}
         </div></fieldset>
@@ -53,16 +68,18 @@ export function Search({ rest: [asked = ''] }: { rest: string[] }) {
           <label>To<input type="time" value={end} onChange={(e) => setEnd(e.target.value)} /></label>
         </div></details>
       </form>
+      {deep && <Matches {...deep} />}
+      {!deep && text.trim().length > 1 && <p className="ideas">Press Enter to also search by clothes, colour and meaning.</p>}
       {!now ? <State error={error} /> : (
         <div className="groups" aria-busy={!data}>
           <div className="understood" role="status">
-            <b>{now.total} frame{now.total === 1 ? '' : 's'}</b>
+            <b>{now.total} frame{now.total === 1 ? '' : 's'}</b>{deep && <span>by words and facts alone</span>}
             {now.total > now.frames.length && <span>first {now.frames.length} shown</span>}
             {now.words.map((w) => <i key={w}>{w}</i>)}
             {now.when && <i><Icon name="clock" size={18} />{now.when[0]} to {now.when[1]}</i>}
             {now.near && <span>No frame has all of this. These come closest.</span>}
           </div>
-          {now.total === 0 && <div className="empty nothing"><p>Nothing fits. Try fewer words or a wider time.</p><p className="actions"><button onClick={clear}>Clear everything</button></p></div>}
+          {now.total === 0 && !deep && <div className="empty nothing"><p>Nothing fits. Try fewer words or a wider time.</p><p className="actions"><button onClick={clear}>Clear everything</button></p></div>}
           {[...groups].map(([id, frames]) => <Group key={id + query} frames={frames} />)}
         </div>
       )}

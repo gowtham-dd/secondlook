@@ -4,17 +4,21 @@ import json
 import threading
 from pathlib import Path
 
+from . import looks
 from .agent import Agent, Frame
 from .ai import AI
 from .analyst import summary, within
 from .belief import ALERT_AT
 from .finder import find, index
+from .meaning import Entries
 from .rules import Site
 from .store import Store
 
 HERE = Path(__file__).parent
 SCENARIOS = json.loads((HERE / "scenarios.json").read_text(encoding="utf-8"))
 VIDEOS = HERE / "videos"      # results of the video analysis
+LOOKS = HERE / "looks.json"   # what people and vehicles in the videos look like
+VECTORS = HERE / "vectors.json"  # the meaning of each entry, as numbers
 PLACES = {"main_gate": (0, 60), "garage": (45, 20), "fence": (-70, 15), "storage": (30, -40)}  # metres from the dock, for text scenarios
 MEDIA = HERE / "media"        # small videos and pictures for the website
 
@@ -29,6 +33,8 @@ class Library:
             self._add(id, scenario, "text")
         for file in sorted(VIDEOS.glob("*.json")):
             self._add(file.stem, json.loads(file.read_text(encoding="utf-8")), "video")
+        self.seen, vectors = ({} if not f.exists() else json.loads(f.read_text(encoding="utf-8")) for f in (LOOKS, VECTORS))
+        self.entries = Entries(self.store, self.sources, self.seen, vectors)
 
     def _add(self, id: str, source: dict, kind: str) -> None:
         settings = source.get("site", {})
@@ -48,8 +54,9 @@ class Library:
 
     def search(self, text: str = "", source: str | None = None, type: str | None = None, zone: str | None = None, clock: tuple[str, str] | None = None, limit: int = 200) -> dict:
         """Free words and filters together. Recordings never change, so the words are collected once."""
-        self._words = self._words or index(self.store, {s["id"]: s["title"] for s in self.sources.values()})
-        meant = find(text, self._words)
+        self._words = self._words or index(self.store, {s["id"]: s["title"] for s in self.sources.values()}, self.entries.all)
+        w = looks.wanted(text)
+        meant = find(text, self._words, self.entries.frames_of(w, zone) if w.exact else None, w.used)
         found = [{**f, "source": f["site"], "title": self.sources[f["site"]]["title"]} for f in self.store.frames(source, type, zone, clock=clock, limit=5_000)
                  if (f["site"], f["id"]) in meant["frames"] and (not meant["when"] or within(f["time"], meant["when"]))]
         return {**meant, "frames": found[:limit], "total": len(found)}

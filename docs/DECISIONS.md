@@ -345,3 +345,36 @@ Limits: the writer of the unseen cases was also an AI and knew our list of rules
 | The reason in the list did not match the marks | It gives both numbers, real and false |
 
 The 60 cases were run again after the fixes. First 59 were right: the fix for guesses read "a gap as big as a man" as a person, so it was made narrower. After that the runs gave 56, 60, 59, 60, 27 and 60 right. The check now names the reader of each case. It showed why the results move: when many cases are sent at once, Gemini sometimes does not answer and the word list reads instead. In the run with 27 it read almost all of them, with the same mistakes as the word list alone. No miss by Gemini itself was seen. A fallback AI would close that gap: the code supports Groq, but no key is set yet.
+
+## Version 3.1, 1 January 2027
+
+**Gowtham's prompts, shortened**
+
+16. If a user searches "blue shirt guy", how do we match it? Do we need semantic matching?
+17. How about a vector store with hybrid search and rerank, like a RAG? Use Gemini, and show the AI usage in a profile, with a chart and what is left.
+
+**Decisions**
+
+| Decision | Why |
+|---|---|
+| Clothes and colours are written down once for each person, from their best pictures | The detector only says "person". Nobody can search for what was never stored |
+| One entry for each person, not for each frame | 31 frames of the same person would fill the whole result |
+| Facts, words and meaning together, then a check by the AI that may say "nothing fits" | Meaning alone always returns something |
+| Vectors in SQLite, no separate vector database | 339 entries. Comparing all of them takes a few milliseconds |
+| Usage keeps numbers only, never questions | The page is public |
+| "Left" means our own daily limit | The credit of the Google account cannot be read by the app |
+
+**Result 15: what each step of the search adds.** 40 searches, written by a separate agent that saw the records but never the code. 30 have right answers, and for 10 nothing is right. Run `python -m checks.search`.
+
+| Steps switched on | Share of the right ones found | Share of shown ones that are right | Said "nothing" when nothing was right |
+|---|---|---|---|
+| Words, without clothes and colours | 8% | 9% | 10 of 10 |
+| + clothes and colours | 50% | 47% | 10 of 10 |
+| + meaning, the best 10 | 89% | 26% | 0 of 10 |
+| + checked by Gemini | 100% | 100% | 10 of 10 |
+
+Meaning finds much more but also shows a lot that is wrong. The check by the AI is what makes it usable. Two runs gave the same numbers.
+
+Limits: the searches were written by an AI from the same texts that are searched, so this shows that the search works, not that every colour is right. Claude compared 30 descriptions with their pictures: 29 were right, and one person in olive was called "red jacket". No person has checked them yet.
+
+**Result 16: the detector sees things that are not there.** When Gemini described the largest pictures, it said that 60 of 234 "people" and 72 of 177 "vehicles" are something else, mostly roof equipment, shadows, bins and buildings. In "Morning drop-off" that is 32 of 37 "people". One of them is our known wrong alert: the "person" on the roof is now called "roof equipment". The alert is still there, because this description does not feed the agent yet. That change would need its own measurement, as it could also hide a real person. The counts in the dashboard charts are too high as well. Only the search leaves these things out so far.

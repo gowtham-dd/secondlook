@@ -150,7 +150,7 @@ def test_the_chat_has_limits(plain):
 
 # --- search bar ---
 
-@pytest.mark.parametrize("text, sources", [("blue truck", {"truck_twice"}), ("prson at the gate after midnight", {"gate_midnight"}), ("smoke", {"smoke_storage"}), ("harmless shadow at the fence", {"fence_shadow"}), ("zebra", set())])
+@pytest.mark.parametrize("text, sources", [("blue truck", {"truck_twice", "morning_drop_off"}), ("prson at the gate after midnight", {"gate_midnight"}), ("smoke", {"smoke_storage"}), ("harmless shadow at the fence", {"fence_shadow"}), ("zebra", set())])
 def test_the_search_bar_understands_plain_words(plain, text, sources):
     assert {f["source"] for f in plain.get("/api/search", params={"text": text}).json()["frames"]} == sources
 
