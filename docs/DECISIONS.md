@@ -105,6 +105,7 @@ RL misses less and costs less, but the handwritten rule gives about half the fal
 
 **Mistakes found on the way**
 - Downloads were cut off, and the video archive holds a damaged copy of one file. The fetch script now handles both.
+- "Show all truck events" also returned lines that only said "vehicles". The log now names the kinds, and the answer starts with vehicles it knows one by one. The kinds in video come from the detector and were not checked by eye.
 - Some "first view" pictures showed the wrong place, because the cut was taller than the frame. Detections were not affected.
 
 **Not tested yet:** Gemini and Groq with real keys (only with stand-ins), and the running site on Render.

@@ -226,7 +226,9 @@ class Agent:
             if n > before * 1.5 + (1 if before else 0):
                 self.logged[kind, zone] = n
                 more = "now " if before else ""
-                self._event(frame, zone, None, f"{amount(n, kind).capitalize() if not before else f'{more}{amount(n, kind)}'.capitalize()} {'spotted ' if not before else ''}at {label(zone)}, {frame.time:%H:%M}.")
+                types = Counter(s.seen.type for s in real if s.zone == zone and kind_of(s.seen) == "vehicle").most_common() if kind == "vehicle" else []
+                which = f" ({', '.join(amount(m, t) for t, m in types)})" if types else ""
+                self._event(frame, zone, None, f"{more}{amount(n, kind)}".capitalize() + f"{which} {'' if before else 'spotted '}at {label(zone)}, {frame.time:%H:%M}.")
 
     def _visits_today(self, frame: Frame, zone: str, visit: dict) -> str:
         times = [r["entered"][11:16] for r in self.store.rows(
