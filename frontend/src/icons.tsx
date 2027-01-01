@@ -1,0 +1,37 @@
+/** Pixel pictures, drawn from small maps. Each letter is a colour. */
+const COLOURS: Record<string, string> = { k: '#3c1c11', y: '#f2c202', o: '#d9660a', b: '#1585c0', w: '#fffaf0', g: '#00702f', r: '#c9261e', s: '#e8b48c', m: '#a9a2bd', l: '#9bbc0f' }
+const MAPS = {
+  person: ['....kkk....', '...kkkkk...', '...ksssk...', '...sssss...', '....sss....', '..ooooooo..', '.oo.ooo.oo.', '.s..ooo..s.', '....kkk....', '....k.k....', '...kk.kk...'],
+  truck: ['...........', '......kkkk.', '......bwwbk', '......bwwbk', 'bbbbbbbbbbb', 'bbbbbbbbbby', 'bbbbbbbbbbb', '.kkk...kkk.', '.kmk...kmk.', '.kkk...kkk.', '...........'],
+  drone: ['kkk.....kkk', '.k.......k.', '.kkk...kkk.', '...kkkkk...', '..kkyyykk..', '..kyyyyyk..', '..kkkkkkk..', '....bbb....', '....bwb....', '....bbb....', '...........'],
+  zoom: ['..kkkkk....', '.kwwwwwk...', 'kwwywwwwk..', 'kwwywwwwk..', 'kyyyyywwk..', 'kwwywwwwk..', 'kwwywwwwk..', '.kwwwwwkk..', '..kkkkkkkk.', '.......kkkk', '........kkk'],
+  closer: ['.....k.....', '....kkk....', '...kkkkk...', '.....k.....', '.....y.....', '....yyy....', '...yyyyy...', '..yyyyyyy..', '.yyyyyyyyy.', '...........', 'kkkkkkkkkkk'],
+  check: ['...........', '.........gg', '........ggg', '.......ggg.', 'gg....ggg..', 'ggg..ggg...', '.gggggg....', '..gggg.....', '...gg......', '...........', '...........'],
+  ask: ['.kkkkkkkkk.', 'kwwwwwwwwwk', 'kwwwkkkwwwk', 'kwwkwwwkwwk', 'kwwwwwkwwwk', 'kwwwwkwwwwk', 'kwwwwwwwwwk', 'kwwwwkwwwwk', '.kkkkkkkkk.', '..kk.......', '.kk........'],
+  bell: ['....kkk....', '...kyyyk...', '..kyyyyyk..', '.kyywyyyyk.', '.kyywyyyyk.', '.kyywyyyyk.', '.kyyyyyyyk.', 'kyyyyyyyyyk', 'kkkkkkkkkkk', '....rrr....', '.....r.....'],
+  moon: ['....yyy....', '..yyyy.....', '.yyyy......', '.yyy.......', 'yyyy.......', 'yyyy.......', 'yyyyy.....y', '.yyyyy..yy.', '.yyyyyyyyy.', '..yyyyyyy..', '....yyy....'],
+  clock: ['...kkkkk...', '..kwwwwwk..', '.kwwwkwwwk.', 'kwwwwkwwwwk', 'kwwwwkwwwwk', 'kwwwwkkkwwk', 'kwwwwwwwwwk', 'kwwwwwwwwwk', '.kwwwwwwwk.', '..kwwwwwk..', '...kkkkk...'],
+  fire: ['.....r.....', '....rr.....', '...rrr..r..', '..rrrrrrr..', '..rroorrr..', '.rroooorrr.', '.rooyyoorr.', '.rooyyyoor.', '.royyyyoor.', '..ryyyyor..', '...rrrrr...'],
+  vent: ['..mmmmmmm..', '..mkkkkkm..', '..mmmmmmm..', '..mkkkkkm..', '..mmmmmmm..', '..mkkkkkm..', '..mmmmmmm..', '...mmmmm...', '...mmmmm...', '.kkkkkkkkk.', '...........'],
+  battery: ['...........', '.kkkkkkkkk.', '.kwwwwwwwkk', '.kggwwwwwkk', '.kggwwwwwkk', '.kggwwwwwkk', '.kwwwwwwwkk', '.kkkkkkkkk.', '...........', '...........', '...........'],
+  memory: ['.kkkkkkkkk.', '.kbbbbbbbk.', '.kbwwwwwbk.', '.kbwkkkwbk.', '.kbwwwwwbk.', '.kbbbbbbbk.', '.kbbbbbbbk.', '.kbmmmmmbk.', '.kbmkmmmbk.', '.kbmkmmmbk.', '.kkkkkkkkk.'],
+  shield: ['.kkkkkkkkk.', '.kggggwwwk.', '.kggggwwwk.', '.kggggwwwk.', '.kwwwwgggk.', '.kwwwwgggk.', '.kwwwwgggk.', '..kwwwggk..', '...kwwgk...', '....kkk....', '.....k.....'],
+  chart: ['k..........', 'k.......oo.', 'k.......oo.', 'k....yy.oo.', 'k....yy.oo.', 'k....yy.oo.', 'k.bb.yy.oo.', 'k.bb.yy.oo.', 'k.bb.yy.oo.', 'k.bb.yy.oo.', 'kkkkkkkkkkk'],
+  play: ['.kkkkkkkkk.', 'kbbbbbbbbbk', 'kbbwbbbbbbk', 'kbbwwwbbbbk', 'kbbwwwwwbbk', 'kbbwwwwwwbk', 'kbbwwwwwbbk', 'kbbwwwbbbbk', 'kbbwbbbbbbk', 'kbbbbbbbbbk', '.kkkkkkkkk.'],
+  chip: ['..k.k.k.k..', '.kkkkkkkkk.', 'kkgggggggkk', '.kgyyyyygk.', 'kkgygggygkk', '.kgygwgygk.', 'kkgygggygkk', '.kgyyyyygk.', 'kkgggggggkk', '.kkkkkkkkk.', '..k.k.k.k..'],
+  lock: ['...kkkkk...', '..kk...kk..', '..kk...kk..', '..kk...kk..', '.kkkkkkkkk.', '.kyyyyyyyk.', '.kyyykyyyk.', '.kyyykyyyk.', '.kyyyyyyyk.', '.kkkkkkkkk.', '...........'],
+} as const
+export type IconName = keyof typeof MAPS
+
+export const Icon = ({ name, size = 44, label }: { name: IconName; size?: number; label?: string }) => (
+  <svg className="icon" viewBox="0 0 11 11" width={size} height={size} shapeRendering="crispEdges" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+    {MAPS[name].flatMap((row, y) => [...row].map((c, x) => (c === '.' ? null : <rect key={`${x}-${y}`} x={x} y={y} width="1.02" height="1.02" fill={COLOURS[c]} />)))}
+  </svg>
+)
+
+/** Drifting pixel clouds. They move slower than the page. */
+export const Clouds = ({ tone = '#fff6dc' }: { tone?: string }) => (
+  <div className="clouds" aria-hidden="true">
+    {[0, 1, 2, 3].map((i) => <svg key={i} viewBox="0 0 24 10" shapeRendering="crispEdges" fill={tone}><path d="M5 2h6v-2h5v2h3v3h3v3H0V5h5z" /></svg>)}
+  </div>
+)

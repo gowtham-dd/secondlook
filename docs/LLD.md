@@ -19,6 +19,16 @@ The details of each part. The overall picture is in [HLD.md](HLD.md).
 
 The website is in `frontend/src`, with one file for each page.
 
+| File in `frontend/src` | Job |
+|---|---|
+| `Home.tsx` | The story. Scrolling sets a number from 0 to 6, and that number drives the camera |
+| `world.ts` | The 3D site, built from simple shapes in code with three.js. `STOPS` lists where the camera, drone and sky are at each of the 7 stops |
+| `useWorld.tsx` | Loads the 3D code only on pages that need it, and reports when the browser cannot show it |
+| `Dashboard.tsx` | Key numbers, 3D map, charts |
+| `icons.tsx` | Pixel pictures drawn from small letter maps |
+
+**When 3D is not wanted:** without WebGL a still picture is shown and everything else works. If the visitor asked for less motion, nothing moves on its own. The picture also stops drawing when it is off the screen.
+
 ## One frame
 
 ```mermaid
@@ -113,6 +123,7 @@ The strength of a zoom in the simulator was set from the 80 judged finds. The co
 | `GET /api/search?type&zone&source&start&end` | Frames, by object, place and hours |
 | `POST /api/ask` | An answer with the records that prove it |
 | `POST /api/try` | Runs up to 12 frames of the visitor, and keeps nothing |
+| `GET /api/overview` | All numbers of the dashboard, counted once from the recordings |
 | `GET /api/results`, `/api/health` | Experiment results. Which AI services are set up |
 
 **How a question is answered:** search the records, give only those to the AI, and accept the answer only if it names records that were really given. Otherwise the reply is "I have no record of that".
