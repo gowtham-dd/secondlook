@@ -4,13 +4,15 @@ import STEPS from './guide.json'
 import { Icon } from './icons'
 import { Pet } from './Pet'
 
-/** What the drone does on the page: [verb, part of the page, text], or ["wait", milliseconds]. "first" happens before the voice, "with" while it speaks. */
+/** What happens on the page: [verb, part of the page, text]. "first" happens before the voice, "with" while it speaks.
+    press and type: the pointer goes there and clicks. point: it only shows where to click, because a real click would leave the page.
+    at: waits until the voice reaches these words. quiet: a click without the pointer, to tidy up. */
 type Act = [verb: string, part: string, text?: string]
 /** Without "to", the step stays on the open page. */
 type Step = { id: string; to?: string; show: string; say: string; first?: Act[]; with?: Act[] }
 const GUIDE = STEPS as Step[]
 const pageOf = (at: number) => GUIDE.slice(0, at + 1).findLast((s) => s.to)!.to!
-const gapAfter = (at: number) => (GUIDE[at + 1]?.to ? 3000 : 1500) // opening the next page and flying there takes two to four seconds more
+const GAP = 1500 // clicking, opening the next page and flying there take three to five seconds more
 const CORNER = 30
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const voice = new Audio() // one for all steps, because a browser allows sound for the one that was started by a click
@@ -23,7 +25,7 @@ export function Guide({ end }: { end: () => void }) {
   const [muted, setMuted] = useState(false)
   const [silent, setSilent] = useState(false) // the browser did not allow sound
   const [phase, setPhase] = useState<'fly' | 'talk' | 'gap'>('fly')
-  const drone = useRef<HTMLDivElement>(null), light = useRef<HTMLDivElement>(null), pause = useRef<HTMLButtonElement>(null)
+  const drone = useRef<HTMLDivElement>(null), light = useRef<HTMLDivElement>(null), hand = useRef<HTMLDivElement>(null), lit = useRef<Element>(null), pause = useRef<HTMLButtonElement>(null)
   const pilot = useRef<Pilot>(undefined), held = useRef(false)
   const step = GUIDE[at], page = pageOf(at)
 
@@ -46,13 +48,13 @@ export function Guide({ end }: { end: () => void }) {
   }, [page, end])
 
   useEffect(() => {
-    let over = false
+    let over = false, silentFor = -1 // milliseconds of reading, when there is no sound
     /** Waits, but not while the tour is paused. */
     const wait = async (ms: number, done = () => false) => {
       for (let last = performance.now(); ms > 0 && !over && !done();) {
         await new Promise((r) => setTimeout(r, 60))
         const now = performance.now()
-        if (!held.current) ms -= now - last
+        if (!held.current) { ms -= now - last; if (silentFor >= 0) silentFor += now - last }
         last = now
       }
     }
@@ -64,9 +66,37 @@ export function Guide({ end }: { end: () => void }) {
       await wait(3000, () => last - since > 400)
       cancelAnimationFrame(frame)
     }
+    const reading = step.say.split(' ').length * 380
+    /** How much of the text was spoken, from 0 to 1. */
+    const spokenPart = () => (silentFor >= 0 ? silentFor / reading : voice.ended || voice.error ? 1 : voice.duration ? voice.currentTime / voice.duration : 0)
+    /** The pointer appears, goes to a part of the page, and clicks. It is only there for a click. */
+    const click = async (it: Element, talking: boolean) => {
+      const box = () => it.getBoundingClientRect(), middle = () => { const r = box(); return r.top + r.height / 2 }, low = innerHeight - 130 // the buttons of the tour are below
+      const seen = () => middle() > (it.closest('.top') ? 0 : 110) && middle() < low || !!it.closest('.tour')
+      if (!seen() && talking && !lit.current?.contains(it)) return // the page stays where the voice is
+      if (!seen()) {
+        scrollBy({ top: middle() < low ? middle() - 180 : middle() - low + 20, behavior: calm() ? 'auto' : 'smooth' })
+        let before = -1, same = 0
+        await wait(1500, () => { same = scrollY === before ? same + 1 : 0; before = scrollY; return same > 2 })
+      }
+      const arrow = hand.current
+      if (over || !arrow) return
+      let goal = [0, 0]
+      const put = () => { const r = box(), old = goal; goal = [r.left + Math.min(r.width / 2, 260), r.top + r.height / 2]; arrow.style.transform = `translate3d(${goal[0]}px, ${goal[1]}px, 0)`; return Math.hypot(goal[0] - old[0], goal[1] - old[1]) }
+      if (!arrow.style.transform || calm()) { arrow.style.transition = 'opacity .2s'; arrow.style.transform = `translate3d(${innerWidth / 2}px, ${innerHeight * 0.7}px, 0)`; arrow.getBoundingClientRect(); arrow.style.transition = calm() ? 'none' : '' }
+      arrow.classList.add('on')
+      put()
+      for (let n = 0; n < 4; n++) { await wait(850); if (over) return; if (put() < 4) break } // the part may have moved meanwhile
+      arrow.classList.add('down')
+      await wait(260)
+      arrow.classList.remove('down')
+      await wait(120)
+    }
+    const away = () => hand.current?.classList.remove('on')
     const show = async (what: string) => {
       let found: Element | null = null
       await wait(9000, () => !!(found = document.querySelector(what)))
+      lit.current = found
       await settle()
       if (over || !found) return
       const { top, height } = (found as Element).getBoundingClientRect()
@@ -82,15 +112,21 @@ export function Guide({ end }: { end: () => void }) {
       if (!over) pilot.current!.shine()
       await wait(350)
     }
-    const act = async (all: Act[] = []) => {
+    const act = async (all: Act[] = [], talking = false) => {
       for (const [verb, part, text = ''] of all) {
-        if (verb === 'wait') { await wait(+part); continue }
+        if (verb === 'at') { const from = step.say.indexOf(part) / step.say.length; await wait(60_000, () => spokenPart() >= from); continue }
+        if (verb === 'quiet') { document.querySelector<HTMLElement>(part)?.click(); await wait(60); continue }
         await wait(4000, () => !!document.querySelector(part))
         const it = document.querySelector<HTMLElement>(part)
         if (over || !it) return
+        if (verb === 'type' && (it as HTMLInputElement).value === text) continue
+        await click(it, talking)
+        if (over) return
         if (verb === 'play') (it as HTMLVideoElement).play().catch(() => {})
-        if (verb === 'press') { it.animate({ scale: [1, 0.88, 1.05, 1], outline: ['0 solid #ffc400', '8px solid #ffc400', '0 solid #ffc400'] }, 420); await wait(300); if (!over) it.click(); await wait(250) }
+        if (verb === 'press') it.click()
         if (verb === 'type') await type(it as HTMLInputElement, text)
+        else await wait(450)
+        away()
       }
     }
     /** Letter by letter, like a person, so the visitor sees what to do. */
@@ -99,15 +135,19 @@ export function Guide({ end }: { end: () => void }) {
         Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field), 'value')!.set!.call(field, value) // the way React notices a change
         field.dispatchEvent(new Event(field.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }))
       }
-      if (field.value === text) return
-      await wait(700)
+      away() // the pointer would hide the letters
+      await wait(200)
       const letters = field.type === 'text' || field.type === 'search'
       for (let n = letters ? 1 : text.length; n <= text.length && !over; n++) { put(text.slice(0, n)); await wait(letters ? 75 : 500) }
     }
     async function run() {
       setPhase('fly')
+      const elsewhere = location.hash.split('/')[1] !== page.split('/')[1] // also when somebody pressed Next before the page was open
+      const open = elsewhere && (document.querySelector(`.top nav a[href="${page}"]`) ?? document.querySelector(`main a[href="${page}"]`))
+      if (!open || !lit.current?.contains(open)) pilot.current!.dark() // the next page may be opened from the lit part
+      if (open) { await click(open, false); if (over) return }
+      if (elsewhere || (step.to && location.hash !== step.to)) { go(page); await wait(200); away() }
       pilot.current!.dark()
-      if (step.to && location.hash !== step.to) { await wait(280); if (over) return; go(step.to); await wait(200) }
       await act(step.first)
       if (over) return
       if (step.show) await show(step.show)
@@ -116,28 +156,30 @@ export function Guide({ end }: { end: () => void }) {
       let spoken = true
       voice.src = `/guide/${step.id}.mp3`
       setPhase('talk')
-      const doing = act(step.with)
       await voice.play().catch((e: Error) => { if (e.name !== 'AbortError') spoken = false })
       if (over) return
       setSilent(!spoken)
-      await wait(spoken ? 60_000 : step.say.split(' ').length * 380, () => spoken && (voice.ended || !!voice.error))
+      if (!spoken) silentFor = 0
+      const doing = act(step.with, true)
+      await wait(spoken ? 60_000 : reading, () => spoken && (voice.ended || !!voice.error))
       await doing
       if (over) return
       if (at === GUIDE.length - 1) { await wait(pilot.current!.to('home')); if (!over) end(); return }
       setPhase('gap')
-      await wait(gapAfter(at))
+      await wait(GAP)
       if (!over) setAt(at + 1)
     }
     run()
-    return () => { over = true; voice.pause() }
+    return () => { over = true; away(); voice.pause() }
   }, [at]) // eslint-disable-line react-hooks/exhaustive-deps -- muting or pausing must not start the step again
 
   return (
     <div className="tour" role="region" aria-label="Guided tour">
       <div className="light" ref={light} aria-hidden="true" />
       <div className="flyer" ref={drone} aria-hidden="true"><Pet height={84} calm /><span className={`wave ${phase === 'talk' && !paused && !muted && !silent ? 'on' : ''}`}><i /><i /><i /><i /></span></div>
+      <div className="hand" ref={hand} aria-hidden="true"><i /><svg width="42" height="51" viewBox="0 0 14 17" shapeRendering="crispEdges"><path fill="#fff" d="M0 0h2v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2H8v2h1v2h1v2H7v-2H6v-2H5v1H4v1H3v1H0z" /><path fill="#3c1c11" d="M1 1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H7v2h1v2h1v1H8v-1H7v-2H6v-2H5v1H4v1H3v1H2v1H1z" /></svg></div>
       {(muted || silent) && <p className="subtitles" aria-live="polite">{step.say}</p>}
-      <div className={`remote ${phase === 'gap' ? 'gap' : ''} ${paused ? 'held' : ''}`} style={{ '--gap': `${gapAfter(at)}ms` } as CSSProperties}>
+      <div className={`remote ${phase === 'gap' ? 'gap' : ''} ${paused ? 'held' : ''}`} style={{ '--gap': `${GAP}ms` } as CSSProperties}>
         <button ref={pause} onClick={() => setPaused(!paused)} aria-label={paused ? 'Go on' : 'Pause'} title={paused ? 'Go on' : 'Pause'}>{paused ? <Icon name="play" size={22} /> : <span className="two" />}</button>
         <button onClick={() => setMuted(!muted)} aria-label={muted ? 'Turn the voice on' : 'Turn the voice off and read'} title={muted ? 'Voice on' : 'Voice off'}><span className={`wave ${muted ? 'off' : ''}`}><i /><i /><i /><i /></span></button>
         <span>{at + 1} of {GUIDE.length}</span>

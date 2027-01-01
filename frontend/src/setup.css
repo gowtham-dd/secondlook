@@ -1,5 +1,6 @@
 /* My site: the land in 3D on the left, the rules of one area on the right, and a test below */
 .setup {
+  .landplan { display: grid; gap: inherit; min-width: 0; }
   .lands { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; } .lands > button { display: flex; align-items: center; gap: 12px; padding: 12px 20px; } .lands > button .icon { flex: none; }
   .nighttime { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-left: auto; color: var(--soft); } .nighttime select { width: auto; }
   .wide { grid-template-columns: minmax(0, 1.75fr) minmax(360px, 1fr); align-items: stretch; }

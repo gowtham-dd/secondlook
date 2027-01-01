@@ -962,7 +962,7 @@ wheels = [
 
 [[package]]
 name = "secondlook"
-version = "3.6.1"
+version = "3.7.0"
 source = { virtual = "." }
 default-groups = ["dev", "video"]
 dependencies = [
