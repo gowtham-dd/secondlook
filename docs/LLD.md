@@ -31,7 +31,7 @@ The website is in `frontend/src`, with one file for each page.
 | `useWorld.tsx` | Loads the 3D code only on pages that need it, and reports when the browser cannot show it |
 | `Live.tsx` | Follows the live stream. In the patrol, the 3D drone flies to the place of each frame |
 | `Dashboard.tsx` | Key numbers, 3D map, charts |
-| `Chat.tsx` | The assistant on every page |
+| `Chat.tsx` | The assistant, opened from the dashboard |
 | `voice.ts`, `public/mic.js` | Microphone, sound and the line to our server |
 | `icons.tsx` | Pixel pictures drawn from small letter maps |
 

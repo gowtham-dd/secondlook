@@ -123,6 +123,11 @@ class Learned:
         known = self.q.get(key(s), {})
         return {a: known[a] for a in allowed(s) if a in known}
 
+    def tied(self, s: Situation) -> bool:
+        """Whether a slightly better action was passed over, because the difference is noise."""
+        values = self.values(s)
+        return bool(values) and values[self(s)] < max(values.values())
+
     def __call__(self, s: Situation) -> str:
         values = self.values(s)
         if not values:

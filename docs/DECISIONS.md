@@ -247,3 +247,38 @@ RL is 2% cheaper here and 5% cheaper in the harder world. The big win comes from
 - The one person on the roof is most likely roof equipment too. It is the false alarm we already report.
 - Voice was tested with a computer voice and a recorded question, not yet with many people, accents or noise.
 - The assistant reads only. Closing an alert or changing a rule would need sign-in first.
+
+## Version 2.3, 1 January 2027
+
+**Gowtham's prompt, shortened**
+
+14. Remove the dots beside the story, show the assistant only from the dashboard, design a better logo, make the header fit the story. Then attack our solution like the evaluator, compare it with the ten most common ideas, and judge product, technique and scaling to many drones and areas.
+
+**Design:** the logo is a drone with two lenses, and the two o's in "Look" are the same lenses. One floating bar on every page. The assistant opens from the dashboard and stays beside the page while it moves the screen.
+
+**Result 9: how many sites can one core handle?** One drone for each site, real recordings at 1 frame a second, on a laptop. Only the agent is measured, not the detector, and only 31 seconds for each site.
+
+| Sites | Frames a second before | After |
+|---|---|---|
+| 1 | 132 | 124 |
+| 30 | 54 | 182 |
+| 100 | not finished in time | 190 |
+
+The search for a known object had no index, so it read everything ever seen on all sites.
+
+**Result 10: a second independent review.** A separate Claude agent played a strict evaluator and was not told our view. It gave **62 of 100** for the build, and expected about 76 with the live link, report and video.
+It tried 50 new text cases: 33 were right (66%). The cases were chosen to be hard, so this is not an average of daily use.
+
+| What it found | State |
+|---|---|
+| "Show all truck events" in the search bar became "truck, vent" | Fixed. Only important words are repaired |
+| The assistant called the wrong roof alert trustworthy | Fixed. It now says that the alert is wrong |
+| The spec promised a zoom with a low battery, but a human is asked at once | Spec corrected. The reason on the page now explains the tie |
+| No drone identity. A second drone with the same frame number loses its frame, even if it shows a fire | **Open** |
+| Nobody chooses which drone takes the second look | **Open** |
+| Fights, falls and "pry it open" give no alert, because text is read with word lists | **Open** |
+| "Fly closer" never happens in a recording or in the night patrol | **Open** |
+| No screen for many sites, no "false alarm" button | **Open** |
+| How much of "69 to 4" comes from the second look alone is not stated | **Open** |
+
+**"Look again" is not new.** FlytBase and others already send drones to check alarms. Ours is the decision for each sighting, with its cost, the battery limit and the reason written down. We do not claim to be first.
