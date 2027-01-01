@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { call, clock, go, place, useData, watch } from './api'
 import { Icon, type IconName } from './icons'
 import { By } from './parts'
 import { Pet } from './Pet'
-import { GUIDE, useGuide } from './guide'
+import { Guide } from './Guide'
 import type { Chatted, Rec } from './types'
 import { talk, type Heard, type Line } from './voice'
 
@@ -27,7 +27,8 @@ export function Chat({ page, tour }: { page: string; tour: boolean }) {
   const [text, setText] = useState('')
   const [voice, setVoice] = useState<'off' | 'starting' | 'on'>('off')
   const [note, setNote] = useState('')
-  const guide = useGuide()
+  const [touring, setTouring] = useState(false)
+  const landed = useCallback(() => setTouring(false), [])
   const [greeted, setGreeted] = useState(() => { try { return !!localStorage.getItem('greeted') } catch { return false } })
   const line = useRef<Line>(undefined), wanted = useRef(0), body = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null), opener = useRef<HTMLButtonElement>(null)
   const canTalk = useData<{ voice: boolean }>('/api/health').data?.voice && !!navigator.mediaDevices
@@ -37,13 +38,12 @@ export function Chat({ page, tour }: { page: string; tour: boolean }) {
   useEffect(() => { if (page === 'home') close() }, [page]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (tour) show() }, [tour]) // eslint-disable-line react-hooks/exhaustive-deps -- the home page can start the tour
   useEffect(() => { if (open && matchMedia('(hover: hover)').matches) input.current?.focus() }, [open])
-  useEffect(() => { body.current?.scrollTo({ top: body.current.scrollHeight, behavior: 'smooth' }) }, [turns, voice, guide.at])
+  useEffect(() => { body.current?.scrollTo({ top: body.current.scrollHeight, behavior: 'smooth' }) }, [turns, voice])
 
   async function ask(question: string) {
     question = question.trim()
     if (!question || busy) return
     if (voice !== 'off') hangUp()
-    guide.stop()
     const history = turns.filter((t) => t.answer && t.question).slice(-4).map((t) => ({ question: t.question.slice(0, 300), answer: t.answer!.slice(0, 1000), proof: (t.records ?? []).slice(0, 6).map((r) => `recording ${r.site}, frame ${r.frame}, ${r.time}: ${r.text}`.slice(0, 300)) }))
     setTurns([...turns, { question }])
     setText('')
@@ -68,7 +68,6 @@ export function Chat({ page, tour }: { page: string; tour: boolean }) {
   }
 
   async function speak() {
-    guide.stop()
     const me = ++wanted.current
     setVoice('starting')
     setNote('')
@@ -84,42 +83,32 @@ export function Chat({ page, tour }: { page: string; tour: boolean }) {
   }
   function hangUp() { wanted.current++; line.current?.stop(); line.current = undefined; setVoice('off') }
   function greet() { setGreeted(true); try { localStorage.setItem('greeted', 'yes') } catch { /* it greets again next time */ } }
-  function show() { greet(); hangUp(); setTurns([]); setNote(''); setOpen(true); guide.start() }
-  function close() { hangUp(); guide.stop(); setOpen(false); opener.current?.focus() }
+  function show() { greet(); hangUp(); setOpen(false); setTouring(true) }
+  function close() { hangUp(); setTouring(false); setOpen(false); opener.current?.focus() }
 
   return (
     <>
-      {page === 'dashboard' && <button ref={opener} className={`caller ${open ? 'away' : ''}`} onClick={() => setOpen(true)} aria-expanded={open} tabIndex={open ? -1 : 0} aria-label="Ask or talk to the drone" title="Ask or talk"><Pet height={66} /></button>}
-      {page === 'dashboard' && !open && !greeted && <div className="greeting" role="status"><p><b>New here?</b> I can show you everything, with my voice.</p><div><button className="main" onClick={show}>Show me around</button><button className="link" onClick={greet}>Not now</button></div></div>}
+      {touring && <Guide end={landed} />}
+      {page === 'dashboard' && !touring && <button ref={opener} className={`caller ${open ? 'away' : ''}`} onClick={() => setOpen(true)} aria-expanded={open} tabIndex={open ? -1 : 0} aria-label="Ask or talk to the drone" title="Ask or talk"><Pet height={66} /></button>}
+      {page === 'dashboard' && !open && !touring && !greeted && <div className="greeting" role="status"><p><b>New here?</b> I can show you everything, with my voice.</p><div><button className="main" onClick={show}>Show me around</button><button className="link" onClick={greet}>Not now</button></div></div>}
       {open && (
         <section className="assistant" role="dialog" aria-label="Assistant" onKeyDown={(e) => e.key === 'Escape' && close()}>
           <header className="bar blue">
             <Pet height={46} busy={busy} />
-            {(turns.length > 0 || guide.step) && voice === 'off' && !busy && <button onClick={() => { guide.stop(); setTurns([]); setNote('') }}>{guide.step && guide.at < GUIDE.length - 1 ? 'Stop the tour' : 'New'}</button>}
+            {turns.length > 0 && voice === 'off' && !busy && <button onClick={() => { setTurns([]); setNote('') }}>New</button>}
             <button onClick={close} aria-label="Close the assistant"><Icon name="close" size={16} /></button>
           </header>
           <div className="talk" ref={body} aria-live="polite">
-            {!turns.length && !guide.step && <div className="hello">
+            {!turns.length && <div className="hello">
               <p><b>Hi! What would you like?</b>Click one, type, or talk to me.</p>
               <button className="main" onClick={show}><Icon name="play" size={24} />Show me around</button>
               <ul>{IDEAS.map(([icon, idea]) => <li key={idea}><button onClick={() => ask(idea)}><Icon name={icon} size={26} />{idea}</button></li>)}</ul>
             </div>}
-            {guide.step && GUIDE.slice(0, guide.at + 1).map((s, i) => (
-              <div className={i < guide.at ? 'said old' : 'said'} key={s.id}><div className="its"><p>{s.say}</p>
-                {i === guide.at && s.do?.map(([name, what]) => <button className="chip" key={name} onClick={() => guide.act(what)}>{name}</button>)}</div></div>
-            ))}
             {turns.map((t, i) => <Said key={i} turn={t} />)}
             {note && <p className="note" role="status">{note}</p>}
           </div>
-          {guide.step && guide.at < GUIDE.length - 1 ? (
-            <div className="steps">
-              <button className="sound" onClick={guide.hush} aria-label={guide.muted ? 'Turn the voice on' : guide.speaking ? 'Turn the voice off' : 'Say it again'} title={guide.muted ? 'Voice is off' : guide.speaking ? 'Turn the voice off' : 'Say it again'}><span className={`wave ${guide.speaking && !guide.muted ? 'on' : ''} ${guide.muted ? 'off' : ''}`} aria-hidden="true"><i /><i /><i /><i /></span></button>
-              <span>{guide.at + 1} of {GUIDE.length}</span>
-              {guide.at > 0 && <button onClick={guide.back}>Back</button>}
-              <button className={guide.speaking ? 'main' : 'main ready'} onClick={guide.next}>Next</button>
-            </div>
-          ) : voice === 'off' ? (<div className="ask">
-            {!busy && (turns.length > 0 || !!guide.step) && <div className="quick">{(QUICK[page] ?? []).map((q) => <button className="chip" key={q} onClick={() => ask(q)}>{q}</button>)}</div>}
+          {voice === 'off' ? (<div className="ask">
+            {!busy && turns.length > 0 && <div className="quick">{(QUICK[page] ?? []).map((q) => <button className="chip" key={q} onClick={() => ask(q)}>{q}</button>)}</div>}
             <form onSubmit={(e) => { e.preventDefault(); ask(text) }}>
               <input ref={input} value={text} maxLength={500} onChange={(e) => setText(e.target.value)} placeholder="Ask or give an order" aria-label="Your message" />
               {canTalk && <button type="button" className="mic" disabled={busy} onClick={speak} aria-label="Talk with your voice" title="Talk with your voice"><Icon name="mic" size={26} /></button>}
