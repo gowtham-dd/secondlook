@@ -4,6 +4,8 @@
 
 Most systems analyse what the drone saw. SecondLook also decides where it should look next. When a sighting is unclear and would matter, it looks again before it wakes anyone up. Critical dangers are reported at once.
 
+**[Open the live app](https://secondlook-4jg8.onrender.com)** (the free server sleeps when nobody visits, so the first page can take about a minute)
+
 ![The example site in 3D](frontend/public/world.jpg)
 
 ## What it does
@@ -82,7 +84,7 @@ Open http://localhost:8000. AI is optional: copy `backend/.env.example` to `back
 | [Decisions and results](docs/DECISIONS.md) | Prompts, choices and measurements |
 
 ## Branches
-`main` is the released version and `develop` is the next one. Each large part gets one `feature/` branch and arrives by pull request after the tests pass.
+`main` is the released version and `develop` is the next one. Each large part gets one `feature/` branch and arrives by pull request after the tests pass. Render runs `main` as production and `develop` as staging (`render.yaml`).
 
 ## Credits
 - Drone video: [MEVA](https://mevadata.org), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shortened and made smaller
