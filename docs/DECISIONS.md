@@ -491,3 +491,17 @@ While building this, a change broke the assistant. The automatic tests found it 
 | Each click waits for its sentence in the voice, not for a fixed number of seconds | A new recording keeps words and clicks together |
 | Where a real click would leave the page, such as an alert, the pointer only shows the place | The tour must go on |
 | The card comes back with every refresh, and the drone carries the words "Ask me" after that | Before, the card was shown once and never again, and the drone alone did not look like a chat |
+
+## Version 3.7.1: live on Render, 2 January 2027
+
+**Gowtham's prompt, shortened**
+
+25. How do we deploy the website and the API on Render? Use my Vertex key and my Groq key, and update the yml file.
+
+| Decision | Why |
+|---|---|
+| One Docker service for the website and the API | One link, and no settings between the two |
+| The Google file is a secret file on Render | It never touches the repository |
+| The Groq model changed to `qwen/qwen3.8-27b` | Groq no longer offers the old one. Of the three models that answered, it was the fastest: about 2 seconds for one order in the chat, where `gpt-oss-20b` took 26 because it ran into the limit per minute |
+
+**Checked on the live site:** all nine pages, three chat questions, one spoken order, the search for "red car", a break-in in other words, a second look on the real video, and an own rule on My site. All worked. The Groq fallback was tested on the laptop with Gemini switched off, not on the live site.
