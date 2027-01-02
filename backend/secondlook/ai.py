@@ -37,7 +37,7 @@ class Settings(BaseSettings):
     google_cloud_location: str = "global"
     gemini_model: str = "gemini-3.8-flash"
     groq_api_key: str = ""
-    groq_model: str = "llama-3.1-8b-instant"
+    groq_model: str = "qwen/qwen3.8-27b"
     ai_calls_a_day: int = 300
     embedding_model: str = "gemini-embedding-2"  # turns a text into numbers, for the search by meaning
     usage_file: str = ""  # where the numbers of the profile page are kept. Empty: forgotten at a restart

@@ -1,32 +1,52 @@
-# Render: one service for each environment. Keys are typed in on Render and never stored here.
+# Render: one service for each environment. The website and the API are one Docker service, so there is one link.
+# Keys are never stored here. Render asks for GROQ_API_KEY when the service is created.
+# The Google service account is added by hand on Render: Environment, Secret Files, file name vertex.json.
 projects:
   - name: secondlook
     environments:
-      - name: staging
-        services:
-          - type: web
-            name: secondlook-staging
-            runtime: docker
-            plan: free
-            branch: develop
-            autoDeployTrigger: checksPass
-            healthCheckPath: /api/health
-            envVars: &settings
-              - key: GEMINI_API_KEY
-                sync: false
-              - key: GEMINI_MODEL
-                value: gemini-3.5-flash
-              - key: GROQ_API_KEY
-                sync: false
-              - key: AI_CALLS_A_DAY
-                value: 300
       - name: production
         services:
           - type: web
             name: secondlook
             runtime: docker
             plan: free
+            region: singapore
             branch: main
             autoDeployTrigger: checksPass
             healthCheckPath: /api/health
-            envVars: *settings
+            envVars:
+              - key: GOOGLE_APPLICATION_CREDENTIALS
+                value: /etc/secrets/vertex.json
+              - key: GOOGLE_CLOUD_LOCATION
+                value: global
+              - key: GEMINI_MODEL
+                value: gemini-3.5-flash
+              - key: GROQ_API_KEY
+                sync: false
+              - key: GROQ_MODEL
+                value: qwen/qwen3.8-27b
+              - key: AI_CALLS_A_DAY
+                value: "300"
+      - name: staging
+        services:
+          - type: web
+            name: secondlook-staging
+            runtime: docker
+            plan: free
+            region: singapore
+            branch: develop
+            autoDeployTrigger: checksPass
+            healthCheckPath: /api/health
+            envVars:
+              - key: GOOGLE_APPLICATION_CREDENTIALS
+                value: /etc/secrets/vertex.json
+              - key: GOOGLE_CLOUD_LOCATION
+                value: global
+              - key: GEMINI_MODEL
+                value: gemini-3.5-flash
+              - key: GROQ_API_KEY
+                sync: false
+              - key: GROQ_MODEL
+                value: qwen/qwen3.8-27b
+              - key: AI_CALLS_A_DAY
+                value: "300"
