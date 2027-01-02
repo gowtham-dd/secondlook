@@ -13,7 +13,8 @@ COPY backend/pyproject.toml backend/uv.lock backend/.python-version ./
 RUN uv sync --frozen --no-dev --no-group video --no-install-project
 COPY backend/secondlook ./secondlook
 COPY --from=website /site/dist /app/frontend/dist
-RUN useradd --no-create-home app
+# Render lets group 1000 read its secret files
+RUN groupadd --gid 1000 app && useradd --no-create-home --gid 1000 app
 USER app
 ENV PATH="/app/backend/.venv/bin:$PATH" PYTHONDONTWRITEBYTECODE=1
 CMD ["sh", "-c", "uvicorn secondlook.api:create_app --factory --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]
